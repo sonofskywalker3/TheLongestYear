@@ -7,12 +7,12 @@ namespace TheLongestYear.Tests;
 public class WalletKeepTests
 {
     [Fact]
-    public void Table_has_twenty_two_rows_totalling_8300_jp()
+    public void Table_has_twenty_three_rows_totalling_8450_jp()
     {
-        Assert.Equal(22, WalletKeepTable.Entries.Count);   // + Deep Woods' Unicorn, three Stardew Valley Expanded masteries (2026-11-05)
-        Assert.Equal(8300, WalletKeepTable.Entries.Sum(e => e.Cost));
-        Assert.Equal(22, WalletKeepTable.Entries.Select(e => e.UpgradeId).Distinct().Count());
-        Assert.Equal(14, WalletKeepTable.Entries.Count(e => e.UpgradeId.StartsWith("keep_wallet_")));
+        Assert.Equal(23, WalletKeepTable.Entries.Count);   // + Deep Woods' Unicorn, three Stardew Valley Expanded masteries (2026-11-05), Ridgeside's Rivera's Secret (2026-11-28)
+        Assert.Equal(8450, WalletKeepTable.Entries.Sum(e => e.Cost));
+        Assert.Equal(23, WalletKeepTable.Entries.Select(e => e.UpgradeId).Distinct().Count());
+        Assert.Equal(15, WalletKeepTable.Entries.Count(e => e.UpgradeId.StartsWith("keep_wallet_")));
         Assert.Equal(8, WalletKeepTable.Entries.Count(e => e.Kind == WalletKeepKind.Stardrop));
     }
 
@@ -20,6 +20,7 @@ public class WalletKeepTests
     [InlineData("keep_wallet_dwarvish", 150, "mail:HasDwarvishTranslationGuide")]
     [InlineData("keep_wallet_bearsknowledge", 150, "event:2120303")]
     [InlineData("keep_wallet_springonion", 150, "event:3910979")]
+    [InlineData("keep_wallet_riverasecret", 150, "event:75160380")]
     [InlineData("keep_wallet_rustykey", 350, "mail:HasRustyKey")]
     [InlineData("keep_wallet_skullkey", 750, "mail:HasSkullKey")]
     [InlineData("keep_stardrop_fair", 500, "mail:CF_Fair")]

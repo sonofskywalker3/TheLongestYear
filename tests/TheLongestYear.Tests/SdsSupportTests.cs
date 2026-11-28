@@ -139,4 +139,23 @@ public class UnlockableBundlesResetTests
         Assert.False(RsvUnlocks.IsRewoundModDataKey("RSVInstallDay"));
         Assert.False(RsvUnlocks.IsRewoundModDataKey(null));
     }
+
+    /// <summary>Keep Rivera's Secret carries the scene that is the power, and shows only with Ridgeside installed.</summary>
+    [Fact]
+    public void Riveras_secret_keep_is_a_power_row_offered_only_with_ridgeside()
+    {
+        WalletKeep row = WalletKeepTable.Entries.Single(e => e.UpgradeId == RsvUnlocks.RiveraSecretKeepId);
+        Assert.Equal(WalletKeepKind.Event, row.Kind);
+        Assert.Equal(RsvUnlocks.RiveraSecretEvent, row.EventId);
+        Assert.Equal(RsvUnlocks.ModId, WalletKeepTable.RequiredModFor(RsvUnlocks.RiveraSecretKeepId));
+        var before = UpgradeCatalog.IsModLoaded;
+        try
+        {
+            UpgradeCatalog.IsModLoaded = _ => false;
+            Assert.DoesNotContain(UpgradeCatalog.ByCategory(UpgradeCategory.Carryover), d => d.Id == RsvUnlocks.RiveraSecretKeepId);
+            UpgradeCatalog.IsModLoaded = id => id == RsvUnlocks.ModId;
+            Assert.Contains(UpgradeCatalog.ByCategory(UpgradeCategory.Carryover), d => d.Id == RsvUnlocks.RiveraSecretKeepId);
+        }
+        finally { UpgradeCatalog.IsModLoaded = before; }
+    }
 }

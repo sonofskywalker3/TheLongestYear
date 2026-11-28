@@ -421,6 +421,8 @@
     "upgrade.keep_wallet_specialcharm.desc": "Start each loop with the Special Charm and its little extra luck every day.",
     "upgrade.keep_wallet_rustykey.name": "Keep Rusty Key",
     "upgrade.keep_wallet_rustykey.desc": "Start each loop with the Rusty Key. The sewers, and Krobus, are open from day one.",
+    "upgrade.keep_wallet_riverasecret.name": "Keep Rivera's Secret",
+    "upgrade.keep_wallet_riverasecret.desc": "Ridgeside fish sell for twice as much, every loop. Without this, the Riveras' secret is forgotten and has to be learned again.",
     "upgrade.keep_wallet_cheesemastery.name": "Keep Cheese Mastery",
     "upgrade.keep_wallet_cheesemastery.desc": "Cheeses sell for 20% more, every loop. Without this, Marnie's lesson is forgotten and has to be learned again.",
     "upgrade.keep_wallet_craftmastery.name": "Keep Craft Mastery",

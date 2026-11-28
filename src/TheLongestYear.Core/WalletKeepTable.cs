@@ -73,6 +73,8 @@ public static class WalletKeepTable
         Power("springonion", SpringOnionEventId),
         // Cheese Mastery is a narrow +20% on cheese, priced with the vanilla powers.
         Power("cheesemastery", SveUnlocks.CheeseMasteryEvent),
+        // Ridgeside Village: its 19 fish sell for twice as much (Jeff, 2026-11-28: 150 JP).
+        Power("riverasecret", RsvUnlocks.RiveraSecretEvent),
         // Yield.
         Wallet("specialcharm", "HasSpecialCharm", Yield),
         Wallet("rustykey", "HasRustyKey", Yield),
@@ -101,6 +103,7 @@ public static class WalletKeepTable
             : SveUnlocks.IsSveRow(upgradeId) ? SveUnlocks.ModId
             : SdsUnlocks.IsSdsRow(upgradeId) ? SdsUnlocks.ModId
             : SnsUnlocks.IsSnsRow(upgradeId) ? SnsUnlocks.ModId
+            : RsvUnlocks.IsRsvRow(upgradeId) ? RsvUnlocks.ModId
             : null;
 
     public static WalletKeep? TryGet(string upgradeId) => Entries.FirstOrDefault(e => e.UpgradeId == upgradeId);
