@@ -36,7 +36,7 @@ public static class PinnedBudget
             // Chicken both wait on an unowned Keep Coop): count that tier once.
             if (next == null || !seenNext.Add(next.Id))
                 continue;
-            if (KeepShopFilter.IsBuyable(next, state, reachMet)) candidates.Add(next);
+            if (KeepShopFilter.IsBuyable(next, state, reachMet) && !LoanLock.Locks(next.Id)) candidates.Add(next);
             else locked++;
         }
 

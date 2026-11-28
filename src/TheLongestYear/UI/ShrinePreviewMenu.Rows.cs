@@ -195,8 +195,9 @@ namespace TheLongestYear.UI
         {
             foreach (UpgradeCategory cat in Enum.GetValues(typeof(UpgradeCategory)))
             {
-                IReadOnlyList<UpgradeDefinition> buyable =
-                    KeepShopFilter.BuyableInCategory(cat, _state, RunReachEvaluator.Meets);
+                // A keep an unpaid loan locks (LoanLock) is listed with the locked rows, not as buyable.
+                IReadOnlyList<UpgradeDefinition> open = KeepShopFilter.BuyableInCategory(cat, _state, RunReachEvaluator.Meets);
+                List<UpgradeDefinition> buyable = open.Where(d => !LoanLock.Locks(d.Id)).ToList();
                 List<UpgradeDefinition> locked = UpgradeCatalog.ByCategory(cat)
                     .Where(d => !_state.HasUpgrade(d.Id)
                                 && (d.PrerequisiteId == null || _state.HasUpgrade(d.PrerequisiteId))
@@ -207,6 +208,7 @@ namespace TheLongestYear.UI
                 // Room-blocked animal keeps (AnimalCapacityRule) sit with the locked rows, the
                 // reason in place of the reach text.
                 locked.AddRange(KeepShopFilter.RoomBlockedInCategory(cat, _state, RunReachEvaluator.Meets));
+                locked.AddRange(open.Where(d => LoanLock.Locks(d.Id)));
                 if (buyable.Count == 0 && locked.Count == 0)
                     continue;
 
@@ -263,6 +265,7 @@ namespace TheLongestYear.UI
             Kind = RowKind.Locked, Def = def,
             Requirement = def.RunReachRequirement != null && !RunReachEvaluator.Meets(def.RunReachRequirement)
                 ? ReachText.Describe(def.RunReachRequirement)
+                : LoanLock.Locks(def.Id) ? Strings.Get("shrine.loan-locked")
                 : AnimalCapacityRule.BlockReason(_state, def.Id) ?? "",
             Tooltip = def.Description + Ladder(def),
         };
