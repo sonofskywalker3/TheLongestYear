@@ -1,0 +1,1297 @@
+{
+  "UniqueId": "Rafseazz.RSVCP",
+  "CheckedVersion": "2.5.17",
+  "Notes": "Version: mapped against the installed 2.5.17; its data files match the source repository's 2.5.18 apart from one heart-scene key and one display name. | YearTwoMaps Custom_Ridgeside_RidgeForest (Jeff's ruling 2026-11-28: year 2, with everything behind it) and what lies only behind it (the three Mystic Falls, the Summit Farm and its buildings). Walked 2026-11-28 on a new farm: Farm Type Manager stands a large log (ResourceClump 602, a Steel Axe) at the Ridge's 26,16 on day 1 while scene 75160377 is unseen, it never expires, and it fills the two-tile way north, so tly_walkto finds no path from the Ridge to its north exit; the Ridge Forest is no earlier than the Secret Woods' week 4 in any case. Beyond the log the map spawns 3,000 HP pepper rexes, 1,500 HP royal serpents and 400 to 700 HP shadow brutes every day. Every Ridge Forest route and YearTwoRulings entry follows this ruling; the weeks inside year 2 are judged. | YearTwoMaps Custom_Ridgeside_RidgeFalls, RidgePond, RSVSpiritRealm, SummitFarm, RSVSummitHouse, RSVSummitHouseNew, RSVSummitShed: year 2 by the same ruling. Walked 2026-11-28: no path from the Ridge to its west exit (-1,21 to 23) on a new farm; the bridge is a map patch after scene 75160259, which follows the Daia order (Ridge Forest goods) and seven crystal orders (Data/DynamicChanges/MapChanges.json, RidgeOpenBridge). The Pond opens after the letter LinkedFishesLetter and the Summit Farm after scene 75160263, both later still. The walk reads their map warps as open, and the Pond's ten fish rows carry no season, so without the flag its fish read as caught all year from week 1. | MapWeeks Custom_Ridgeside_EzekielHouse, PikaHouse, MaddieHouse, BlairHouse week 2 and LolaShed week 9: LockedDoorWarp doors that ask 500 friendship points (2 hearts) and 2,000 (8 hearts) of a villager (OutdoorMaps/Custom_Ridgeside_RidgesideVillage.tmx), dated by TLY's hearts table; not walked, and nothing the board asks is sold inside (RSVLolaShop sells weapons). | Forage: Farm Type Manager spawns each season's list daily at 6:00 on the Village (5 to 20), the Hike Trail (5 to 20) and the Ridge (5 to 10), all week-1 maps walked 2026-11-28 from the Bus Stop (37 to 39,-1) by the cable car station and the Cliff with no fee or key; a sweep on Spring 2 picked 8 Ridge Cherry, 10 Mountain Arugula, 10 Ridgeside Monkshood and 10 Ridge Azorean Flower, so each is Dependable. The flowers are not in the Village's list. The same lists on the Ridge Forest, Ridge Falls and the Summit Farm are not written: those maps are year 2. | Spiritual Essence, Golden Skull Coral, Entombed Ring: Dependable, a departure from the monster-drop row's Chance, because Farm Type Manager gives a monster's Loot list on every kill (its README, Loot: not randomized). | Hollowed Bear and Lover's Sorrow: repeatable gifts spoken by two villagers who stand only in the Ridge Forest (Data/NPCData/Dispositions.json, TreehouseGirl and RelicSpirit, and their schedules), so they follow the Ridge Forest ruling. | RSVPikaShop's 14 dishes: Chance shop routes, as the line is the mod's own rsv_choose_k item query (4 of 14 a day), which TLY lists as an unsupported item query; a luck route moves no week. The other rsv_choose_k lines sell vanilla items (RSVHeapsStore, RSVFestGirls, RSVFestBoys, the 13 vanilla dishes of RSVPikaShop and RSVFestPika) or goods of year-2 shops and are not written. | FestivalShops: RSVEggFestKeahiTrinnie opens at the Egg Festival (spring13), RSVFestGirls and RSVFestBoys at the Ridgeside Gathering (fall20), RSVFestPika at the Fair (fall16) and at the Gathering; the field takes one festival, and every RSVFestPika line is an rsv_choose_k pick with no route, so naming the Fair alone changes no answer. | ShopPlacements: RSVKimpoiShop's counter in Alissa's shed is a map patch behind the mail RSV.UnlockOrchardShop, RSVJioShop's in the Ninja House behind scene 75160187, RSVMalayaShop's and RSVMalayaRecipes' in the hotel lobby behind the mail RSV.UnlockHotelExpansion (Data/Shops.json; Data/DynamicChanges/MapChanges.json), so a save reads the same place before and after. | WeekRulings week 5 for the six year-1 saplings: RSVKimpoiShop opens after scenes 75160251 and 75160252, whose keys wait for more than RSVInstallDay + 30 days played (day 32 on a farm started with the mod) and a sunny day, and the counter is patched in the next morning (day 33, Summer 5). | Tree fruit: Highland Jostaberry and Northern Limequat (Fall) bear from day 61 of year 1. Cherry Pluot and Mountain Plumcot (Spring) and Paradise Rangpur and Tropi Ugli Fruit (Summer) miss their season in year 1: NotYearOne where TLY dates them there, and a YearTwoRulings week. | YearTwoShops RSVMalayaShop and RSVMalayaRecipes: the hotel expansion's scene 75160249 waits for more than RSVInstallDay + 111 days played, day 113. | YearTwoShops RSVJioShop, RSVMysticFalls1 to 3: every line is paid in Mountain Mistbloom or Spiritual Essence, Ridge Forest goods. | The nine relics and Foxbloom: handed out by code once a season after scene 75160259 (Patches/TreasureItems.cs, Foxbloom.cs), year 2 with Ridge Falls; no route. Sapphire Pearl's Village fish row sits behind PLAYER_HAS_SEEN_EVENT Current 75160259, which TLY does not judge: NotYearOne. | YearRulings NeverSell: Freddie's Sword, Richard's Glasses and Yuuma's Ring are lost-item quest objects (Data/Quests 72861008, 72861023, 72861029). YearOne: Old Lucky Foxtail Charm (Lorenzo's one-heart scene 75160333, once) and Glove of the Assassin (the letter LolaSOLetter, once) are one-time gifts and stay no route, unplaced and unasked. | Not written: Aguar's cave forage (one item a day at 67% from 14, behind his 8-heart scene and a dialogue answer; the map is unreached), the treasure-tier forage areas of the Ridge Forest (luck, skill-gated), the 26 vanilla ids of RSVHeapsStore's daily picks, and the Traveler's 22 portrait furniture rows (14 hearts with a spouse; furniture). | Vanilla goods at Ridgeside shops (Jeff's ruling 2026-11-28: a line re-rolled daily that shows an item on about one day in five or more is a dependable path, anything rarer is luck): RSVJericShop's three seasonal lines each draw a different id (RandomItemId with AvoidRepeat), so Garlic Seeds are in stock on about three Spring days in four and Red Cabbage Seeds on about three Summer days in five, written as Dependable shop routes; TLY reads a RandomItemId line as luck. RSVHeapsStore's three rsv_choose_k 1 lines over 26 entries show a single-entry item on about one day in nine: luck, no route. Its fixed shelf lines (Quality Fertilizer, Deluxe Speed-Gro) are read from the data as year-1 shop routes. | Friendship-gated shop lines (Jeric's Strawberry Seeds and Red Cabbage Seeds at 2,000 points, the RSVHeapsStore price pairs) are read as open from day 1: TLY does not judge PLAYER_FRIENDSHIP_POINTS, as with vanilla's own lines. | WeekRulings for the 18 forage items at their season's first week (1, 5, 9, 13): a hand-written route alone does not place an item on the board. | Dishes whose recipe has no data unlock (null): TLY dates such a recipe at week 5, vanilla's reading of its one such recipe, whoever teaches it. The 15 recipes RSVPikaRecipes sells from day 1 are left at that week (later than the shop, never sooner). NotYearOne for the dishes whose recipe is not had in year 1 and that TLY would date there: Apricot Juice, Clementine Juice, Wild Apple Juice, Kek's Small Dream, Pillowsoft Cheezy Sandwich and Pink Frosted Sprinkled Doughnut (RSVMalayaRecipes only, day 113), Matcha Latte (a town board order's reward letter, judged not dependable in year 1) and Summer Mountain Blessing and Autumnal Serenity (behind the mail of Pika's Summer and Fall orders). Each has a YearTwoRulings week by its recipe and its ingredients' season; the weeks are judged. | Ginger Rangpur Meringue, Holiday Ice, Tropic Mango Cake, Honey Ginger Whitefish and Ginger Arugula Fried Rice need Ginger or Mango from Ginger Island and get no week; the last two keep their luck route at Pika's counter. | The Ridge Pond's seasonless rows: with the map flagged, Harvester Trout reads Spring, Fall and Winter, Fixer Eel and Bladetail Sturgeon Summer on, Caped Tree Frog Spring to Fall, as their year-1 maps give them (checked with tly_itemmodel 2026-11-28).",
+  "ExtraSources": {
+    "(O)Rafseazz.RSVCP_Ridge_Cherry": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "ridge cherry forage at Custom_Ridgeside_RidgesideVillage, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "ridge cherry forage at Custom_Ridgeside_RSVTheHike, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "ridge cherry forage at Custom_Ridgeside_Ridge, Spring, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SpringItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Mountain_Arugula": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "mountain arugula forage at Custom_Ridgeside_RidgesideVillage, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "mountain arugula forage at Custom_Ridgeside_RSVTheHike, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "mountain arugula forage at Custom_Ridgeside_Ridge, Spring, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SpringItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridge_Azorean_Flower": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "ridge azorean flower forage at Custom_Ridgeside_RSVTheHike, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "ridge azorean flower forage at Custom_Ridgeside_Ridge, Spring, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SpringItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridgeside_Monkshood": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "ridgeside monkshood forage at Custom_Ridgeside_RSVTheHike, Spring, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SpringItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "ridgeside monkshood forage at Custom_Ridgeside_Ridge, Spring, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SpringItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Mountain_Chico": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "mountain chico forage at Custom_Ridgeside_RidgesideVillage, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "mountain chico forage at Custom_Ridgeside_RSVTheHike, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "mountain chico forage at Custom_Ridgeside_Ridge, Summer, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SummerItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridge_Wild_Apple": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "ridge wild apple forage at Custom_Ridgeside_RidgesideVillage, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "ridge wild apple forage at Custom_Ridgeside_RSVTheHike, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "ridge wild apple forage at Custom_Ridgeside_Ridge, Summer, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SummerItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Forest_Amancay": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "forest amancay forage at Custom_Ridgeside_RSVTheHike, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "forest amancay forage at Custom_Ridgeside_Ridge, Summer, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SummerItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Mountain_Hokkaido": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "mountain hokkaido forage at Custom_Ridgeside_RSVTheHike, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "mountain hokkaido forage at Custom_Ridgeside_Ridge, Summer, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SummerItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Violet_Devil_s_Claw": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "violet devil's claw forage at Custom_Ridgeside_RSVTheHike, Summer, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, SummerItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "violet devil's claw forage at Custom_Ridgeside_Ridge, Summer, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, SummerItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Autumn_Drop_Berry": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "autumn drop berry forage at Custom_Ridgeside_RidgesideVillage, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "autumn drop berry forage at Custom_Ridgeside_RSVTheHike, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "autumn drop berry forage at Custom_Ridgeside_Ridge, Fall, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, FallItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Highland_Chard": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "highland chard forage at Custom_Ridgeside_RidgesideVillage, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "highland chard forage at Custom_Ridgeside_RSVTheHike, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "highland chard forage at Custom_Ridgeside_Ridge, Fall, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, FallItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Lava_Lily": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "lava lily forage at Custom_Ridgeside_RSVTheHike, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "lava lily forage at Custom_Ridgeside_Ridge, Fall, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, FallItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Summit_Snowbell": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "summit snowbell forage at Custom_Ridgeside_RSVTheHike, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "summit snowbell forage at Custom_Ridgeside_Ridge, Fall, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, FallItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Highland_Butterwort": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "highland butterwort forage at Custom_Ridgeside_RSVTheHike, Fall, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, FallItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "highland butterwort forage at Custom_Ridgeside_Ridge, Fall, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, FallItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Frost_Clump_Berry": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "frost clump berry forage at Custom_Ridgeside_RidgesideVillage, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "frost clump berry forage at Custom_Ridgeside_RSVTheHike, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "frost clump berry forage at Custom_Ridgeside_Ridge, Winter, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, WinterItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridgeside_Clementine": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "ridgeside clementine forage at Custom_Ridgeside_RidgesideVillage, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Village Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "ridgeside clementine forage at Custom_Ridgeside_RSVTheHike, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "ridgeside clementine forage at Custom_Ridgeside_Ridge, Winter, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, WinterItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Aurorean_Iris": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "aurorean iris forage at Custom_Ridgeside_RSVTheHike, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "aurorean iris forage at Custom_Ridgeside_Ridge, Winter, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, WinterItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Sierra_Wintergreen": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RSVTheHike"
+          ]
+        },
+        "Detail": "sierra wintergreen forage at Custom_Ridgeside_RSVTheHike, Winter, 5 to 20 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Hike Forage, WinterItemIndex)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_Ridge"
+          ]
+        },
+        "Detail": "sierra wintergreen forage at Custom_Ridgeside_Ridge, Winter, 5 to 10 a day from the area's list ([FTM] Ridgeside Village/content.json, RSV Ridge Forage, WinterItemIndex)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Mountain_Mistbloom": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "RainOnly": true,
+          "YearTwo": true
+        },
+        "Detail": "mountain mistbloom forage at Custom_Ridgeside_RidgeForest, 10 to 20 on a rain or storm day ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Mistbloom, WeatherToday)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Silver_Fish_Bones": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "silver fish bones at Custom_Ridgeside_RidgeForest, 2 a day at fixed tiles ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Silver Fish Bones)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Inked_Fossil": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "inked fossil at Custom_Ridgeside_RidgeForest, 2 a day at fixed tiles ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Inked Fossil)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Nightblack_Diamond": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "nightblack diamond at Custom_Ridgeside_RidgeForest, 2 a day spawned from 18:00 ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Nightblack Diamond, SpawnTiming)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Yellow_Wood_Sculpture": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "RainOnly": true,
+          "YearTwo": true
+        },
+        "Detail": "yellow wood sculpture at Custom_Ridgeside_RidgeForest 10,117, one on a rain, storm or snow day ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Yellow Wood Sculpture, WeatherToday)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Shell_Bracelet": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "RainOnly": true,
+          "YearTwo": true
+        },
+        "Detail": "shell bracelet at Custom_Ridgeside_RidgeForest 42,12, one on a rain, storm or snow day ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Shell Bracelet, WeatherToday)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Spiritual_Essence": [
+      {
+        "Kind": "MonsterDrop",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "ghost, putrid ghost, shadow brute, wilderness golem, pepper rex and royal serpent drop at Custom_Ridgeside_RidgeForest, one a kill ([FTM] Ridgeside Village/content.json, Monster_Spawn_Settings, every area's Loot)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Golden_Skull_Coral": [
+      {
+        "Kind": "MonsterDrop",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "pepper rex (3,000 HP) drop at Custom_Ridgeside_RidgeForest, one a kill ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Viperial, Loot)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Entombed_Ring": [
+      {
+        "Kind": "MonsterDrop",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "pepper rex (3,000 HP) drop at Custom_Ridgeside_RidgeForest, one a kill ([FTM] Ridgeside Village/content.json, RSV Ridge Forest Viperial, Loot)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Hollowed_Bear": [
+      {
+        "Kind": "Other",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "RainOnly": true,
+          "FewDays": true,
+          "YearTwo": true
+        },
+        "Detail": "gift from the treehouse girl at Custom_Ridgeside_RidgeForest, her Monday line on a rain day (Assets/Dialogue/TreehouseGirl.json, Mon; Assets/Schedules/TreehouseGirl.json, rain)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Lover_s_Sorrow": [
+      {
+        "Kind": "Other",
+        "Lands": "+0x112",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_Ridgeside_RidgeForest"
+          ],
+          "FewDays": true,
+          "YearTwo": true
+        },
+        "Detail": "gift from the relic spirit at Custom_Ridgeside_RidgeForest, every third day of a month (Assets/Dialogue/RelicSpirit.json; Assets/Schedules/RelicSpirit.json, 3 to 27)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Arugula_Roll": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Autumn_Dew_Drop_Juice": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Cherry_Berry_Shakey": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Fried_Fish_a_la_Ridge": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Fried_Mountain_Greens": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ginger_Arugula_Fried_Rice": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Highland_Ice_Cream": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Honey_Ginger_Whitefish": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Honey_Glazed_Salad": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridge_Fruity_Plate": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Ridgeside_Shaketini": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Snow_Bowl_Surprise": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Snowball_Slurpee": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)Rafseazz.RSVCP_Zesty_Tuna": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVPikaShop",
+            "location:Custom_Ridgeside_RidgesideVillage"
+          ]
+        },
+        "Detail": "shop RSVPikaShop, 4 of 14 dishes a day (Data/Shops.json, RSVPikaShop, rsv_choose_k 4)"
+      }
+    ],
+    "(O)476": [
+      {
+        "Kind": "Shop",
+        "Lands": "+0x28,=0x84",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVJericShop",
+            "location:Custom_Ridgeside_JericHouse"
+          ]
+        },
+        "Detail": "shop RSVJericShop, 3 of 4 Spring seeds a day (Data/Shops.json, RSVJericShop, JericItem1 to 3, RandomItemId with AvoidRepeat)"
+      }
+    ],
+    "(O)485": [
+      {
+        "Kind": "Shop",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "shop:RSVJericShop",
+            "location:Custom_Ridgeside_JericHouse"
+          ]
+        },
+        "Detail": "shop RSVJericShop, 3 of 5 Summer seeds a day (Data/Shops.json, RSVJericShop, JericItem5 to 7, RandomItemId with AvoidRepeat)"
+      }
+    ]
+  },
+  "YearRulings": {
+    "(O)Rafseazz.RSVCP_Freddie_s_Sword": "NeverSell",
+    "(O)Rafseazz.RSVCP_Richard_s_Glasses": "NeverSell",
+    "(O)Rafseazz.RSVCP_Yuuma_s_Ring": "NeverSell",
+    "(O)Rafseazz.RSVCP_Old_Lucky_Foxtail_Charm": "YearOne",
+    "(O)Rafseazz.RSVCP_Glove_of_the_Assassin": "YearOne"
+  },
+  "WeekRulings": {
+    "(O)Rafseazz.RSVCP_Ridge_Cherry": 1,
+    "(O)Rafseazz.RSVCP_Mountain_Arugula": 1,
+    "(O)Rafseazz.RSVCP_Ridge_Azorean_Flower": 1,
+    "(O)Rafseazz.RSVCP_Ridgeside_Monkshood": 1,
+    "(O)Rafseazz.RSVCP_Mountain_Chico": 5,
+    "(O)Rafseazz.RSVCP_Ridge_Wild_Apple": 5,
+    "(O)Rafseazz.RSVCP_Forest_Amancay": 5,
+    "(O)Rafseazz.RSVCP_Mountain_Hokkaido": 5,
+    "(O)Rafseazz.RSVCP_Violet_Devil_s_Claw": 5,
+    "(O)Rafseazz.RSVCP_Autumn_Drop_Berry": 9,
+    "(O)Rafseazz.RSVCP_Highland_Chard": 9,
+    "(O)Rafseazz.RSVCP_Lava_Lily": 9,
+    "(O)Rafseazz.RSVCP_Summit_Snowbell": 9,
+    "(O)Rafseazz.RSVCP_Highland_Butterwort": 9,
+    "(O)Rafseazz.RSVCP_Frost_Clump_Berry": 13,
+    "(O)Rafseazz.RSVCP_Ridgeside_Clementine": 13,
+    "(O)Rafseazz.RSVCP_Aurorean_Iris": 13,
+    "(O)Rafseazz.RSVCP_Sierra_Wintergreen": 13,
+    "(O)Rafseazz.RSVCP_Cherry_Pluot_Sapling": 5,
+    "(O)Rafseazz.RSVCP_Mountain_Plumcot_Sapling": 5,
+    "(O)Rafseazz.RSVCP_Paradise_Rangpur_Sapling": 5,
+    "(O)Rafseazz.RSVCP_Tropi_Ugli_Fruit_Sapling": 5,
+    "(O)Rafseazz.RSVCP_Highland_Jostaberry_Sapling": 5,
+    "(O)Rafseazz.RSVCP_Northern_Limequat_Sapling": 5
+  },
+  "NotYearOne": [
+    "(O)Rafseazz.RSVCP_Sapphire_Pearl",
+    "(O)Rafseazz.RSVCP_Paradise_Rangpur",
+    "(O)Rafseazz.RSVCP_Tropi_Ugli_Fruit",
+    "(O)Rafseazz.RSVCP_Apricot_Juice",
+    "(O)Rafseazz.RSVCP_Clementine_Juice",
+    "(O)Rafseazz.RSVCP_Wild_Apple_Juice",
+    "(O)Rafseazz.RSVCP_Kek_s_Small_Dream",
+    "(O)Rafseazz.RSVCP_Pillowsoft_Cheezy_Sandwich",
+    "(O)Rafseazz.RSVCP_Pink_Frosted_Sprinkled_Doughnut",
+    "(O)Rafseazz.RSVCP_Matcha_Latte",
+    "(O)Rafseazz.RSVCP_Autumnal_Serenity",
+    "(O)Rafseazz.RSVCP_Summer_Mountain_Blessing"
+  ],
+  "YearTwoMaps": {
+    "Custom_Ridgeside_RidgeForest": "YearTwo",
+    "Custom_Ridgeside_MysticFalls1": "YearTwo",
+    "Custom_Ridgeside_MysticFalls2": "YearTwo",
+    "Custom_Ridgeside_MysticFalls3": "YearTwo",
+    "Custom_Ridgeside_RidgeFalls": "YearTwo",
+    "Custom_Ridgeside_RidgePond": "YearTwo",
+    "Custom_Ridgeside_RSVSpiritRealm": "YearTwo",
+    "Custom_Ridgeside_SummitFarm": "YearTwo",
+    "Custom_Ridgeside_RSVSummitHouse": "YearTwo",
+    "Custom_Ridgeside_RSVSummitHouseNew": "YearTwo",
+    "Custom_Ridgeside_RSVSummitShed": "YearTwo"
+  },
+  "YearTwoShops": {
+    "RSVMalayaShop": "YearTwo",
+    "RSVMalayaRecipes": "YearTwo",
+    "RSVJioShop": "YearTwo",
+    "RSVMysticFalls1": "YearTwo",
+    "RSVMysticFalls2": "YearTwo",
+    "RSVMysticFalls3": "YearTwo"
+  },
+  "YearTwoRulings": {
+    "(O)Rafseazz.RSVCP_Mountain_Mistbloom": {
+      "Week": 17,
+      "Effort": 4,
+      "Basis": "forage on rain days at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Spiritual_Essence": {
+      "Week": 17,
+      "Effort": 4,
+      "Basis": "monster drop at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Silver_Fish_Bones": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "forage at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Inked_Fossil": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "forage at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Nightblack_Diamond": {
+      "Week": 17,
+      "Effort": 4,
+      "Basis": "night forage at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Yellow_Wood_Sculpture": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "one on a rain or snow day at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Shell_Bracelet": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "one on a rain or snow day at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Golden_Skull_Coral": {
+      "Week": 17,
+      "Effort": 8,
+      "Basis": "3,000 HP pepper rex drop at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Entombed_Ring": {
+      "Week": 17,
+      "Effort": 8,
+      "Basis": "3,000 HP pepper rex drop at the Ridge Forest; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Hollowed_Bear": {
+      "Week": 17,
+      "Effort": 6,
+      "Basis": "a villager's gift at the Ridge Forest on a rainy Monday; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Lover_s_Sorrow": {
+      "Week": 17,
+      "Effort": 4,
+      "Basis": "a spirit's gift at the Ridge Forest every third day; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Ridge_Bluegill": {
+      "Week": 17,
+      "Effort": 2,
+      "Basis": "fish, spawns Spring/Fall/Winter, difficulty 20, effort 2; Ridge Forest and Ridge Falls only; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Crimson_Spiked_Clam": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "fish, spawns Spring/Summer/Winter, difficulty 69, window 6h, effort 5; Ridge Forest and Ridge Pond only; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Cardia_Septal_Jellyfish": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "fish, spawns Spring/Fall/Winter, difficulty 69, window 6h, effort 5; Ridge Forest and Ridge Pond only; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Pebble_Back_Crab": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "fish, spawns Spring/Summer/Winter, difficulty 30, window 7h, effort 3; Ridge Forest and Ridge Pond only; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Deep_Ridge_Angler": {
+      "Week": 29,
+      "Effort": 7,
+      "Basis": "legendary fish, Winter, Fishing 7, the Ridge Forest; the first Winter after the Ridge Forest opens, week 29"
+    },
+    "(O)Rafseazz.RSVCP_Mistbloom_Syrup": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "shop RSVJioShop for 5 Mountain Mistbloom; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Warp_Totem__Ridgeside": {
+      "Week": 17,
+      "Effort": 6,
+      "Basis": "shop RSVJioShop for 30 Spiritual Essence; the Ridge Forest is ruled year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Hundred_Flavor_Doughnut": {
+      "Week": 17,
+      "Effort": 6,
+      "Basis": "shop RSVMalayaShop for Spiritual Essence, one a day; the hotel expansion opens on day 113 (scene 75160249), week 17"
+    },
+    "(O)Rafseazz.RSVCP_Lullaby_Carp": {
+      "Week": 21,
+      "Effort": 4,
+      "Basis": "fish, spawns Spring/Summer/Winter, difficulty 69, window 11h, effort 4; Ridge Falls and Ridge Pond only; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Golden_Rose_Fin": {
+      "Week": 25,
+      "Effort": 4,
+      "Basis": "fish, spawns Spring/Fall/Winter, difficulty 69, window 12h, effort 4; Ridge Falls and Ridge Pond only; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21, then its first season, Fall, week 25"
+    },
+    "(O)Rafseazz.RSVCP_Fairytale_Lionfish": {
+      "Week": 21,
+      "Effort": 4,
+      "Basis": "fish, spawns Spring/Summer/Fall, difficulty 69, window 9h, effort 4; Ridge Falls and Ridge Pond only; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Waterfall_Snakehead": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "legendary fish, Spring and Summer, Fishing 7, Ridge Falls; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Foxbloom": {
+      "Week": 21,
+      "Effort": 8,
+      "Basis": "one day a month at the Ridge Forest while carrying the Relic Fox Mask (Foxbloom.cs); Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_The_Beautiful_Serpent_s_Ring": {
+      "Week": 25,
+      "Effort": 8,
+      "Basis": "shop RSVJioShop for 250 Spiritual Essence behind the letter MythFlowerLetter; after the Spirit Realm is cleansed (scene 75160263) and the Ninja order board, judged week 25"
+    },
+    "(O)Rafseazz.RSVCP_The_Fairy_Doe_Fox_s_Ring": {
+      "Week": 25,
+      "Effort": 8,
+      "Basis": "shop RSVJioShop for 250 Spiritual Essence behind the letter MythFlowerLetter; after the Spirit Realm is cleansed (scene 75160263) and the Ninja order board, judged week 25"
+    },
+    "(O)Rafseazz.RSVCP_The_Ring_of_the_Ridge_Deities": {
+      "Week": 25,
+      "Effort": 10,
+      "Basis": "the two spirit rings combined at the forge (Patches/Rings.cs); after the Spirit Realm is cleansed (scene 75160263) and the Ninja order board, judged week 25"
+    },
+    "(O)Rafseazz.RSVCP_Cherry_Pluot": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "fruit tree, Spring; the sapling sells from day 33 of year 1 and takes 28 days, so its first Spring is year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Mountain_Plumcot": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "fruit tree, Spring; the sapling sells from day 33 of year 1 and takes 28 days, so its first Spring is year 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Paradise_Rangpur": {
+      "Week": 21,
+      "Effort": 3,
+      "Basis": "fruit tree, Summer; the sapling sells from day 33 of year 1 and bears from day 61, so its first Summer is year 2, week 21"
+    },
+    "(O)Rafseazz.RSVCP_Tropi_Ugli_Fruit": {
+      "Week": 21,
+      "Effort": 3,
+      "Basis": "fruit tree, Summer; the sapling sells from day 33 of year 1 and bears from day 61, so its first Summer is year 2, week 21"
+    },
+    "(O)Rafseazz.RSVCP_Desert_Tangelo_Sapling": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "shop RSVKimpoiShop, YEAR 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Ember_Blood_Lime_Sapling": {
+      "Week": 17,
+      "Effort": 3,
+      "Basis": "shop RSVKimpoiShop, YEAR 2, week 17"
+    },
+    "(O)Rafseazz.RSVCP_Desert_Tangelo": {
+      "Week": 21,
+      "Effort": 4,
+      "Basis": "fruit tree, Summer; the sapling sells from year 2 (week 17) and takes 28 days, week 21"
+    },
+    "(O)Rafseazz.RSVCP_Ember_Blood_Lime": {
+      "Week": 25,
+      "Effort": 4,
+      "Basis": "fruit tree, Fall; the sapling sells from year 2 (week 17), first Fall week 25"
+    },
+    "(O)Rafseazz.RSVCP_Moose_Statue": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: hoe the Cliff at 80,22 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Elven_Comb": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: hoe the Hike Trail at 63,40 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Opal_Halo": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: hoe the cable car station at 23,6 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Ancient_Music_Box": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: axe at the hotel's third floor 14,3 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Everfrost_Stone": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: axe at Alissa's shed 5,3 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Pale_Candelabrum": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: water the phantom greenhouse at 11,7 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Village_Hero_Sculpture": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: cast at the Village 145,69 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Relic_Fox_Mask": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: wait by the fox statue at the Ridge 18,10 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Sapphire_Pearl": {
+      "Week": 21,
+      "Effort": 7,
+      "Basis": "relic, once a season: the Village fish row at 60,54 (Patches/TreasureItems.cs); armed by scene 75160259; Ridge Falls opens after the Daia order and the seven crystal orders (scene 75160259), judged week 21"
+    },
+    "(O)Rafseazz.RSVCP_Apricot_Juice": {
+      "Week": 17,
+      "Effort": 7,
+      "Basis": "dish, Apricot; the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17)"
+    },
+    "(O)Rafseazz.RSVCP_Clementine_Juice": {
+      "Week": 29,
+      "Effort": 5,
+      "Basis": "dish, Ridgeside Clementine (Winter forage); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17), first Winter week 29"
+    },
+    "(O)Rafseazz.RSVCP_Wild_Apple_Juice": {
+      "Week": 21,
+      "Effort": 5,
+      "Basis": "dish, Ridge Wild Apple (Summer forage); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17), first Summer week 21"
+    },
+    "(O)Rafseazz.RSVCP_Kek_s_Small_Dream": {
+      "Week": 17,
+      "Effort": 6,
+      "Basis": "dish, Strawberry, Wheat Flour, Ridge Cherry (Spring forage); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17)"
+    },
+    "(O)Rafseazz.RSVCP_Pillowsoft_Cheezy_Sandwich": {
+      "Week": 17,
+      "Effort": 6,
+      "Basis": "dish, Wheat Flour, Cheese, Goat Cheese, Mountain Arugula (Spring forage); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17)"
+    },
+    "(O)Rafseazz.RSVCP_Pink_Frosted_Sprinkled_Doughnut": {
+      "Week": 25,
+      "Effort": 7,
+      "Basis": "dish, Wheat Flour, Sugar, Strawberry, Highland Jostaberry (Fall tree fruit); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17), first Fall week 25"
+    },
+    "(O)Rafseazz.RSVCP_Kek_s_Style_Shortcake": {
+      "Week": 17,
+      "Effort": 7,
+      "Basis": "dish, Wheat Flour, Strawberry, an egg, Cherry Pluot (Spring tree fruit, year 2); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17)"
+    },
+    "(O)Rafseazz.RSVCP_Kedi_Delight": {
+      "Week": 25,
+      "Effort": 8,
+      "Basis": "dish, Sugar, Large Goat Milk, Honey, Desert Tangelo and Ember Blood Lime (year 2 saplings); the recipe sells only at RSVMalayaRecipes, which opens with the hotel expansion on day 113 (week 17); the Lime's first Fall, week 25"
+    },
+    "(O)Rafseazz.RSVCP_Matcha_Latte": {
+      "Week": 17,
+      "Effort": 8,
+      "Basis": "dish, Coffee, Green Tea; the recipe comes by the letter OlgaSOLetter, the reward of a town board order (100 Coffee Beans, 50 Tea Leaves) the board may not offer in year 1; it also sells at RSVMalayaShop from week 17"
+    },
+    "(O)Rafseazz.RSVCP_Springtime_Primetime": {
+      "Week": 17,
+      "Effort": 8,
+      "Basis": "dish, Crimson Spiked Clam (Ridge Forest), Cherry Pluot, Mountain Plumcot, Mountain Arugula; recipe and dish at Pika's counters behind the Spring order's mail RSV.PikaSpring; week 17"
+    },
+    "(O)Rafseazz.RSVCP_Summer_Mountain_Blessing": {
+      "Week": 21,
+      "Effort": 8,
+      "Basis": "dish, Bladetail Sturgeon, Paradise Rangpur, Tropi Ugli Fruit, Mountain Chico; recipe and dish at Pika's counters behind the Summer order's mail RSV.PikaSummer; week 21"
+    },
+    "(O)Rafseazz.RSVCP_Autumnal_Serenity": {
+      "Week": 25,
+      "Effort": 8,
+      "Basis": "dish, Fixer Eel, Northern Limequat, Highland Jostaberry, Lava Lily; recipe and dish at Pika's counters behind the Fall order's mail RSV.PikaFall, an order of the town board that asks for Ridge Forest goods; week 25"
+    },
+    "(O)Rafseazz.RSVCP_Winter_Night_Feast": {
+      "Week": 29,
+      "Effort": 8,
+      "Basis": "dish, Cardia Septal Jellyfish (Ridge Forest), Mountain Whitefish, Sierra Wintergreen, Frost Clump Berry; recipe and dish at Pika's counters behind the Winter order's mail RSV.PikaWinter; week 29"
+    }
+  },
+  "MapWeeks": {
+    "Custom_Ridgeside_EzekielHouse": 2,
+    "Custom_Ridgeside_PikaHouse": 2,
+    "Custom_Ridgeside_MaddieHouse": 2,
+    "Custom_Ridgeside_BlairHouse": 2,
+    "Custom_Ridgeside_LolaShed": 9
+  },
+  "ShopPlacements": [
+    {
+      "ShopId": "RSVKimpoiShop",
+      "LocationName": "Custom_Ridgeside_AlissaShed"
+    },
+    {
+      "ShopId": "RSVJioShop",
+      "LocationName": "Custom_Ridgeside_RSVNinjaHouse"
+    },
+    {
+      "ShopId": "RSVMalayaShop",
+      "LocationName": "Custom_Ridgeside_LogCabinHotelLobby"
+    },
+    {
+      "ShopId": "RSVMalayaRecipes",
+      "LocationName": "Custom_Ridgeside_LogCabinHotelLobby"
+    }
+  ],
+  "FestivalShops": {
+    "RSVEggFestKeahiTrinnie": "spring13",
+    "RSVFestGirls": "fall20",
+    "RSVFestBoys": "fall20",
+    "RSVFestPika": "fall16"
+  }
+}
