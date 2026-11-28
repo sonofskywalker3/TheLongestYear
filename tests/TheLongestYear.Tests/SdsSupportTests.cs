@@ -129,4 +129,14 @@ public class UnlockableBundlesResetTests
         Assert.True(SbvUnlocks.IsRewoundModDataKey("SunberryTeam.SBVSMAPI/GoldenSunberry/Stage"));
         Assert.False(SbvUnlocks.IsRewoundModDataKey("SunberryTeam.SBVSMAPI/TarotReadingDoneForToday"));
     }
+
+    /// <summary>Ridgeside Village keeps a loan's balance in the farmer's mod data while the borrowed gold and the
+    /// mail flag that marks the loan go with the loop, so the balance goes too; its other keys stay.</summary>
+    [Fact]
+    public void Ridgeside_loan_balance_rewinds()
+    {
+        Assert.True(RsvUnlocks.IsRewoundModDataKey("RSV.loan"));
+        Assert.False(RsvUnlocks.IsRewoundModDataKey("RSVInstallDay"));
+        Assert.False(RsvUnlocks.IsRewoundModDataKey(null));
+    }
 }

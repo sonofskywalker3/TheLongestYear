@@ -99,7 +99,9 @@ namespace TheLongestYear.Loop
 
             // Sunberry Village keeps the Golden Sunberry's growth in the host's mod data; its scenes and
             // letters rewind with the loop, so the stage does too (SbvUnlocks).
-            foreach (string key in p.modData.Keys.Where(SbvUnlocks.IsRewoundModDataKey).ToList())
+            // Ridgeside Village keeps a loan's balance there too; the borrowed gold and the loan's mail flag
+            // go with the loop, so what is owed does as well (RsvUnlocks).
+            foreach (string key in p.modData.Keys.Where(k => SbvUnlocks.IsRewoundModDataKey(k) || RsvUnlocks.IsRewoundModDataKey(k)).ToList())
                 p.modData.Remove(key);
 
             // Worn equipment — the STAT-BEARING slots (boots/rings/trinkets) live in their own
