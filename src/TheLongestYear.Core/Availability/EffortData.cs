@@ -164,7 +164,10 @@ public sealed class EffortData
     /// the order the game fills them in. The shared lists come from Data assets, read in the same
     /// order on every load. A member added here must be added to this copy too (a test checks every
     /// one).</summary>
-    internal EffortData Ordered() => new()
+    /// <param name="weeks">When set, wild tree spots on maps the walk gives no week are left out: no rule
+    /// reads them (<see cref="WildTreeAvailability.EarliestPlace"/> skips and does not count such a map),
+    /// so trees that come and go on a festival or scene map must not change the stamp.</param>
+    internal EffortData Ordered(LocationWeeks? weeks = null) => new()
     {
         Objects = OrdinalOrder.Of(Objects)!,
         GeodeDrops = GeodeDrops,
@@ -185,7 +188,9 @@ public sealed class EffortData
         ForageRates = ForageRates,
         TapItems = TapItems,
         WildTrees = WildTrees,
-        WildTreeSpots = SortedSpots(WildTreeSpots),
+        WildTreeSpots = SortedSpots(weeks == null
+            ? WildTreeSpots
+            : WildTreeSpots.Where(s => s != null && weeks.TryGet(s.Location ?? "", out _))),
         FruitTrees = FruitTrees,
         CookingChannel = OrdinalOrder.Of(CookingChannel)!,
     };

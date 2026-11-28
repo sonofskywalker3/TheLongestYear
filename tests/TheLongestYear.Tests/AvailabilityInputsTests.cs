@@ -158,6 +158,22 @@ public class AvailabilityInputsOrderTests
 
     /// <summary>The wild tree spots are read map by map in Game1.locations order, which is not the same
     /// on a loaded save as on a fresh farm: the stamp reads them by map, then tree type.</summary>
+    /// <summary>A tree on a map the walk does not reach (a festival map whose trees appear with the
+    /// season) is read by no rule, so it does not change the stamp; a tree on a reached map does.</summary>
+    [Fact]
+    public void Wild_Tree_Spots_On_Unreached_Maps_Stay_Out_Of_The_Stamp()
+    {
+        var reached = new Dictionary<string, PlaceWeek> { ["Forest"] = new PlaceWeek(1, 1, 1) };
+        AvailabilityInputs Inputs(params RawWildTreeSpot[] spots)
+            => AvailabilityInputs.From(new ItemPools { LocationWeeks = LocationWeeks.FromReached(reached) },
+                new EffortData { WildTreeSpots = spots.ToList() }, null, null, null, false);
+        var oak = new RawWildTreeSpot("1", "Forest");
+        AvailabilityInputs plain = Inputs(oak);
+        Assert.Equal(plain.Hash(), Inputs(oak, new RawWildTreeSpot("2", "Festival_Map")).Hash());
+        Assert.NotEqual(plain.Hash(), Inputs(oak, new RawWildTreeSpot("2", "Forest")).Hash());
+        Assert.Equal(new[] { oak }, Inputs(oak, new RawWildTreeSpot("2", "Festival_Map")).EffortData!.WildTreeSpots);
+    }
+
     [Fact]
     public void Wild_Tree_Spots_In_Different_Orders_Hash_Equal_And_Come_Out_Sorted()
     {
