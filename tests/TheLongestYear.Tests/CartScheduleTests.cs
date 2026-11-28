@@ -68,4 +68,22 @@ public class CartScheduleTests
         Assert.Contains(15, CartSchedule.BlockedDays(3));
         Assert.Contains(16, CartSchedule.BlockedDays(0));
     }
+
+    /// <summary>With Ridgeside's Hike Trail cart, every week's Wednesday is a cart day beside the week's own;
+    /// without it nothing changes.</summary>
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(8, 10)]
+    [InlineData(22, 24)]
+    public void The_hike_trail_cart_adds_the_weeks_wednesday(int weekStart, int wednesday)
+    {
+        IReadOnlyList<int> own = CartSchedule.VanillaDaysInWeek(weekStart);
+        Assert.DoesNotContain(wednesday, own);
+        IReadOnlyList<int> with = CartSchedule.WithHikeTrailCart(own, weekStart, hikeTrailCart: true);
+        Assert.Equal(own.Count + 1, with.Count);
+        Assert.Contains(wednesday, with);
+        Assert.Equal(with.OrderBy(d => d), with);
+        Assert.Same(own, CartSchedule.WithHikeTrailCart(own, weekStart, hikeTrailCart: false));
+        Assert.Same(with, CartSchedule.WithHikeTrailCart(with, weekStart, hikeTrailCart: true));
+    }
 }

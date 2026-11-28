@@ -25,6 +25,21 @@ public static class CartSchedule
     private const int WinterIndex = 3;
 
     /// <summary>First day (1, 8, 15 or 22) of the week containing <paramref name="dayOfMonth"/>.</summary>
+    /// <summary>Wednesday's offset from a week's first day (Monday).</summary>
+    private const int WednesdayOffset = 2;
+
+    /// <summary>A week's cart days with the Wednesday added on which Ridgeside Village opens the Traveling
+    /// Cart on its Hike Trail, 6:00 to 19:50, every week of the year (Jeff, 2026-11-28: "count it as a
+    /// day"). The cart's days in the Forest are not changed by it.</summary>
+    public static IReadOnlyList<int> WithHikeTrailCart(IReadOnlyList<int> days, int weekStartDay, bool hikeTrailCart)
+    {
+        int wednesday = weekStartDay + WednesdayOffset;
+        if (!hikeTrailCart || days.Contains(wednesday)) return days;
+        var all = new List<int>(days) { wednesday };
+        all.Sort();
+        return all;
+    }
+
     public static int WeekStartOf(int dayOfMonth) => ((dayOfMonth - 1) / DaysPerWeek) * DaysPerWeek + 1;
 
     public static IReadOnlyList<int> VanillaDaysInWeek(int weekStartDay)

@@ -84,6 +84,10 @@ namespace TheLongestYear.UI
         /// <summary>Cart days for the week starting at <paramref name="weekStart"/>: this week's stored
         /// roll when random, a computed (not stored) roll for later weeks, vanilla when off.</summary>
         private IReadOnlyList<int> CartDaysForWeek(int weekStart)
+            => CartSchedule.WithHikeTrailCart(ForestCartDaysForWeek(weekStart), weekStart,
+                RunActivation.IsActive && UpgradeCatalog.IsModLoaded?.Invoke(RsvUnlocks.ModId) == true);
+
+        private IReadOnlyList<int> ForestCartDaysForWeek(int weekStart)
         {
             int seasonIndex = Game1.seasonIndex;
             if (!CartDaysPatch.RandomOn(seasonIndex, weekStart))
