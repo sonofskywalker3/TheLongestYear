@@ -1,3 +1,4 @@
+using System.Linq;
 using TheLongestYear.Core;
 using Xunit;
 
@@ -136,5 +137,63 @@ public class UpgradePurchaseTests
         var def = Def("future_upgrade", 400, meta: "completed:GingerIsland");
         Assert.Equal(UpgradePurchase.PurchaseResult.MetaRequirementMissing,
             UpgradePurchase.TryPurchase(state, def));
+    }
+
+    /// <summary>While a loan is owed, a keep whose original is bought with gold is refused; one earned
+    /// without gold is sold as ever, and so is everything once the loan is paid.</summary>
+    [Theory]
+    [InlineData("keep_bus_unlocked", true)]
+    [InlineData("keep_axe_2", true)]
+    [InlineData("keep_fishing_rod_1", true)]
+    [InlineData("keep_deluxe_barn", true)]
+    [InlineData("backpack_1", true)]
+    [InlineData("keep_greenhouse", false)]
+    [InlineData("keep_farming_level_3", false)]
+    [InlineData("keep_wallet_rustykey", false)]
+    [InlineData("cookbook_1", false)]
+    public void An_unpaid_loan_locks_the_keeps_gold_buys(string id, bool locked)
+    {
+        var before = LoanLock.HasUnpaidLoan;
+        try
+        {
+            LoanLock.HasUnpaidLoan = () => true;
+            Assert.Equal(locked ? UpgradePurchase.PurchaseResult.LoanUnpaid : UpgradePurchase.PurchaseResult.Success,
+                UpgradePurchase.TryPurchase(new MetaState { JunimoPoints = 500 }, Def(id, 400)));
+            LoanLock.HasUnpaidLoan = () => false;
+            Assert.Equal(UpgradePurchase.PurchaseResult.Success,
+                UpgradePurchase.TryPurchase(new MetaState { JunimoPoints = 500 }, Def(id, 400)));
+        }
+        finally { LoanLock.HasUnpaidLoan = before; }
+    }
+
+    /// <summary>A focus card that would grant such a keep is refused the same way.</summary>
+    [Fact]
+    public void An_unpaid_loan_locks_a_focus_card_that_grants_such_a_keep()
+    {
+        var before = LoanLock.HasUnpaidLoan;
+        try
+        {
+            LoanLock.HasUnpaidLoan = () => true;
+            var hand = new FocusHand { Chosen = "axe" };
+            var quote = new FocusQuote("axe", FocusQuoteKind.Offer, 1, "keep_axe_1", new[] { "keep_axe_1" }, 100);
+            Assert.Equal(FocusBuyResult.Locked, FocusPurchase.TryBuy(new MetaState { JunimoPoints = 500 }, hand, quote));
+        }
+        finally { LoanLock.HasUnpaidLoan = before; }
+    }
+
+    /// <summary>Every keep the lock names is a real row, so a renamed row cannot slip out of it.</summary>
+    [Fact]
+    public void Every_locked_keep_is_in_the_catalog()
+    {
+        string[] named = { "keep_bus_unlocked", "keep_shortcuts", "keep_kitchen", "keep_basement", "keep_coop", "keep_big_coop",
+            "keep_deluxe_coop", "keep_barn", "keep_big_barn", "keep_deluxe_barn", "keep_silo", "keep_fish_pond", "early_horse",
+            "backpack_1", "backpack_2" };
+        foreach (string id in named)
+        {
+            Assert.True(LoanLock.Covers(id), id);
+            Assert.Contains(UpgradeCatalog.All, d => d.Id == id);
+        }
+        // Four tools of four tiers, four trash cans, three rods.
+        Assert.Equal(named.Length + 4 * 4 + 4 + 3, UpgradeCatalog.All.Count(d => LoanLock.Covers(d.Id)));
     }
 }

@@ -734,6 +734,7 @@
     "shrine.boosts.elevator-row": "floor {{from}} to {{to}}",
     "shrine.plan.locked": "Locked ({{count}})",
     "shrine.needs-keep": "Needs {{keep}}",
+    "shrine.loan-locked": "Return the bar-od mun-ee first",
     "shrine.no-room.coop": "Needs more coop room",
     "shrine.no-room.barn": "Needs more barn room",
     "shrine.boosts.enter-mine": "Enter the mine first",

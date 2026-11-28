@@ -123,6 +123,9 @@ namespace TheLongestYear.Donations
                         $"Cannot purchase '{def.Id}': meta-requirement '{def.MetaRequirement}' not yet met.",
                         LogLevel.Info);
                     break;
+                case UpgradePurchase.PurchaseResult.LoanUnpaid:
+                    _monitor.Log($"Cannot purchase '{def.Id}': a loan is unpaid, and its original is bought with gold.", LogLevel.Info);
+                    break;
                 case UpgradePurchase.PurchaseResult.NoAnimalRoom:
                 {
                     string family = AnimalCapacityRule.FamilyOf(def.Id);
