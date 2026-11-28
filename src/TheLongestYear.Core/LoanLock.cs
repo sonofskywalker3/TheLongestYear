@@ -38,6 +38,17 @@ public static class LoanLock
            && (GoldBoughtKeeps.Contains(upgradeId)
                || GoldBoughtFamilies.Any(family => upgradeId.StartsWith(family, StringComparison.Ordinal)));
 
+    /// <summary>On a morning with a loan owed, marks the Junimos' porch scene as owed, once a loop
+    /// (Jeff, 2026-11-28: "the porch scene the first time they take out a loan in each loop"). True when
+    /// it was marked now.</summary>
+    public static bool OweSceneOnce(RunState run, long owed)
+    {
+        if (run == null || owed <= 0 || run.LoanSceneShown) return false;
+        run.LoanSceneShown = true;
+        run.LoanSceneOwed = true;
+        return true;
+    }
+
     /// <summary>True when this keep cannot be bought now because a loan is owed.</summary>
     public static bool Locks(string? upgradeId) => Covers(upgradeId) && HasUnpaidLoan?.Invoke() == true;
 }

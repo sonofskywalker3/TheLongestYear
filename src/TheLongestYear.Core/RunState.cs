@@ -321,6 +321,10 @@ public sealed partial class RunState
     public List<int> TamperDays { get; set; } = new();
     /// <summary>Every rewrite this loop, for tly_sabotage status and the log.</summary>
     public List<Sabotage.TamperRecord> Tampers { get; set; } = new();
+    /// <summary>The Junimos' porch scene about a loan is waiting for the farmer's next arrival on the Farm.</summary>
+    public bool LoanSceneOwed { get; set; }
+    /// <summary>The loan scene has been owed once this loop: a second loan in the same loop plays nothing.</summary>
+    public bool LoanSceneShown { get; set; }
     /// <summary>Morning HUD lines the night pass queued; drained by the next OnDayStarted.</summary>
     public List<Sabotage.SabotageReport> PendingSabotageReports { get; set; } = new();
 
@@ -641,6 +645,8 @@ public sealed partial class RunState
         (Tampers ??= new()).Clear();
         (PendingSabotageReports ??= new()).Clear();
         PendingSeasonTurn = "";
+        LoanSceneOwed = false;
+        LoanSceneShown = false;
         DarknessChanceWeek = -1;
         DarknessChance = 0.0;
         UnmoderatedReversionSpent = false;

@@ -52,6 +52,42 @@ namespace TheLongestYear.Integration
         /// tlyReturnTo sets the position the event end restores.</summary>
         internal static string BuildTamper(int porchX, int porchY, int returnX, int returnY, int returnFacing, string oldItemName, bool oldIsMass, string newItemName, bool newIsPlural, bool skippable, IReadOnlyList<(int X, int Y)> marks)
         {
+            // Literal keys and inline token dictionaries: I18nGuardTests scans for both.
+            string[] lines =
+            {
+                Strings.Get("event.darkness.tamper-1", new Dictionary<string, string> { ["old"] = oldItemName ?? "" }),
+                // "touched it" after an uncountable item ("all the Wood"), "touched them" after a
+                // counted one ("all the Pike"); designer, 2026-10-08 (ItemPlurals.TaintedReadsAsMass).
+                oldIsMass ? Strings.Get("event.darkness.tamper-2-mass") : Strings.Get("event.darkness.tamper-2"),
+                newIsPlural
+                    ? Strings.Get("event.darkness.tamper-3-plural", new Dictionary<string, string> { ["new"] = newItemName ?? "" })
+                    : Strings.Get("event.darkness.tamper-3", new Dictionary<string, string> { ["new"] = newItemName ?? "" }),
+            };
+            // The low sound stays under the middle line. The purple screen glow that used to
+            // come with it ("glow 60 0 90 true", lifted by "stopGlowing" before the last line)
+            // darkened the whole view; Jeff did not want it (2026-10-07).
+            return BuildPorchLines(porchX, porchY, returnX, returnY, returnFacing, lines, lowSoundLine: 1, skippable, marks);
+        }
+
+        /// <summary>The Junimos' scene the morning after the farmer first borrows in a loop (Ridgeside
+        /// Village's loan; Jeff, 2026-11-28). Staged and ended exactly like <see cref="BuildTamper"/>.</summary>
+        internal static string BuildLoan(int porchX, int porchY, int returnX, int returnY, int returnFacing, bool skippable, IReadOnlyList<(int X, int Y)> marks)
+        {
+            string[] lines =
+            {
+                Strings.Get("event.loan.borrowed-1"),
+                Strings.Get("event.loan.borrowed-2"),
+                Strings.Get("event.loan.borrowed-3"),
+            };
+            return BuildPorchLines(porchX, porchY, returnX, returnY, returnFacing, lines, lowSoundLine: -1, skippable, marks);
+        }
+
+        /// <summary>A porch scene of spoken lines, the first and last from the first Junimo and the ones
+        /// between from the second: behind black on the porch step, the lines, a fade, and the farmer back
+        /// on the tile and facing he arrived at.</summary>
+        private static string BuildPorchLines(int porchX, int porchY, int returnX, int returnY, int returnFacing,
+            IReadOnlyList<string> lines, int lowSoundLine, bool skippable, IReadOnlyList<(int X, int Y)> marks)
+        {
             int count = marks.Count;
             const int facingDown = 2;
             var s = new List<string>
@@ -76,26 +112,12 @@ namespace TheLongestYear.Integration
             s.Add("playSound junimoMeep1");
             s.Add("pause 500");
 
-            // Literal keys and inline token dictionaries: I18nGuardTests scans for both.
-            string[] lines =
+            for (int i = 0; i < lines.Count; i++)
             {
-                Strings.Get("event.darkness.tamper-1", new Dictionary<string, string> { ["old"] = oldItemName ?? "" }),
-                // "touched it" after an uncountable item ("all the Wood"), "touched them" after a
-                // counted one ("all the Pike"); designer, 2026-10-08 (ItemPlurals.TaintedReadsAsMass).
-                oldIsMass ? Strings.Get("event.darkness.tamper-2-mass") : Strings.Get("event.darkness.tamper-2"),
-                newIsPlural
-                    ? Strings.Get("event.darkness.tamper-3-plural", new Dictionary<string, string> { ["new"] = newItemName ?? "" })
-                    : Strings.Get("event.darkness.tamper-3", new Dictionary<string, string> { ["new"] = newItemName ?? "" }),
-            };
-            int[] who = { 0, 1, 0 };
-            for (int i = 0; i < lines.Length; i++)
-            {
-                // The low sound stays under the middle line. The purple screen glow that used to
-                // come with it ("glow 60 0 90 true", lifted by "stopGlowing" before the last line)
-                // darkened the whole view; Jeff did not want it (2026-10-07).
-                if (i == 1) s.Add("playSound shadowDie");
-                s.Add($"jump {Junimo(who[i])} 6");
-                s.Add($"{EndingEventCommands.SayName} {Junimo(who[i])} \"{Sanitise(lines[i])}\"");
+                int who = i > 0 && i < lines.Count - 1 && count > 1 ? 1 : 0;
+                if (i == lowSoundLine) s.Add("playSound shadowDie");
+                s.Add($"jump {Junimo(who)} 6");
+                s.Add($"{EndingEventCommands.SayName} {Junimo(who)} \"{Sanitise(lines[i])}\"");
                 s.Add("pause 250");
             }
 

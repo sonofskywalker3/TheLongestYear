@@ -3,7 +3,7 @@ using TheLongestYear.Core.Sabotage;
 namespace TheLongestYear.Core;
 
 /// <summary>Which of the mod's porch scenes a Farm arrival starts.</summary>
-public enum FarmArrivalScene { None, SeasonTurn, Tamper }
+public enum FarmArrivalScene { None, SeasonTurn, Tamper, Loan }
 
 /// <summary>When the season-turn porch scene plays (Jeff, 2026-10-08, TODO "Winter save pass" item
 /// 16: "It's weird it happens and then I get out of bed"). Not on waking: the Continue morning runs
@@ -29,13 +29,16 @@ public static class SeasonTurnArrival
     /// known.</summary>
     public static FarmArrivalScene Pick(
         SeasonTurnKind? turnOwed, bool tamperOwed, bool endingArmed,
-        string? enteredLocationName, bool isLocalPlayer, bool busy, (int X, int Y)? porch)
+        string? enteredLocationName, bool isLocalPlayer, bool busy, (int X, int Y)? porch, bool loanOwed = false)
     {
         bool turnWaiting = turnOwed != null && !endingArmed;
         if (turnWaiting && TamperPorchRule.ShouldStart(true, enteredLocationName, isLocalPlayer, busy, porch))
             return FarmArrivalScene.SeasonTurn;
         if (TamperPorchRule.ShouldStart(tamperOwed, enteredLocationName, isLocalPlayer, busy, porch))
             return FarmArrivalScene.Tamper;
+        // The loan scene waits for the others, and for the ending while it is armed.
+        if (!endingArmed && TamperPorchRule.ShouldStart(loanOwed, enteredLocationName, isLocalPlayer, busy, porch))
+            return FarmArrivalScene.Loan;
         return FarmArrivalScene.None;
     }
 }

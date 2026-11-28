@@ -415,12 +415,13 @@ namespace TheLongestYear
             if (!RunActivation.IsActive || _seasonTurnDriver == null) return;
             TheLongestYear.Core.SeasonTurnKind? turn = _runController?.SeasonTurnOwed;
             bool tamper = _sabotage?.TamperSceneOwed ?? false;
-            if (turn == null && !tamper) return;
+            bool loan = _meta?.Run?.LoanSceneOwed ?? false;
+            if (turn == null && !tamper && !loan) return;
             bool busy = Game1.eventUp || Game1.farmEvent != null || Game1.activeClickableMenu != null
                         || _seasonTurnDriver.Running;
             var pick = TheLongestYear.Core.SeasonTurnArrival.Pick(
                 turn, tamper, _meta.Run.EndingArmed, e.NewLocation?.Name, e.IsLocalPlayer, busy,
-                TheLongestYear.Integration.SeasonTurnDriver.FarmPorch());
+                TheLongestYear.Integration.SeasonTurnDriver.FarmPorch(), loan);
             switch (pick)
             {
                 case TheLongestYear.Core.FarmArrivalScene.SeasonTurn:
@@ -430,6 +431,10 @@ namespace TheLongestYear
                     break;
                 case TheLongestYear.Core.FarmArrivalScene.Tamper:
                     _sabotage.TryStartTamperScene();
+                    break;
+                case TheLongestYear.Core.FarmArrivalScene.Loan:
+                    if (_seasonTurnDriver.StartLoanAtPorch(() => this.Monitor.Log("Loan: the Junimos' scene is over.", LogLevel.Info)))
+                        _meta.Run.LoanSceneOwed = false;
                     break;
             }
         }

@@ -100,4 +100,37 @@ public class SeasonTurnArrivalTests
         RunState back = Newtonsoft.Json.JsonConvert.DeserializeObject<RunState>(json)!;
         Assert.Equal(SeasonTurnKind.Summer, SeasonTurnArrival.Owed(back.PendingSeasonTurn));
     }
+
+    /// <summary>The loan scene is the last in line: after a season turn or a tamper scene owed on the same
+    /// arrival, never while the ending is armed, and only on the Farm with nothing else up.</summary>
+    [Fact]
+    public void The_loan_scene_waits_for_the_others_and_for_the_ending()
+    {
+        (int, int)? porch = (64, 15);
+        Assert.Equal(FarmArrivalScene.Loan, SeasonTurnArrival.Pick(null, false, false, "Farm", true, false, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.Tamper, SeasonTurnArrival.Pick(null, true, false, "Farm", true, false, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.SeasonTurn, SeasonTurnArrival.Pick(SeasonTurnKind.Fall, false, false, "Farm", true, false, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.None, SeasonTurnArrival.Pick(null, false, true, "Farm", true, false, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.None, SeasonTurnArrival.Pick(null, false, false, "Town", true, false, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.None, SeasonTurnArrival.Pick(null, false, false, "Farm", true, true, porch, loanOwed: true));
+        Assert.Equal(FarmArrivalScene.None, SeasonTurnArrival.Pick(null, false, false, "Farm", true, false, porch));
+    }
+
+    /// <summary>The scene is owed on the first morning of a loop that finds a loan, not again that loop,
+    /// and again in the next one.</summary>
+    [Fact]
+    public void The_loan_scene_is_owed_once_a_loop()
+    {
+        var run = new RunState();
+        Assert.False(LoanLock.OweSceneOnce(run, 0));
+        Assert.False(run.LoanSceneOwed);
+        Assert.True(LoanLock.OweSceneOnce(run, 100000));
+        Assert.True(run.LoanSceneOwed);
+        run.LoanSceneOwed = false;   // it played
+        Assert.False(LoanLock.OweSceneOnce(run, 500000));
+        Assert.False(run.LoanSceneOwed);
+        run.BeginNewRun(seed: 5);
+        Assert.False(run.LoanSceneShown);
+        Assert.True(LoanLock.OweSceneOnce(run, 100000));
+    }
 }

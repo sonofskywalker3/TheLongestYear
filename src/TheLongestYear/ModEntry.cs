@@ -688,6 +688,9 @@ namespace TheLongestYear
             // Same helper as the reset's own path: cleared only once the box shows, never queued twice.
             if (_runController?.IsRewindChainRunning != true)
                 TheLongestYear.Loop.BanishNotice.QueueIfPending(() => _meta.State, this.Monitor);
+            // Ridgeside Village's loan: the first morning of a loop that finds one owed, the Junimos say so at the porch.
+            if (LoanLock.OweSceneOnce(_meta?.Run, this.RidgesideLoanBalance()))
+                this.Monitor.Log("Loan: a Ridgeside loan is owed; the Junimos' porch scene plays on the next arrival on the Farm.", LogLevel.Info);
             // Catches Sneak Peek expiring at the season roll: the Wednesday channel goes back to
             // being a rerun, so the label has to go back with it.
             this.RefreshSneakPeekChannelLabel();
