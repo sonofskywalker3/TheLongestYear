@@ -806,7 +806,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -1621,7 +1621,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -2447,7 +2447,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -3273,7 +3273,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -4099,7 +4099,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -4925,7 +4925,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -5750,7 +5750,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -6575,7 +6575,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "4b2c39e40f7c5892",
+          "Inputs": "4d6caecbb31bf01f",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -7790,13 +7790,7 @@
         ]
       },
       "Passes": 6,
-      "ShopWeeks": {
-        "(O)skellady.SBVCP_TwilightFeather": {
-          "Extreme": 1,
-          "Hard": 1,
-          "Week": 1
-        }
-      },
+      "ShopWeeks": {},
       "Tables": [
         "+0x112",
         "+0x28,=0x16,=57x13,+0x55",
@@ -9956,7 +9950,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Easy|no_kitchen": {
@@ -10762,7 +10756,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Extreme|kitchen": {
@@ -11579,7 +11573,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Extreme|no_kitchen": {
@@ -12396,7 +12390,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Hard|kitchen": {
@@ -13213,7 +13207,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Hard|no_kitchen": {
@@ -14030,7 +14024,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Normal|kitchen": {
@@ -14846,7 +14840,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         },
         "Normal|no_kitchen": {
@@ -15662,7 +15656,7 @@
             "(O)skellady.SBVCP_WildMustard": {"Basis": "crop, 7 days (+1), week 10, effort 2", "EarliestWeek": 10, "Effort": 2, "GateSeason": "Fall", "HardWeek": 10},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "58d8365e9534cfb0",
+          "Inputs": "67bbe6d841c30a8a",
           "YearTwoCropDishUnits": {}
         }
       },
@@ -16794,13 +16788,7 @@
         ]
       },
       "Passes": 6,
-      "ShopWeeks": {
-        "(O)skellady.SBVCP_TwilightFeather": {
-          "Extreme": 1,
-          "Hard": 1,
-          "Week": 1
-        }
-      },
+      "ShopWeeks": {},
       "Tables": [
         "+0x112",
         "+0x28,=0x16,=57x13,+0x55",
