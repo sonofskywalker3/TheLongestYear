@@ -269,7 +269,8 @@ namespace TheLongestYear.Loop
                     // shops opened by talking to an NPC (see the owner-placement loop below,
                     // which is the path that matters).
                     foreach (string shopId in ShopIdsOpenedIn(location))
-                        shopPlacements.Add(new RawShopPlacement(shopId, location.Name));
+                        if (ShopWeeks.IsPlacedByMap(shopId))
+                            shopPlacements.Add(new RawShopPlacement(shopId, location.Name));
                 }
 
                 // Place each shop at both its owner's home and its owner's current location.
@@ -291,7 +292,7 @@ namespace TheLongestYear.Loop
 
                 // Places a supported mod's layer names for a shop whose counter tile is not on the
                 // map every day (a stall the mod swaps by weekday).
-                shopPlacements.AddRange(marks.ShopPlacements);
+                shopPlacements.AddRange(marks.ShopPlacements.Where(p => ShopWeeks.IsPlacedByMap(p.ShopId)));
 
                 listingsForWeeks = shopListings;
                 placementsForWeeks = shopPlacements;
