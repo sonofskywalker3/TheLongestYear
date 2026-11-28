@@ -103,6 +103,11 @@ namespace TheLongestYear.Loop
             // go with the loop, so what is owed does as well (RsvUnlocks).
             foreach (string key in p.modData.Keys.Where(k => SbvUnlocks.IsRewoundModDataKey(k) || RsvUnlocks.IsRewoundModDataKey(k)).ToList())
                 p.modData.Remove(key);
+            // Ridgeside counts its timed scenes from the day it was installed; the loop's day count starts over.
+            // The mod keeps it on the host.
+            var hostData = Game1.MasterPlayer?.modData;
+            if (hostData != null && hostData.ContainsKey(RsvUnlocks.InstallDayModDataKey))
+                hostData[RsvUnlocks.InstallDayModDataKey] = RsvUnlocks.InstallDayAfterRewind;
 
             // Worn equipment — the STAT-BEARING slots (boots/rings/trinkets) live in their own
             // slots, not p.Items, so the inventory wipe above misses them (2026-07-09 reset-leak

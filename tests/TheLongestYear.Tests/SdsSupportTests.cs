@@ -136,7 +136,9 @@ public class UnlockableBundlesResetTests
     public void Ridgeside_loan_balance_rewinds()
     {
         Assert.True(RsvUnlocks.IsRewoundModDataKey("RSV.loan"));
-        Assert.False(RsvUnlocks.IsRewoundModDataKey("RSVInstallDay"));
+        // The install day is kept and set back to a new farm's, not removed.
+        Assert.False(RsvUnlocks.IsRewoundModDataKey(RsvUnlocks.InstallDayModDataKey));
+        Assert.Equal("1", RsvUnlocks.InstallDayAfterRewind);
         Assert.False(RsvUnlocks.IsRewoundModDataKey(null));
     }
 

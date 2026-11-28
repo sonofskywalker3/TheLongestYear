@@ -61,6 +61,14 @@ public static class RsvUnlocks
     public static long LoanBalance(string? stored)
         => long.TryParse(stored, out long balance) && balance > 0 ? balance : 0;
 
+    /// <summary>The host's mod data key holding the day count on which the mod was first loaded on the
+    /// save; its timed scenes wait a number of days past it (CustomCPTokens.cs, the RSVInstallDay token).</summary>
+    public const string InstallDayModDataKey = "RSVInstallDay";
+
+    /// <summary>The install day a farm started with the mod has. The rewind sets the days played back to 1,
+    /// so a later install day would leave the timed scenes waiting for days a loop never reaches.</summary>
+    public const string InstallDayAfterRewind = "1";
+
     /// <summary>True for a farmer mod data key the rewind clears.</summary>
     public static bool IsRewoundModDataKey(string? key)
         => string.Equals(key, LoanModDataKey, StringComparison.Ordinal);
