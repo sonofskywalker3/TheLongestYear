@@ -17,12 +17,14 @@ public static class LoanLock
     public static Func<bool>? HasUnpaidLoan { get; set; }
 
     /// <summary>Keeps whose original is paid for in gold: the bus (the Vault), Robin's buildings and house
-    /// upgrades, the town shortcuts, the backpack sizes.</summary>
+    /// upgrades, the town shortcuts, the backpack sizes, the rewards of bundles paid in gold.</summary>
     private static readonly HashSet<string> GoldBoughtKeeps = new(StringComparer.Ordinal)
     {
         "keep_bus_unlocked", "keep_shortcuts", "keep_kitchen", "keep_basement",
         "keep_coop", "keep_big_coop", "keep_deluxe_coop", "keep_barn", "keep_big_barn", "keep_deluxe_barn",
         "keep_silo", "keep_fish_pond", "early_horse", "backpack_1", "backpack_2",
+        // Seven Deadly Sins' paid bundles (Jeff, 2026-11-28).
+        SdsUnlocks.KeepCliffRoadId, SdsUnlocks.KeepOldMineId,
     };
 
     /// <summary>Keep families whose every tier is paid for in gold: Clint's tool and trash can upgrades,

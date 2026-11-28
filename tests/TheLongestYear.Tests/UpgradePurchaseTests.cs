@@ -187,7 +187,7 @@ public class UpgradePurchaseTests
     {
         string[] named = { "keep_bus_unlocked", "keep_shortcuts", "keep_kitchen", "keep_basement", "keep_coop", "keep_big_coop",
             "keep_deluxe_coop", "keep_barn", "keep_big_barn", "keep_deluxe_barn", "keep_silo", "keep_fish_pond", "early_horse",
-            "backpack_1", "backpack_2" };
+            "backpack_1", "backpack_2", "keep_sds_cliff_road", "keep_sds_old_mine" };
         foreach (string id in named)
         {
             Assert.True(LoanLock.Covers(id), id);
