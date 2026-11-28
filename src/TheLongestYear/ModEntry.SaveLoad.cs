@@ -294,6 +294,7 @@ namespace TheLongestYear
                 this.Helper.ModRegistry.IsLoaded(SveUnlocks.ModId),
                 this.Helper.ModRegistry.IsLoaded(SdsUnlocks.ModId),
                 this.Helper.ModRegistry.IsLoaded(SbvUnlocks.ModId),
+                this.Helper.ModRegistry.IsLoaded(RsvUnlocks.ModId),
                 this.Monitor);
         }
 

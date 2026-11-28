@@ -158,4 +158,16 @@ public class UnlockableBundlesResetTests
         }
         finally { UpgradeCatalog.IsModLoaded = before; }
     }
+
+    /// <summary>Ridgeside's story scenes that open a way, a shop or a board rewind with the loop; its
+    /// arrival and tour scenes, which open nothing, stay seen, and the power scene is the keep's business.</summary>
+    [Fact]
+    public void Ridgeside_story_scenes_rewind()
+    {
+        foreach (string id in new[] { "75160377", "75160187", "75160259", "75160263", "75160264", "75160207", "75160266" })
+            Assert.Contains(id, RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain("75160186", RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain("75160086", RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain(RsvUnlocks.RiveraSecretEvent, RsvUnlocks.RewoundEventIds);
+    }
 }
