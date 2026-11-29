@@ -56,6 +56,21 @@ namespace TheLongestYear.Loop
         /// auto-grabber every loop. Idempotent (TryAdd keeps existing counts), runs after
         /// LearnDefaultRecipes + banked/kept grants. Luck needs no special guard: it is reset to 0,
         /// so its requirement is never met unless a kept level raised it.</summary>
+        /// <summary>The same catch-up for kept custom (SpaceCore) skills, whose unlock field names the
+        /// skill id ("moonslime.Cooking 3"). SpaceCore grants these on DayStarted too, but its loop stops
+        /// at the first custom skill at level 0, so a kept skill listed after an unkept one would wait.</summary>
+        private static void GrantCustomSkillRecipes(Farmer p, IReadOnlyDictionary<string, int> keptLevels)
+        {
+            if (keptLevels == null || keptLevels.Count == 0)
+                return;
+            foreach (var v in CraftingRecipe.cookingRecipes)
+                if (CustomSkillKeeps.MeetsRecipeUnlock(v.Value, CookingUnlockField, keptLevels))
+                    p.cookingRecipes.TryAdd(v.Key, 0);
+            foreach (var v in CraftingRecipe.craftingRecipes)
+                if (CustomSkillKeeps.MeetsRecipeUnlock(v.Value, CraftingUnlockField, keptLevels))
+                    p.craftingRecipes.TryAdd(v.Key, 0);
+        }
+
         private static void GrantLevelGatedRecipes(Farmer p)
         {
             foreach (var v in CraftingRecipe.cookingRecipes)

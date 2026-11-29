@@ -40,6 +40,9 @@ namespace TheLongestYear.Loop
         /// Safe to call when queue is empty (no-op).</summary>
         public void DrainOnDayStart()
         {
+            // Kept custom skills' pickers go out with these (SpaceCore's own menu; Game1 shows them
+            // as soon as the screen is clear, so they need no showEndOfNightStuff).
+            CustomSkillPickers.Push();
             if (_pending.Count == 0)
                 return;
 

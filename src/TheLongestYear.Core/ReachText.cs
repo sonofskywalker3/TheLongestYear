@@ -24,12 +24,16 @@ public static class ReachText
             case "skill":
                 tokens["key"] = Capitalise(r.Key);
                 break;
+            case CustomSkillKeeps.ReachMetric:
+                // Another mod's skill: its own display name, in the vanilla skill wording.
+                tokens["key"] = CustomSkillKeeps.BySlug(r.Key)?.Skill.DisplayName ?? r.Key ?? "";
+                break;
             case "tool":
                 tokens["key"] = (r.Threshold >= 1 && r.Threshold < ToolTiers.Length ? ToolTiers[r.Threshold] + " " : "")
                     + (ToolNames.TryGetValue(r.Key ?? "", out string? n) ? n : r.Key ?? "");
                 break;
         }
-        string key = "reach." + r.Metric;
+        string key = "reach." + (r.Metric == CustomSkillKeeps.ReachMetric ? "skill" : r.Metric);
         string text = Strings.Get(key, tokens);
         return text == key ? requirement : text;
     }

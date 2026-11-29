@@ -18,6 +18,10 @@ namespace TheLongestYear.Integration
         private static System.Func<RunState> _runState;
         public static void AttachRunState(System.Func<RunState> runState) => _runState = runState;
 
+        // Other mods' skills are read through SpaceCore's API, found through the mod registry.
+        private static StardewModdingAPI.IModRegistry _registry;
+        public static void AttachModRegistry(StardewModdingAPI.IModRegistry registry) => _registry = registry;
+
         /// <summary>Optional debug sink (wired by ModEntry) for the #3 keep-tool-upgrades
         /// investigation: dumps what the live tool reach actually sees when a shrine builds.</summary>
         public static System.Action<string> DebugLog;
@@ -77,6 +81,9 @@ namespace TheLongestYear.Integration
                 TrashCanKeep.ReachMetric => p.trashCanLevel,
                 "backpack" => BackpackTier(p),
                 "skill"    => SkillLevel(p, r.Key),
+                // Another mod's SpaceCore skill, by keep slug: its live level, buffs not counted.
+                CustomSkillKeeps.ReachMetric => CustomSkillKeeps.BySlug(r.Key) is CustomSkillEntry entry
+                    ? SpaceCoreSkillCatalog.LiveLevel(_registry, p, entry.Skill.SkillId) : -1,
                 "mine"     => p.deepestMineLevel,
                 "mastery"  => MasteryTrackerMenu.getCurrentMasteryLevel(),
                 "book"     => p.stats.Get(r.Key) != 0 ? 1 : 0,   // vanilla Book_* flag, set by Object.readBook

@@ -465,3 +465,36 @@ public class UpgradeCatalogTests
         Assert.Null(UpgradeCatalog.TryGet("keep_trash_can_5"));
     }
 }
+
+/// <summary>Changes the shared catalog, so it runs alone, after the parallel tests.</summary>
+[CollectionDefinition(nameof(CatalogMutation), DisableParallelization = true)]
+public class CatalogMutation { }
+
+[Collection(nameof(CatalogMutation))]
+public class UpgradeCatalogCustomSkillRowsTests
+{
+    [Fact]
+    public void Custom_skill_rows_follow_the_vanilla_skill_keeps_and_ladders_see_them_until_cleared()
+    {
+        var entries = CustomSkillKeeps.Assign(new[] { new CustomSkillInfo("moonslime.Cooking", "Cooking", new[] { 1, 2, 3 }, new int[0]) });
+        int before = UpgradeCatalog.All.Count;
+        try
+        {
+            UpgradeCatalog.SetCustomSkillRows(CustomSkillKeeps.Rows(entries));
+
+            var ids = UpgradeCatalog.All.Select(u => u.Id).ToList();
+            int last = ids.IndexOf("keep_combat_level_10");
+            Assert.Equal("keep_modskill_moonslime_cooking_level_1", ids[last + 1]);
+            Assert.Equal(before + 3, ids.Count);
+            Assert.NotNull(UpgradeCatalog.TryGet("keep_modskill_moonslime_cooking_level_3"));
+            Assert.Equal(3, KeepLadder.Tiers("keep_modskill_moonslime_cooking_level_1").Count);
+        }
+        finally
+        {
+            UpgradeCatalog.SetCustomSkillRows(System.Array.Empty<UpgradeDefinition>());
+        }
+        Assert.Equal(before, UpgradeCatalog.All.Count);
+        Assert.Null(UpgradeCatalog.TryGet("keep_modskill_moonslime_cooking_level_1"));
+        Assert.Empty(KeepLadder.Tiers("keep_modskill_moonslime_cooking_level_1"));
+    }
+}

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using HarmonyLib;
 using StardewModdingAPI;
 using StardewValley;
@@ -10,22 +11,25 @@ using TheLongestYear.Integration;
 namespace TheLongestYear.Loop
 {
     /// <summary>
-    /// Wipes SpaceCore custom skills (Luck Skill, Cooking, Archaeology, ...) on the rewind, the
-    /// same as the vanilla five (Jeff, 2026-10-30). Soft integration: nothing happens without
-    /// SpaceCore. Shrine skill keeps cover only the vanilla five, so every custom skill goes to 0.
+    /// Rewinds SpaceCore custom skills (Luck Skill, Cooking, Archaeology, ...) the same as the
+    /// vanilla five (Jeff, 2026-10-30). Soft integration: nothing happens without SpaceCore. A skill
+    /// with a shrine keep (CustomSkillKeeps, 2026-11-29) goes to its kept level's XP; every other
+    /// custom skill goes to 0.
     ///
-    /// Three places hold the XP, and all three are cleared:
-    ///  1. SpaceCore's live table, through its API (AddExperienceForCustomSkill with the negative
-    ///     of the current XP; it does not clamp). It also tells farmhands the new value.
+    /// Three places hold the XP, and all three are set:
+    ///  1. SpaceCore's live table, through its API (AddExperienceForCustomSkill with the difference
+    ///     to the target; it does not clamp). It also tells farmhands the new value.
     ///  2. SpaceCore's saved table in <c>Game1.CustomData</c>. loadForNewGame keeps CustomData and
     ///     SMAPI raises SaveLoaded again after the rewind, where SpaceCore replaces its live table
-    ///     with the saved one. Without this step the wipe is undone a moment later.
+    ///     with the saved one. Without this step the rewind is undone a moment later; a kept skill
+    ///     with no saved entry gets one.
     ///  3. SpaceCore's queue of level-up menus for tonight (reflection, best effort), the
     ///     custom-skill twin of <c>Farmer.newLevels</c>: a queued menu would hand out a profession
-    ///     for a level the player no longer has.
+    ///     for a level the player no longer has. Raising a kept skill from 0 queues one menu per
+    ///     level, so this runs after phase 1.
     /// Custom professions live in <c>Farmer.professions</c> (by vanilla id), which FarmerReset
-    /// already clears. SpaceCore only puts them back from the skill level (on warp, with All
-    /// Professions installed), and the level is now 0.
+    /// already clears. A kept skill re-picks them after the rewind (CustomSkillPickers), the way
+    /// vanilla keeps re-pick theirs.
     ///
     /// Host only, on purpose: the rewind resets only <c>Game1.player</c>'s vanilla skills
     /// (WorldResetService passes Game1.player to FarmerReset; farmhands are untouched, and
@@ -40,14 +44,17 @@ namespace TheLongestYear.Loop
     {
         private readonly IModRegistry _registry;
         private readonly IMonitor _monitor;
+        private readonly Func<IReadOnlyDictionary<string, int>> _keptXp;
 
-        public SpaceCoreSkillReset(IModRegistry registry, IMonitor monitor)
+        /// <param name="keptXp">Skill id to the XP its keep restores, for every kept custom skill.</param>
+        public SpaceCoreSkillReset(IModRegistry registry, IMonitor monitor, Func<IReadOnlyDictionary<string, int>> keptXp)
         {
             _registry = registry;
             _monitor = monitor;
+            _keptXp = keptXp;
         }
 
-        /// <summary>Wipe every custom skill for <paramref name="p"/>, the local player.</summary>
+        /// <summary>Rewind every custom skill for <paramref name="p"/>, the local player.</summary>
         public void Apply(Farmer p)
         {
             try
@@ -60,13 +67,16 @@ namespace TheLongestYear.Loop
                     return;
                 }
 
-                List<string> reset = ResetLiveXp(p);
-                IReadOnlyList<string> savedZeroed = Context.IsMainPlayer ? ZeroSavedTable(p) : Array.Empty<string>();
+                IReadOnlyDictionary<string, int> targets = _keptXp?.Invoke()
+                    ?? new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                List<string> reset = ResetLiveXp(p, targets);
+                IReadOnlyList<string> savedSet = Context.IsMainPlayer ? SetSavedTable(p, targets) : Array.Empty<string>();
                 int queued = ClearQueuedLevelUps();
 
-                string names = reset.Count > 0 ? string.Join(", ", reset) : "none had XP";
+                string names = reset.Count > 0 ? string.Join(", ", reset) : "none changed";
+                string kept = targets.Count > 0 ? string.Join(", ", targets.Select(t => $"{t.Key}={t.Value}")) : "none";
                 _monitor.Log(
-                    $"Rewind: reset SpaceCore custom skills to 0: {names}. Saved entries zeroed: {savedZeroed.Count}" +
+                    $"Rewind: SpaceCore custom skills set (kept XP: {kept}): {names}. Saved entries changed: {savedSet.Count}" +
                     (queued > 0 ? $"; dropped {queued} queued custom level-up menu(s)." : "."),
                     LogLevel.Info);
             }
@@ -76,8 +86,8 @@ namespace TheLongestYear.Loop
             }
         }
 
-        /// <summary>Phase 1: lower each skill's live XP to 0 through the API.</summary>
-        private List<string> ResetLiveXp(Farmer p)
+        /// <summary>Phase 1: move each skill's live XP to its target (kept XP or 0) through the API.</summary>
+        private List<string> ResetLiveXp(Farmer p, IReadOnlyDictionary<string, int> targets)
         {
             var reset = new List<string>();
             ISpaceCoreApi api;
@@ -103,10 +113,11 @@ namespace TheLongestYear.Loop
                 try
                 {
                     int xp = api.GetExperienceForCustomSkill(p, skill);
-                    if (xp == 0)
+                    int target = targets.TryGetValue(skill, out int kept) ? kept : 0;
+                    if (xp == target)
                         continue;
-                    api.AddExperienceForCustomSkill(p, skill, CustomSkillReset.AmountToZero(xp));
-                    reset.Add($"{skill} ({xp} XP)");
+                    api.AddExperienceForCustomSkill(p, skill, CustomSkillReset.AmountTo(xp, target));
+                    reset.Add($"{skill} ({xp} -> {target} XP)");
                 }
                 catch (Exception ex)
                 {
@@ -116,19 +127,19 @@ namespace TheLongestYear.Loop
             return reset;
         }
 
-        /// <summary>Phase 2: zero this player's row in the saved table, in both places SMAPI reads
+        /// <summary>Phase 2: set this player's row in the saved table, in both places SMAPI reads
         /// it from (Game1.CustomData first, then SaveGame.loaded's copy).</summary>
-        private IReadOnlyList<string> ZeroSavedTable(Farmer p)
+        private IReadOnlyList<string> SetSavedTable(Farmer p, IReadOnlyDictionary<string, int> targets)
         {
-            IReadOnlyList<string> zeroed = Array.Empty<string>();
+            IReadOnlyList<string> changedMost = Array.Empty<string>();
             try
             {
                 foreach (IDictionary<string, string> data in SavedDataFields())
                 {
-                    if (!data.TryGetValue(CustomSkillReset.SpaceCoreSkillsDataKey, out string json))
-                        continue;
-                    var outcome = CustomSkillReset.ZeroPlayerInSavedTable(
-                        json, p.UniqueMultiplayerID, out string rewritten, out IReadOnlyList<string> changed);
+                    // A missing entry is no reason to skip: a kept skill needs its row written.
+                    data.TryGetValue(CustomSkillReset.SpaceCoreSkillsDataKey, out string json);
+                    var outcome = CustomSkillReset.SetPlayerInSavedTable(
+                        json, p.UniqueMultiplayerID, targets, out string rewritten, out IReadOnlyList<string> changed);
                     if (outcome == CustomSkillReset.SavedTableOutcome.Unexpected)
                     {
                         _monitor.Log(
@@ -136,18 +147,18 @@ namespace TheLongestYear.Loop
                             "may reload last loop's custom skill XP on the next load.", LogLevel.Warn);
                         continue;
                     }
-                    if (outcome != CustomSkillReset.SavedTableOutcome.Zeroed)
+                    if (outcome != CustomSkillReset.SavedTableOutcome.Changed)
                         continue;
                     data[CustomSkillReset.SpaceCoreSkillsDataKey] = rewritten;
-                    if (changed.Count > zeroed.Count)
-                        zeroed = changed;
+                    if (changed.Count > changedMost.Count)
+                        changedMost = changed;
                 }
             }
             catch (Exception ex)
             {
                 _monitor.Log($"Rewind: could not clear SpaceCore's saved skill data (phase: saved data): {ex.Message}", LogLevel.Warn);
             }
-            return zeroed;
+            return changedMost;
         }
 
         private static IEnumerable<IDictionary<string, string>> SavedDataFields()

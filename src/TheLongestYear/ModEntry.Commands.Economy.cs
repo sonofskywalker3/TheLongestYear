@@ -443,6 +443,7 @@ namespace TheLongestYear
             for (int i = 0; i < names.Length; i++)
                 this.Monitor.Log($"tly_xp: {names[i]} level {p.GetUnmodifiedSkillLevel(i)}, xp {p.experiencePoints[i]}", LogLevel.Info);
             this.Monitor.Log($"tly_xp: total level {p.Level}, MasteryExp {Game1.stats.Get("MasteryExp")}", LogLevel.Info);
+            this.LogCustomSkillXp(p, args);
         }
 
         private void CmdHold(string command, string[] args)

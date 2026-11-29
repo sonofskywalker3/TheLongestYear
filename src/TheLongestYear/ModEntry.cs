@@ -400,6 +400,9 @@ namespace TheLongestYear
             helper.Events.GameLoop.DayStarted += this.OnDayStarted;
             helper.Events.GameLoop.DayEnding += this.OnDayEnding;
             helper.Events.GameLoop.UpdateTicked += this.OnUpdateTicked;
+            // Kept custom skills' profession pickers: SpaceCore's own duplicates dropped while ours are open.
+            helper.Events.GameLoop.UpdateTicked += (_, _) => TheLongestYear.Loop.CustomSkillPickers.Tick();
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) => TheLongestYear.Loop.CustomSkillPickers.Clear();
             // 2026-05-29 round 10: switched RenderedHud → RenderingHud so the journal-icon
             // hover tooltip (drawn by vanilla as part of the regular HUD pass) lands ON TOP
             // of the JP HUD instead of being hidden behind it. Vanilla HUD elements like the

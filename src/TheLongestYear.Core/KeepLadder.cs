@@ -31,12 +31,24 @@ public static class KeepLadder
     /// housing tier as a branch and is never the next tier of the housing chain.</summary>
     private const string SideRowRequirementPrefix = "species:";
 
-    /// <summary>Catalog entries by prerequisite id, catalog order kept.</summary>
-    private static readonly IReadOnlyDictionary<string, List<UpgradeDefinition>> ByPrerequisite =
-        UpgradeCatalog.All
-            .Where(d => d.PrerequisiteId != null)
-            .GroupBy(d => d.PrerequisiteId!, StringComparer.Ordinal)
-            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+    /// <summary>Catalog entries by prerequisite id, catalog order kept. Rebuilt when the catalog's
+    /// rows change (other mods' skills are added on save load).</summary>
+    private static IReadOnlyDictionary<string, List<UpgradeDefinition>> ByPrerequisite
+    {
+        get
+        {
+            var cache = _byPrerequisite;
+            if (cache.Version == UpgradeCatalog.Version) return cache.Map;
+            var map = UpgradeCatalog.All
+                .Where(d => d.PrerequisiteId != null)
+                .GroupBy(d => d.PrerequisiteId!, StringComparer.Ordinal)
+                .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
+            _byPrerequisite = (UpgradeCatalog.Version, map);
+            return map;
+        }
+    }
+
+    private static (int Version, IReadOnlyDictionary<string, List<UpgradeDefinition>> Map) _byPrerequisite = (-1, null!);
 
     /// <summary>Every tier of <paramref name="id"/>'s ladder, first tier first: its prerequisites back
     /// to the start, the keep itself, then its main-line successors. Empty for an unknown id or a

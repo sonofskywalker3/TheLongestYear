@@ -65,8 +65,20 @@ public static class KeepSuggestions
     private static readonly IReadOnlySet<string> YearTwoSeedCrops =
         new HashSet<string>(StringComparer.Ordinal) { YearTwoCrops.Garlic, YearTwoCrops.RedCabbage, YearTwoCrops.Artichoke };
 
-    private static readonly IReadOnlyDictionary<string, int> CatalogOrder =
-        UpgradeCatalog.All.Select((d, i) => (d.Id, i)).ToDictionary(p => p.Id, p => p.i);
+    /// <summary>Catalog position by id, rebuilt when the catalog's rows change.</summary>
+    private static IReadOnlyDictionary<string, int> CatalogOrder
+    {
+        get
+        {
+            var cache = _catalogOrder;
+            if (cache.Version == UpgradeCatalog.Version) return cache.Map;
+            var map = UpgradeCatalog.All.Select((d, i) => (d.Id, i)).ToDictionary(p => p.Id, p => p.i);
+            _catalogOrder = (UpgradeCatalog.Version, map);
+            return map;
+        }
+    }
+
+    private static (int Version, IReadOnlyDictionary<string, int> Map) _catalogOrder = (-1, null!);
 
     /// <summary>The asks the suggestions count: on a held board every slot of every bundle (it
     /// comes back empty), otherwise the undonated slots of the unfinished bundles.</summary>
