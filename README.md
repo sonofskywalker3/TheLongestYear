@@ -365,6 +365,28 @@ Older changes: see the [changelog](https://github.com/sonofskywalker3/TheLongest
 
 ---
 
+## Supported mods
+
+The Longest Year has been taught these mods. It knows what each adds to the year (items, shops, fish and maps, and when each can first be reached), sizes and times bundle asks with them in mind, and resets their progress with the loop.
+
+- Stardew Valley Expanded
+- Ridgeside Village
+- East Scarp
+- Sunberry Village
+- Sword and Sorcery
+- Seven Deadly Sins
+- Deep Woods
+- Cornucopia More Crops
+- Alchemistry
+- Bog's Monster Mash
+- Cleaner Sewer
+
+It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
+
+Mods not on this list still load, but The Longest Year doesn't account for them: their items are never asked for, and what they change can make some asks easier or harder than intended. Want one added? Ask on the posts tab.
+
+---
+
 ## Install
 
 1. Install [SMAPI](https://smapi.io/) (4.0.0+).
@@ -514,7 +536,7 @@ Anything not on this list, please do report - the bugs tab on Nexus is read.
 ## Limitations
 
 - **PC only.** No Android port yet.
-- **Other mods are not officially supported.** TLY Custom boards ask only for vanilla items unless you turn on Allow mod items in custom bundles (off on new games; saves from before 0.19.4 start with it on), so by default other mods' items are left out and the balance holds. Normal or Remixed with other mods (including other bundle mods) is allowed, but the bundles may not reshuffle each loop and may ask for items you can't get. If something goes wrong with a specific mod, report it and I will take a look.
+- **Mods not on the supported list are not accounted for.** TLY Custom boards ask only for vanilla items unless you turn on Allow mod items in custom bundles (off on new games; saves from before 0.19.4 start with it on), so by default other mods' items are left out and the balance holds. Normal or Remixed with other mods (including other bundle mods) is allowed, but the bundles may not reshuffle each loop and may ask for items you can't get. If something goes wrong with a specific mod, report it and I will take a look.
 - **Farm types are balanced as a set, not individually.** The bundle asks are sized from Standard farm yields. Each other type trades one thing for another (Riverland and Beach: more fish, less field; Forest: more forage; Hilltop: more ore; Wilderness: more monsters; Meadowlands: easier animals), so the year is a little easier in some bundles and a little harder in others. Beach farm's no-sprinklers rule makes its crop bundles a real step harder. Custom farm maps that replace a vanilla slot load fine but are untested for balance.
 - **Start on a new save.** A run can only begin from a new game; other saves load normally and are left untouched.
 - Multiplayer is untested.
