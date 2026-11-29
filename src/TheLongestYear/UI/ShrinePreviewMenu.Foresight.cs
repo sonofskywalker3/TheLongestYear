@@ -94,8 +94,7 @@ namespace TheLongestYear.UI
             if (weekStart == CartSchedule.WeekStartOf(Game1.dayOfMonth))
                 return CartDaysPatch.DaysFor(seasonIndex, weekStart);
             int week = Calendar.WeekOfYear(seasonIndex, weekStart);
-            return CartSchedule.RandomDaysInWeek(CartDaysPatch.RunProvider().Seed, week, weekStart, CartSchedule.BlockedDays(seasonIndex),
-                CartSchedule.HitsFor(hikeTrail));
+            return CartSchedule.RolledDaysInWeek(CartDaysPatch.RunProvider().Seed, week, weekStart, CartSchedule.BlockedDays(seasonIndex), hikeTrail);
         }
 
         private bool TravelingCartVisitsToday(int dayOfMonth)

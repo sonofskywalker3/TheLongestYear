@@ -87,18 +87,24 @@ public class CartScheduleTests
         Assert.Same(with, CartSchedule.WithHikeTrailCart(with, weekStart, hikeTrailCart: true));
     }
 
-    /// <summary>With a second place to stand, a rolled week has about three cart days in place of two, and
-    /// each day has a place that the same seed, week and day always give again.</summary>
+    /// <summary>With a second place to stand, a rolled week has exactly three different cart days, none on a
+    /// festival, and each day has a place that the same seed, week and day always give again. A week with
+    /// fewer than three free days has as many as there are, and the roll without the second place is the
+    /// old one.</summary>
     [Fact]
-    public void With_the_hike_trail_a_week_rolls_about_three_days_each_with_a_place()
+    public void With_the_hike_trail_a_week_rolls_exactly_three_days_each_with_a_place()
     {
-        var counts = new List<int>();
         var places = new HashSet<int>();
+        IReadOnlyCollection<int> blocked = CartSchedule.BlockedDays(1);
         for (int seed = 0; seed < 400; seed++)
         {
             var run = new RunState { Seed = seed };
             IReadOnlyList<int> days = CartSchedule.ForWeek(run, 1, 10, random: true, hikeTrail: true);
-            counts.Add(days.Count);
+            Assert.Equal(3, days.Distinct().Count());
+            Assert.Equal(3, days.Count);
+            Assert.All(days, d => Assert.InRange(d, 8, 14));
+            Assert.DoesNotContain(days, d => blocked.Contains(d));
+            Assert.Equal(days.OrderBy(d => d), days);
             Assert.Equal(days.Count, run.CartPlaces.Count);
             foreach (int day in days)
             {
@@ -106,7 +112,8 @@ public class CartScheduleTests
                 places.Add(CartSchedule.PlaceOn(run, day));
             }
         }
-        Assert.InRange(counts.Average(), 2.3, 3.3);   // one of the seven days is a festival
+        Assert.Equal(new[] { 9, 12 }, CartSchedule.RolledDaysInWeek(5, 2, 8, new[] { 8, 10, 11, 13, 14 }, hikeTrail: true));
+        Assert.Equal(CartSchedule.RandomDaysInWeek(5, 2, 8, blocked), CartSchedule.RolledDaysInWeek(5, 2, 8, blocked, hikeTrail: false));
         Assert.Equal(new[] { CartSchedule.ForestPlace, CartSchedule.HikeTrailPlace }, places.OrderBy(p => p));
     }
 
