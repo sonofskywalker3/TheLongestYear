@@ -12,29 +12,27 @@ public class CartScheduleTests
     public void Vanilla_days_are_friday_and_sunday()
         => Assert.Equal(new[] { 5, 7 }, CartSchedule.VanillaDaysInWeek(1));
 
+    /// <summary>A rolled week has exactly two different cart days, inside the week and never on a festival,
+    /// not the same two every week; with fewer free days it has as many as there are.</summary>
     [Fact]
-    public void Random_weeks_average_about_two_visits_and_never_zero()
+    public void A_rolled_week_has_exactly_two_days_that_change_from_week_to_week()
     {
-        var counts = Enumerable.Range(0, 2000).Select(s => CartSchedule.RandomDaysInWeek(s, 3, 15, Array.Empty<int>()).Count).ToList();
-        Assert.DoesNotContain(0, counts);
-        Assert.InRange(counts.Average(), 1.8, 2.6);
+        IReadOnlyCollection<int> blocked = CartSchedule.BlockedDays(0);
+        var seen = new HashSet<string>();
+        for (int seed = 0; seed < 300; seed++)
+        {
+            IReadOnlyList<int> days = CartSchedule.RolledDaysInWeek(seed, 2, 8, blocked, hikeTrail: false);
+            Assert.Equal(2, days.Distinct().Count());
+            Assert.Equal(2, days.Count);
+            Assert.All(days, d => Assert.InRange(d, 8, 14));
+            Assert.DoesNotContain(days, d => blocked.Contains(d));
+            Assert.Equal(days, CartSchedule.RolledDaysInWeek(seed, 2, 8, blocked, hikeTrail: false));
+            seen.Add(string.Join(",", days));
+        }
+        Assert.True(seen.Count > 5);
+        Assert.Equal(new[] { 12 }, CartSchedule.RolledDaysInWeek(1, 2, 8, new[] { 8, 9, 10, 11, 13, 14 }, hikeTrail: false));
+        Assert.Empty(CartSchedule.RolledDaysInWeek(1, 2, 8, Enumerable.Range(8, 7).ToList(), hikeTrail: false));
     }
-
-    [Fact]
-    public void Festival_days_never_get_a_cart()
-    {
-        var blocked = CartSchedule.BlockedDays(0);
-        for (int s = 0; s < 500; s++)
-            Assert.DoesNotContain(CartSchedule.RandomDaysInWeek(s, 2, 8, blocked), d => blocked.Contains(d));
-    }
-
-    [Fact]
-    public void A_week_with_every_day_blocked_has_no_cart()
-        => Assert.Empty(CartSchedule.RandomDaysInWeek(1, 2, 8, Enumerable.Range(8, 7).ToList()));
-
-    [Fact]
-    public void Days_stay_inside_the_week()
-        => Assert.All(CartSchedule.RandomDaysInWeek(9, 4, 22, Array.Empty<int>()), d => Assert.InRange(d, 22, 28));
 
     [Fact]
     public void Off_gives_vanilla_days()
@@ -89,8 +87,7 @@ public class CartScheduleTests
 
     /// <summary>With a second place to stand, a rolled week has exactly three different cart days, none on a
     /// festival, and each day has a place that the same seed, week and day always give again. A week with
-    /// fewer than three free days has as many as there are, and the roll without the second place is the
-    /// old one.</summary>
+    /// fewer than three free days has as many as there are.</summary>
     [Fact]
     public void With_the_hike_trail_a_week_rolls_exactly_three_days_each_with_a_place()
     {
@@ -113,7 +110,6 @@ public class CartScheduleTests
             }
         }
         Assert.Equal(new[] { 9, 12 }, CartSchedule.RolledDaysInWeek(5, 2, 8, new[] { 8, 10, 11, 13, 14 }, hikeTrail: true));
-        Assert.Equal(CartSchedule.RandomDaysInWeek(5, 2, 8, blocked), CartSchedule.RolledDaysInWeek(5, 2, 8, blocked, hikeTrail: false));
         Assert.Equal(new[] { CartSchedule.ForestPlace, CartSchedule.HikeTrailPlace }, places.OrderBy(p => p));
     }
 

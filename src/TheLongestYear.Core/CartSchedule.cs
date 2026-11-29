@@ -6,15 +6,13 @@ namespace TheLongestYear.Core;
 
 /// <summary>
 /// Which days the Traveling Cart is in town. Vanilla is <c>dayOfMonth % 7 % 5 == 0</c> (Fri and
-/// Sun). With Random Cart Days each day of a week rolls independently, festivals are skipped,
-/// and a week never comes up empty unless every day in it is a festival.
+/// Sun). With Random Cart Days a week has the same number of cart days on different days each week,
+/// never on a festival: two, or three with a second place to stand.
 /// </summary>
 public static class CartSchedule
 {
-    private const int Salt = 0x4A2D;
     private const int DaysPerWeek = 7;
-    private const int VisitChanceOutOf = 7;
-    private const int VisitChanceHits = 2;
+    private const int WeekDays = 2;
     private const int SeedMultiplier = 31;
     private const int WeekMultiplier = 7919;
     private const int VanillaMod = 7;
@@ -56,19 +54,19 @@ public static class CartSchedule
     /// <summary>The time the cart leaves the Hike Trail, as Ridgeside's own Wednesday cart does.</summary>
     public const int HikeTrailClosingTime = 2000;
 
-    /// <summary>A rolled week's cart days. With two places to stand (Ridgeside Village's Hike Trail) it is
-    /// exactly three different days, as the week has when nothing is rolled (Jeff, 2026-11-28: "3 exactly
-    /// just like if random wasn't checked"); with fewer than three days free of a festival, as many as
-    /// there are. Without the second place it is the roll it always was.</summary>
+    /// <summary>A rolled week's cart days: as many different days as the week has when nothing is rolled,
+    /// two, or three with two places to stand (Ridgeside Village's Hike Trail), on days free of a festival
+    /// (Jeff, 2026-11-28: exactly that many, "just not the same two each week"). A week with fewer free
+    /// days has as many as there are.</summary>
     public static IReadOnlyList<int> RolledDaysInWeek(int seed, int weekOfYear, int weekStartDay, IReadOnlyCollection<int> blockedDays, bool hikeTrail)
     {
-        if (!hikeTrail) return RandomDaysInWeek(seed, weekOfYear, weekStartDay, blockedDays);
+        int count = hikeTrail ? HikeTrailWeekDays : WeekDays;
         var rng = new Random(unchecked(seed * SeedMultiplier + weekOfYear * WeekMultiplier) ^ ExactSalt);
         var open = new List<int>();
         for (int d = weekStartDay; d < weekStartDay + DaysPerWeek; d++)
             if (!blockedDays.Contains(d)) open.Add(d);
         var days = new List<int>();
-        while (days.Count < HikeTrailWeekDays && open.Count > 0)
+        while (days.Count < count && open.Count > 0)
         {
             int pick = rng.Next(open.Count);
             days.Add(open[pick]);
@@ -138,25 +136,6 @@ public static class CartSchedule
         return days;
     }
 
-    public static IReadOnlyList<int> RandomDaysInWeek(int seed, int weekOfYear, int weekStartDay, IReadOnlyCollection<int> blockedDays)
-    {
-        // One Random drawn in day order; reseeding per day gives near-identical first draws.
-        var rng = new Random(unchecked(seed * SeedMultiplier + weekOfYear * WeekMultiplier) ^ Salt);
-        var days = new List<int>();
-        var open = new List<int>();
-        for (int d = weekStartDay; d < weekStartDay + DaysPerWeek; d++)
-        {
-            bool hit = rng.Next(VisitChanceOutOf) < VisitChanceHits;
-            if (blockedDays.Contains(d)) continue;
-            open.Add(d);
-            if (hit) days.Add(d);
-        }
-        if (days.Count == 0 && open.Count > 0)
-            days.Add(open[rng.Next(open.Count)]);
-        days.Sort();
-        return days;
-    }
-
     public static IReadOnlyList<int> BlockedDays(int seasonIndex)
     {
         var blocked = new List<int>(WeatherScheduler.FestivalDays(seasonIndex));
@@ -169,8 +148,8 @@ public static class CartSchedule
 
     /// <summary>The cart days for the week containing the given game date. Week number and start
     /// come from the date itself (never from RunState.WeekOfYear, which lags at day start).</summary>
-    /// <param name="hikeTrail">The cart has a second place to stand (Ridgeside Village's Hike Trail): exactly
-    /// three days are rolled, and a place for each. A week whose days were stored without places
+    /// <param name="hikeTrail">The cart has a second place to stand (Ridgeside Village's Hike Trail): three
+    /// days are rolled in place of two, and a place for each. A week whose days were stored without places
     /// keeps them, all in the Forest: the cart is not moved in the middle of a week.</param>
     public static IReadOnlyList<int> ForWeek(RunState run, int seasonIndex, int dayOfMonth, bool random, bool hikeTrail = false)
     {

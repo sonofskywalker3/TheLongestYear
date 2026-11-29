@@ -1062,7 +1062,7 @@
     "gmcm.randomizer.random-bundle-rewards.name": "Random bundle rewards",
     "gmcm.randomizer.random-bundle-rewards.tooltip": "Bundle rewards are picked at random. Takes effect from the next loop.",
     "gmcm.randomizer.random-cart-days.name": "Random cart days",
-    "gmcm.randomizer.random-cart-days.tooltip": "Each week the Traveling Cart comes on random days, about two a week, and never on a festival. Takes effect from next week's offer.",
+    "gmcm.randomizer.random-cart-days.tooltip": "Each week the Traveling Cart comes on two random days, never on a festival. Takes effect from next week's offer.",
     "gmcm.randomizer.double-theme-week.name": "Double theme week",
     "gmcm.randomizer.double-theme-week.tooltip": "Once a season, in week 2 or 3, you take both cards. You get both buffs, both drawbacks and two goal lists, and each list lifts its own drawback. Takes effect from next week's offer.",
     "gmcm.randomizer.wildcard-days.name": "Wildcard days",
