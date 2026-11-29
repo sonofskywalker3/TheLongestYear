@@ -23,7 +23,25 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.62
+## What's New in 1.2.63
+
+**New: Ridgeside Village is supported.** The Longest Year now knows Ridgeside Village's items, shops, fish, forage and maps, and when each can first be reached in a year. The village and the Hike Trail are open from week 1. The Ridge Forest, Ridge Falls, the Summit and the Ridge Pond count from year 2, and so do the goods only found there. It also knows how Ridgeside sits beside Stardew Valley Expanded, East Scarp and Sunberry Village.
+
+**New: Ridgeside's loan and the rewind.** The rewind takes back a Ridgeside loan, the money and the balance both. While a loan is unpaid, the shrine keeps that cost money (tools, buildings, the bus, the backpack and the like) are locked, so a loan can't buy what you carry into the next loop. The first time you take a loan in a loop, the Junimos have a word with you the next morning.
+
+**New: Keep Rivera's Secret (150 JP).** Carry Rivera's Secret from Ridgeside Village through the rewind: Ridgeside fish sell for twice as much, every loop. It is only shown with Ridgeside Village installed.
+
+**Changed: Ridgeside's story starts over each loop.** The Ridge Falls bridge, the way into the Summit, Jio's shop and the two order boards go back to how a new game has them, and the log on the way to the Ridge Forest comes back.
+
+**Changed: Random Cart Days gives exactly two cart days a week.** Before, each day rolled on its own, so a week could have one cart day or four. Now it is always two, on different days each week, and never on a festival.
+
+**Changed: Ridgeside's Traveling Cart.** Ridgeside's Wednesday cart on the Hike Trail counts as a cart day, and a visit there counts toward the Red Cabbage Seeds the game promises from the cart in year 1. With Random Cart Days on, Ridgeside players get three cart days a week, each in the Forest or on the Hike Trail. With Cart Catalog, the planning shrine shows where the cart is today.
+
+**Fixed: things made from a late mod item were asked for at the wrong time.** When a mod item can only be had from a set week, what you make from it now waits for that week too. Before, the board could ask for those goods too early, or not know when to ask for them at all.
+
+**Fixed: loading a save in Fall or Winter was slower.** Some oaks and maples change their look for Fall and Winter. The mod took them for new trees, worked out every item route again on each load, and could count Mossy Seed as available from week 1. It now knows they are the same trees.
+
+## 1.2.62
 
 **New: a hotkey for the Bundle Log.** Press P, or L3 on a controller, to open the Bundle Log from anywhere. Press it again to close it. You can change the keys or turn the hotkey off in the mod's settings. Thanks to mjlol73.
 
