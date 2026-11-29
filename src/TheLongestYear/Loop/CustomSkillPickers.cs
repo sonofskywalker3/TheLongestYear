@@ -33,13 +33,19 @@ namespace TheLongestYear.Loop
         private static readonly List<(string Skill, int Level)> _pending = new();
         private static readonly List<IClickableMenu> _ours = new();
         private static readonly HashSet<string> _skills = new(StringComparer.OrdinalIgnoreCase);
+        private static IReadOnlyDictionary<string, int> _keptLevels = new Dictionary<string, int>();
         private static IMonitor _monitor;
+
+        // Recipe unlock fields (Data/CookingRecipes 3, Data/CraftingRecipes 4), as FarmerReset reads them.
+        private const int CookingUnlockField = 3;
+        private const int CraftingUnlockField = 4;
 
         /// <summary>At the rewind: queue the pickers each kept custom skill re-opens.</summary>
         public static void Queue(MetaState meta, IEnumerable<CustomSkillEntry> entries, IMonitor monitor)
         {
             Clear();
             _monitor = monitor;
+            _keptLevels = CustomSkillKeeps.KeptLevels(meta, entries);
             foreach (CustomSkillEntry entry in entries)
             {
                 int kept = CustomSkillKeeps.KeptLevel(meta, entry);
@@ -70,12 +76,21 @@ namespace TheLongestYear.Loop
                     Clear();
                     return 0;
                 }
+                // The menu's constructor grants recipes for its level by substring ("10" contains
+                // "1") at any level not divisible by 5, so a pick at level 1 could hand out level-10
+                // recipes. Anything it adds that the kept levels do not unlock is taken back.
+                var cookingBefore = new HashSet<string>(Game1.player.cookingRecipes.Keys);
+                var craftingBefore = new HashSet<string>(Game1.player.craftingRecipes.Keys);
                 for (int i = pickers.Count - 1; i >= 0; i--)
                 {
                     var menu = (IClickableMenu)ctor.Invoke(new object[] { pickers[i].Skill, pickers[i].Level });
                     Game1.endOfNightMenus.Push(menu);
                     _ours.Add(menu);
                 }
+                int removed = RemoveUnearnedRecipes(Game1.player.cookingRecipes, cookingBefore, CraftingRecipe.cookingRecipes, CookingUnlockField)
+                    + RemoveUnearnedRecipes(Game1.player.craftingRecipes, craftingBefore, CraftingRecipe.craftingRecipes, CraftingUnlockField);
+                if (removed > 0)
+                    _monitor?.Log($"Custom skill pickers: took back {removed} recipe(s) SpaceCore's menu granted above the kept level.", LogLevel.Info);
                 _monitor?.Log($"Custom skill pickers: queued {pickers.Count} profession picker menu(s).", LogLevel.Info);
                 return pickers.Count;
             }
@@ -123,8 +138,26 @@ namespace TheLongestYear.Loop
             }
         }
 
+        private static int RemoveUnearnedRecipes(
+            StardewValley.Network.NetStringDictionary<int, Netcode.NetInt> known, HashSet<string> before,
+            Dictionary<string, string> data, int unlockField)
+        {
+            var added = known.Keys.Where(k => !before.Contains(k)).ToList();
+            int removed = 0;
+            foreach (string key in added)
+            {
+                data.TryGetValue(key, out string raw);
+                if (CustomSkillKeeps.MeetsRecipeUnlock(raw, unlockField, _keptLevels))
+                    continue;
+                known.Remove(key);
+                removed++;
+            }
+            return removed;
+        }
+
         public static void Clear()
         {
+            _keptLevels = new Dictionary<string, int>();
             _pending.Clear();
             _ours.Clear();
             _skills.Clear();
