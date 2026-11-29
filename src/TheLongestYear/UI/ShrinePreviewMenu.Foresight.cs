@@ -47,12 +47,19 @@ namespace TheLongestYear.UI
             if (!cartInTown && !catalogAnyDay)
             {
                 int? nextDay = NextCartVisitDay(Game1.dayOfMonth);
+                string nextPlace = nextDay == null ? null : CartPlaceName(nextDay.Value);
                 _cartHeader = nextDay == null
                     ? Strings.Get("menu.shrine-preview.cart-away-season")
-                    : Strings.Get("menu.shrine-preview.cart-away", new Dictionary<string, string>
-                    {
-                        ["day"] = ShortDayName(nextDay.Value),
-                    });
+                    : nextPlace != null
+                        ? Strings.Get("menu.shrine-preview.cart-away-place", new Dictionary<string, string>
+                        {
+                            ["day"] = ShortDayName(nextDay.Value),
+                            ["place"] = nextPlace,
+                        })
+                        : Strings.Get("menu.shrine-preview.cart-away", new Dictionary<string, string>
+                        {
+                            ["day"] = ShortDayName(nextDay.Value),
+                        });
                 _cartEmptyNote = "";
                 return;
             }
@@ -74,9 +81,12 @@ namespace TheLongestYear.UI
                 _cartItems.Clear();
             }
 
+            string todayPlace = cartInTown ? CartPlaceName(Game1.dayOfMonth) : null;
             _cartHeader = (catalogAnyDay && !cartInTown)
                 ? Strings.Get("menu.shrine-preview.cart-catalog-header")
-                : Strings.Get("menu.shrine-preview.cart-traveling-header");
+                : todayPlace != null
+                    ? Strings.Get("menu.shrine-preview.cart-traveling-header-place", new Dictionary<string, string> { ["place"] = todayPlace })
+                    : Strings.Get("menu.shrine-preview.cart-traveling-header");
             if (_cartItems.Count == 0)
                 _cartEmptyNote = Strings.Get("menu.shrine-preview.cart-nothing");
         }
@@ -96,6 +106,27 @@ namespace TheLongestYear.UI
             int week = Calendar.WeekOfYear(seasonIndex, weekStart);
             return CartSchedule.RolledDaysInWeek(CartDaysPatch.RunProvider().Seed, week, weekStart, CartSchedule.BlockedDays(seasonIndex), hikeTrail);
         }
+
+        /// <summary>Where the cart stands on a cart day of this season, as the game names the map, when it
+        /// has two places to stand (Ridgeside Village's Hike Trail); null when there is one place only.</summary>
+        internal static string CartPlaceName(int dayOfMonth)
+        {
+            if (!RunActivation.IsActive || UpgradeCatalog.IsModLoaded?.Invoke(RsvUnlocks.ModId) != true) return null;
+            int seasonIndex = Game1.seasonIndex;
+            int weekStart = CartSchedule.WeekStartOf(dayOfMonth);
+            bool hikeTrail;
+            if (!CartDaysPatch.RandomOn(seasonIndex, weekStart))
+                hikeTrail = CartSchedule.IsWednesday(dayOfMonth);                  // Ridgeside's own fixed day
+            else if (weekStart == CartSchedule.WeekStartOf(Game1.dayOfMonth))
+                hikeTrail = CartDaysPatch.AtHikeTrail(seasonIndex, dayOfMonth);    // this week's stored roll
+            else
+                hikeTrail = HikeTrailCart.TilesAvailable                          // a later week: what will be rolled
+                    && CartSchedule.PlaceFor(CartDaysPatch.RunProvider().Seed, Calendar.WeekOfYear(seasonIndex, weekStart), dayOfMonth) == CartSchedule.HikeTrailPlace;
+            string name = Game1.getLocationFromName(hikeTrail ? HikeTrailCart.LocationName : ForestLocationName)?.DisplayName;
+            return string.IsNullOrWhiteSpace(name) ? null : name;
+        }
+
+        private const string ForestLocationName = "Forest";
 
         private bool TravelingCartVisitsToday(int dayOfMonth)
             => CartDaysForWeek(CartSchedule.WeekStartOf(dayOfMonth)).Contains(dayOfMonth);

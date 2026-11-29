@@ -37,6 +37,9 @@ namespace TheLongestYear
             this.Monitor.Log($"tly_cart: week days {string.Join(", ", weekDays.Select(d => places ? $"{d}@{(TheLongestYear.Core.CartSchedule.PlaceOn(_meta.Run, d) == TheLongestYear.Core.CartSchedule.HikeTrailPlace ? "HikeTrail" : "Forest")}" : d.ToString()))} "
                 + $"(random={random}, places={places}, hike tiles={HikeTrailCart.TilesAvailable}); Forest cart today={(Game1.getLocationFromName("Forest") as StardewValley.Locations.Forest)?.ShouldTravelingMerchantVisitToday()}.", LogLevel.Info);
 
+            this.Monitor.Log($"tly_cart: places as the foresight names them: {string.Join(", ", weekDays.Select(d => $"{d}={TheLongestYear.UI.ShrinePreviewMenu.CartPlaceName(d) ?? "(one place)"}"))}; "
+                + $"visits before the year-1 guarantee: {Game1.netWorldState.Value.VisitsUntilY1Guarantee}.", LogLevel.Info);
+
             var stock = ShopBuilder.GetShopStock(CartSlotLimitPatch.TravelerShopId);
             var pool = new HashSet<string>(CartYearTwoSlot.Pool(), StringComparer.Ordinal);
             this.Monitor.Log($"tly_cart: day {Game1.Date.TotalDays}, {stock.Count} shown:", LogLevel.Info);

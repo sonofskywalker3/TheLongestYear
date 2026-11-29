@@ -25,7 +25,7 @@ namespace TheLongestYear.Loop
         private const string CartFile = "Assets/Maps/DynamicMaps/RSVTheHike_Cart.tmx";
         private const string ClosedFile = "Assets/Maps/DynamicMaps/RSVTheHike_Cart-Empty.tmx";
         private const string BaseFile = "Assets/Maps/OutdoorMaps/Custom_Ridgeside_RSVTheHike.tmx";
-        private const string LocationName = "Custom_Ridgeside_RSVTheHike";
+        internal const string LocationName = "Custom_Ridgeside_RSVTheHike";
         private const string DirectoryProperty = "DirectoryPath";
 
         /// <summary>The patches' source and target areas, as in Ridgeside's own two patches
