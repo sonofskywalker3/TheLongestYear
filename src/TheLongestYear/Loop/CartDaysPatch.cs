@@ -48,6 +48,15 @@ namespace TheLongestYear.Loop
                && CartSchedule.PlaceOn(RunProvider(), dayOfMonth) == CartSchedule.HikeTrailPlace
                && HikeTrailCart.TilesAvailable;
 
+        /// <summary>True when the cart stands on the Hike Trail today, by a roll or on Ridgeside's own
+        /// Wednesday; false without Ridgeside or off a run.</summary>
+        internal static bool HikeTrailCartToday(int seasonIndex, int dayOfMonth)
+        {
+            if (!RunActivation.IsActive || HikeTrail?.Invoke() != true) return false;
+            bool rolled = PlacesOn(seasonIndex, dayOfMonth);
+            return CartSchedule.HikeTrailCartToday(rolled, rolled && AtHikeTrail(seasonIndex, dayOfMonth), dayOfMonth);
+        }
+
         // ReSharper disable once InconsistentNaming — Harmony convention.
         // ReSharper disable once UnusedMember.Local — discovered by PatchAll.
         private static void Postfix(ref bool __result)
@@ -55,6 +64,30 @@ namespace TheLongestYear.Loop
             if (!RandomOn(Game1.seasonIndex, Game1.dayOfMonth)) return;
             __result = DaysFor(Game1.seasonIndex, Game1.dayOfMonth).Contains(Game1.dayOfMonth)
                        && !AtHikeTrail(Game1.seasonIndex, Game1.dayOfMonth);
+        }
+    }
+
+    /// <summary>
+    /// A cart day on Ridgeside Village's Hike Trail counts toward the year-1 Red Cabbage Seeds guarantee
+    /// as a Forest day does. The game counts the visits down in <c>Forest.DayUpdate</c>, once a night on
+    /// the host, only when the cart is in the Forest; this counts the same night when it stands on the
+    /// Hike Trail. The guaranteed line is a condition on that count in the cart's own shop data, so it is
+    /// in the stock wherever the cart is opened.
+    /// </summary>
+    [HarmonyPatch(typeof(Forest), nameof(Forest.DayUpdate))]
+    internal static class HikeTrailCartVisitPatch
+    {
+        private const string NightMarketId = "NightMarket";
+
+        // ReSharper disable once UnusedMember.Local — discovered by PatchAll.
+        private static void Postfix(Forest __instance)
+        {
+            if (!Game1.IsMasterGame || Game1.netWorldState.Value.VisitsUntilY1Guarantee < 0) return;
+            if (__instance.ShouldTravelingMerchantVisitToday()) return;   // the game has counted this one itself
+            if (Utility.IsPassiveFestivalDay(NightMarketId)) return;       // and counts each Night Market day itself
+            if (!CartDaysPatch.HikeTrailCartToday(Game1.seasonIndex, Game1.dayOfMonth)) return;
+            Game1.netWorldState.Value.VisitsUntilY1Guarantee--;
+            PatchLog.Trace($"Hike Trail cart: day {Game1.dayOfMonth} counts as a cart visit; {Game1.netWorldState.Value.VisitsUntilY1Guarantee} left before the year-1 guarantee.");
         }
     }
 }

@@ -92,6 +92,12 @@ public static class CartSchedule
             : ForestPlace;
     }
 
+    /// <summary>True on a day the cart stands on the Hike Trail: the place rolled for the day when places
+    /// are rolled, otherwise every Wednesday, Ridgeside's own fixed day. Such a day is a cart visit like
+    /// one to the Forest (Jeff, 2026-11-28: the trail is walked to from the first day).</summary>
+    public static bool HikeTrailCartToday(bool placesRolled, bool rolledHere, int dayOfMonth)
+        => placesRolled ? rolledHere : IsWednesday(dayOfMonth);
+
     public static bool IsWednesday(int dayOfMonth) => dayOfMonth % DaysPerWeek == WednesdayDayOfWeek;
 
     /// <summary>What the Hike Trail's cart corner must show against what Ridgeside itself puts there: every

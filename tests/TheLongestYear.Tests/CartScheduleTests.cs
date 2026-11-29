@@ -117,6 +117,17 @@ public class CartScheduleTests
         Assert.Equal(new[] { CartSchedule.ForestPlace, CartSchedule.HikeTrailPlace }, places.OrderBy(p => p));
     }
 
+    /// <summary>A day counts as a Hike Trail cart visit when the cart was rolled there, or, with nothing
+    /// rolled, on Ridgeside's own Wednesday; a Wednesday rolled elsewhere does not count.</summary>
+    [Theory]
+    [InlineData(true, true, 5, true)]
+    [InlineData(true, false, 3, false)]
+    [InlineData(false, false, 3, true)]
+    [InlineData(false, false, 24, true)]
+    [InlineData(false, false, 5, false)]
+    public void A_hike_trail_day_is_the_rolled_place_or_the_fixed_wednesday(bool placesRolled, bool rolledHere, int day, bool expected)
+        => Assert.Equal(expected, CartSchedule.HikeTrailCartToday(placesRolled, rolledHere, day));
+
     /// <summary>A week rolled before the second place existed keeps its days, all in the Forest: the cart is
     /// not moved in the middle of a week. A day with no cart is the Forest's too.</summary>
     [Fact]
