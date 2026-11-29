@@ -147,6 +147,11 @@ public sealed partial class RunState
     /// <summary>Random Cart Days: this week's rolled cart days (day-of-month), stored the first time they are asked for.</summary>
     public List<int> CartDays { get; set; } = new();
 
+    /// <summary>Random Cart Days with Ridgeside Village: where the cart stands on each day of
+    /// <see cref="CartDays"/>, in the same order (<see cref="CartSchedule.ForestPlace"/> or
+    /// <see cref="CartSchedule.HikeTrailPlace"/>). Empty when no place was rolled: every day is the Forest's.</summary>
+    public List<int> CartPlaces { get; set; } = new();
+
     /// <summary>The Randomizer settings as they stood when this week's offer was first shown.</summary>
     public RandomizerSettings? RandomizerSnapshot { get; set; }
 
@@ -608,6 +613,7 @@ public sealed partial class RunState
         RandomizerSnapshot = null;
         CartDaysWeek = -1;
         (CartDays ??= new()).Clear();
+        (CartPlaces ??= new()).Clear();
         WildcardWeek = -1;
         WildcardDay = 0;
         WildcardTwist = null;

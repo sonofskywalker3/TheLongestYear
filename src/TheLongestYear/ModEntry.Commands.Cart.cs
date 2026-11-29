@@ -29,6 +29,14 @@ namespace TheLongestYear
                 return;
             }
 
+            // This week's cart days, each with its place when places are rolled, and whether the Forest holds the cart today.
+            bool random = CartDaysPatch.RandomOn(Game1.seasonIndex, Game1.dayOfMonth);
+            var weekDays = TheLongestYear.Core.CartSchedule.ForWeek(_meta.Run, Game1.seasonIndex, Game1.dayOfMonth, random,
+                CartDaysPatch.HikeTrail?.Invoke() == true);
+            bool places = CartDaysPatch.PlacesOn(Game1.seasonIndex, Game1.dayOfMonth);
+            this.Monitor.Log($"tly_cart: week days {string.Join(", ", weekDays.Select(d => places ? $"{d}@{(TheLongestYear.Core.CartSchedule.PlaceOn(_meta.Run, d) == TheLongestYear.Core.CartSchedule.HikeTrailPlace ? "HikeTrail" : "Forest")}" : d.ToString()))} "
+                + $"(random={random}, places={places}, hike tiles={HikeTrailCart.TilesAvailable}); Forest cart today={(Game1.getLocationFromName("Forest") as StardewValley.Locations.Forest)?.ShouldTravelingMerchantVisitToday()}.", LogLevel.Info);
+
             var stock = ShopBuilder.GetShopStock(CartSlotLimitPatch.TravelerShopId);
             var pool = new HashSet<string>(CartYearTwoSlot.Pool(), StringComparer.Ordinal);
             this.Monitor.Log($"tly_cart: day {Game1.Date.TotalDays}, {stock.Count} shown:", LogLevel.Info);

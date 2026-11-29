@@ -28,16 +28,33 @@ namespace TheLongestYear.Loop
             && RunProvider != null && Settings != null && RunProvider() != null
             && (Settings(Calendar.WeekOfYear(seasonIndex, dayOfMonth))?.RandomCartDays ?? false);
 
+        /// <summary>True when the cart has a second place to stand: Ridgeside Village's Hike Trail
+        /// (set by ModEntry: the mod is installed). Null = no.</summary>
+        internal static Func<bool> HikeTrail;
+
+        /// <summary>True when the week containing this date rolls a place for each cart day.</summary>
+        internal static bool PlacesOn(int seasonIndex, int dayOfMonth)
+            => RandomOn(seasonIndex, dayOfMonth) && HikeTrail?.Invoke() == true;
+
         /// <summary>Cart days for the week containing the date (stored roll).</summary>
         internal static IReadOnlyList<int> DaysFor(int seasonIndex, int dayOfMonth)
-            => CartSchedule.ForWeek(RunProvider(), seasonIndex, dayOfMonth, random: true);
+            => CartSchedule.ForWeek(RunProvider(), seasonIndex, dayOfMonth, random: true, hikeTrail: HikeTrail?.Invoke() == true);
+
+        /// <summary>True when the cart's rolled place on this date is the Hike Trail and its tiles can be
+        /// had; when they cannot, the day falls back to the Forest.</summary>
+        internal static bool AtHikeTrail(int seasonIndex, int dayOfMonth)
+            => PlacesOn(seasonIndex, dayOfMonth)
+               && DaysFor(seasonIndex, dayOfMonth).Contains(dayOfMonth)
+               && CartSchedule.PlaceOn(RunProvider(), dayOfMonth) == CartSchedule.HikeTrailPlace
+               && HikeTrailCart.TilesAvailable;
 
         // ReSharper disable once InconsistentNaming — Harmony convention.
         // ReSharper disable once UnusedMember.Local — discovered by PatchAll.
         private static void Postfix(ref bool __result)
         {
             if (!RandomOn(Game1.seasonIndex, Game1.dayOfMonth)) return;
-            __result = DaysFor(Game1.seasonIndex, Game1.dayOfMonth).Contains(Game1.dayOfMonth);
+            __result = DaysFor(Game1.seasonIndex, Game1.dayOfMonth).Contains(Game1.dayOfMonth)
+                       && !AtHikeTrail(Game1.seasonIndex, Game1.dayOfMonth);
         }
     }
 }

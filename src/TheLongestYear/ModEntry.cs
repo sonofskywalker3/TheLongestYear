@@ -115,6 +115,7 @@ namespace TheLongestYear
         private TheLongestYear.Loop.JojaLetterService _jojaLetters;
         private Integration.JojaOfferDriver _jojaOffer;
         private TheLongestYear.Loop.PierreYear2SeedsService _pierreSeeds;
+        private TheLongestYear.Loop.HikeTrailCart _hikeTrailCart;
         private Integration.SveDeepWoodsPassage _sveDeepWoodsPassage;
         private Integration.MorrisDarkSprite _morrisDark;
         private Integration.MorrisDarkPortrait _morrisDarkPortrait;
@@ -342,6 +343,8 @@ namespace TheLongestYear
             // pierre_year2_seeds: Data/Shops edit gated on ownership (UpgradeChecker, per save).
             _pierreSeeds = new TheLongestYear.Loop.PierreYear2SeedsService(this.Monitor);
             helper.Events.Content.AssetRequested += _pierreSeeds.OnAssetRequested;
+            // Random Cart Days with Ridgeside Village: the cart's place on the Hike Trail.
+            _hikeTrailCart = new TheLongestYear.Loop.HikeTrailCart(helper, this.Monitor);
             // Year One Ending scene 4: changeSprite Morris Dark loads Characters/Morris_Dark, built
             // here at load time with the irises recoloured red (spec 2026-09-06 §4).
             _morrisDark = new Integration.MorrisDarkSprite(this.Monitor);

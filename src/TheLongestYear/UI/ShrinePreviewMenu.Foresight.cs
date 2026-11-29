@@ -84,18 +84,18 @@ namespace TheLongestYear.UI
         /// <summary>Cart days for the week starting at <paramref name="weekStart"/>: this week's stored
         /// roll when random, a computed (not stored) roll for later weeks, vanilla when off.</summary>
         private IReadOnlyList<int> CartDaysForWeek(int weekStart)
-            => CartSchedule.WithHikeTrailCart(ForestCartDaysForWeek(weekStart), weekStart,
-                RunActivation.IsActive && UpgradeCatalog.IsModLoaded?.Invoke(RsvUnlocks.ModId) == true);
-
-        private IReadOnlyList<int> ForestCartDaysForWeek(int weekStart)
         {
             int seasonIndex = Game1.seasonIndex;
+            bool hikeTrail = RunActivation.IsActive && UpgradeCatalog.IsModLoaded?.Invoke(RsvUnlocks.ModId) == true;
+            // Not rolled: the Forest's two days, and Ridgeside's own Wednesday on the Hike Trail.
             if (!CartDaysPatch.RandomOn(seasonIndex, weekStart))
-                return CartSchedule.VanillaDaysInWeek(weekStart);
+                return CartSchedule.WithHikeTrailCart(CartSchedule.VanillaDaysInWeek(weekStart), weekStart, hikeTrail);
+            // Rolled: the rolled days are all there are, wherever each one's cart stands.
             if (weekStart == CartSchedule.WeekStartOf(Game1.dayOfMonth))
                 return CartDaysPatch.DaysFor(seasonIndex, weekStart);
             int week = Calendar.WeekOfYear(seasonIndex, weekStart);
-            return CartSchedule.RandomDaysInWeek(CartDaysPatch.RunProvider().Seed, week, weekStart, CartSchedule.BlockedDays(seasonIndex));
+            return CartSchedule.RandomDaysInWeek(CartDaysPatch.RunProvider().Seed, week, weekStart, CartSchedule.BlockedDays(seasonIndex),
+                CartSchedule.HitsFor(hikeTrail));
         }
 
         private bool TravelingCartVisitsToday(int dayOfMonth)

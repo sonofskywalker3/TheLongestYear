@@ -86,4 +86,60 @@ public class CartScheduleTests
         Assert.Same(own, CartSchedule.WithHikeTrailCart(own, weekStart, hikeTrailCart: false));
         Assert.Same(with, CartSchedule.WithHikeTrailCart(with, weekStart, hikeTrailCart: true));
     }
+
+    /// <summary>With a second place to stand, a rolled week has about three cart days in place of two, and
+    /// each day has a place that the same seed, week and day always give again.</summary>
+    [Fact]
+    public void With_the_hike_trail_a_week_rolls_about_three_days_each_with_a_place()
+    {
+        var counts = new List<int>();
+        var places = new HashSet<int>();
+        for (int seed = 0; seed < 400; seed++)
+        {
+            var run = new RunState { Seed = seed };
+            IReadOnlyList<int> days = CartSchedule.ForWeek(run, 1, 10, random: true, hikeTrail: true);
+            counts.Add(days.Count);
+            Assert.Equal(days.Count, run.CartPlaces.Count);
+            foreach (int day in days)
+            {
+                Assert.Equal(CartSchedule.PlaceFor(seed, run.CartDaysWeek, day), CartSchedule.PlaceOn(run, day));
+                places.Add(CartSchedule.PlaceOn(run, day));
+            }
+        }
+        Assert.InRange(counts.Average(), 2.3, 3.3);   // one of the seven days is a festival
+        Assert.Equal(new[] { CartSchedule.ForestPlace, CartSchedule.HikeTrailPlace }, places.OrderBy(p => p));
+    }
+
+    /// <summary>A week rolled before the second place existed keeps its days, all in the Forest: the cart is
+    /// not moved in the middle of a week. A day with no cart is the Forest's too.</summary>
+    [Fact]
+    public void A_stored_week_keeps_its_days_and_stays_in_the_forest()
+    {
+        var run = new RunState { Seed = 12 };
+        List<int> before = CartSchedule.ForWeek(run, 1, 10, random: true).ToList();
+        Assert.Empty(run.CartPlaces);
+        Assert.All(before, day => Assert.Equal(CartSchedule.ForestPlace, CartSchedule.PlaceOn(run, day)));
+
+        Assert.Equal(before, CartSchedule.ForWeek(run, 1, 10, random: true, hikeTrail: true));
+        Assert.All(before, day => Assert.Equal(CartSchedule.ForestPlace, CartSchedule.PlaceOn(run, day)));
+        Assert.Equal(CartSchedule.ForestPlace, CartSchedule.PlaceOn(run, 99));
+
+        run.BeginNewRun(seed: 3);
+        Assert.Empty(run.CartPlaces);
+    }
+
+    /// <summary>What the Hike Trail's corner must show over what Ridgeside draws there itself: its cart on a
+    /// rolled day that is not Wednesday, the bare corner on a Wednesday that was not rolled, and nothing to
+    /// change on a rolled Wednesday, on any other day, or from 20:00.</summary>
+    [Theory]
+    [InlineData(true, 5, 900, CartSchedule.HikeTrailTiles.Cart)]
+    [InlineData(true, 5, 1950, CartSchedule.HikeTrailTiles.Cart)]
+    [InlineData(true, 5, 2000, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(true, 3, 900, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(false, 3, 900, CartSchedule.HikeTrailTiles.Empty)]
+    [InlineData(false, 10, 1950, CartSchedule.HikeTrailTiles.Empty)]
+    [InlineData(false, 10, 2000, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(false, 5, 900, CartSchedule.HikeTrailTiles.Leave)]
+    public void The_hike_trail_corner_shows_the_cart_only_on_its_rolled_days(bool rolledHere, int day, int time, CartSchedule.HikeTrailTiles expected)
+        => Assert.Equal(expected, CartSchedule.HikeTrailTilesFor(rolledHere, day, time));
 }
