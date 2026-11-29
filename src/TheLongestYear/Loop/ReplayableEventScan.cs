@@ -40,6 +40,7 @@ namespace TheLongestYear.Loop
             bool sveInstalled,
             bool sdsInstalled,
             bool sbvInstalled,
+            bool rsvInstalled,
             IMonitor monitor)
         {
             if (!enabled)
@@ -157,6 +158,15 @@ namespace TheLongestYear.Loop
                 {
                     if (exclude != null && exclude.Contains(id)) continue;
                     if (_ids.Add(id)) sbvMarkers++;
+                }
+
+            // Ridgeside Village's story scenes that a map patch, a shop or an order board is keyed on (RsvUnlocks).
+            int rsvMarkers = 0;
+            if (rsvInstalled)
+                foreach (string id in RsvUnlocks.RewoundEventIds)
+                {
+                    if (exclude != null && exclude.Contains(id)) continue;
+                    if (_ids.Add(id)) rsvMarkers++;
                 }
 
             int grants = _ids.Count;

@@ -417,7 +417,8 @@ namespace TheLongestYear.UI
             rows.AddRange(BanishRows());
             foreach (UpgradeDefinition def in
                 KeepShopFilter.BuyableInCategory(_activeCategory, _store.State, RunReachEvaluator.Meets))
-                if (!focusIds.Contains(def.Id)) rows.Add(new ShrineRow(def, owned: false));
+                if (!focusIds.Contains(def.Id))
+                    rows.Add(new ShrineRow(def, owned: false, LoanLock.Locks(def.Id) ? Strings.Get("shrine.loan-locked") : null));
             foreach (UpgradeDefinition def in
                 KeepShopFilter.RoomBlockedInCategory(_activeCategory, _store.State, RunReachEvaluator.Meets))
                 if (!focusIds.Contains(def.Id))

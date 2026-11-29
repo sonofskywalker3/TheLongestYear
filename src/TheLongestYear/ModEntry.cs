@@ -115,6 +115,7 @@ namespace TheLongestYear
         private TheLongestYear.Loop.JojaLetterService _jojaLetters;
         private Integration.JojaOfferDriver _jojaOffer;
         private TheLongestYear.Loop.PierreYear2SeedsService _pierreSeeds;
+        private TheLongestYear.Loop.HikeTrailCart _hikeTrailCart;
         private Integration.SveDeepWoodsPassage _sveDeepWoodsPassage;
         private Integration.MorrisDarkSprite _morrisDark;
         private Integration.MorrisDarkPortrait _morrisDarkPortrait;
@@ -342,6 +343,8 @@ namespace TheLongestYear
             // pierre_year2_seeds: Data/Shops edit gated on ownership (UpgradeChecker, per save).
             _pierreSeeds = new TheLongestYear.Loop.PierreYear2SeedsService(this.Monitor);
             helper.Events.Content.AssetRequested += _pierreSeeds.OnAssetRequested;
+            // Random Cart Days with Ridgeside Village: the cart's place on the Hike Trail.
+            _hikeTrailCart = new TheLongestYear.Loop.HikeTrailCart(helper, this.Monitor);
             // Year One Ending scene 4: changeSprite Morris Dark loads Characters/Morris_Dark, built
             // here at load time with the irises recoloured red (spec 2026-09-06 §4).
             _morrisDark = new Integration.MorrisDarkSprite(this.Monitor);
@@ -688,6 +691,9 @@ namespace TheLongestYear
             // Same helper as the reset's own path: cleared only once the box shows, never queued twice.
             if (_runController?.IsRewindChainRunning != true)
                 TheLongestYear.Loop.BanishNotice.QueueIfPending(() => _meta.State, this.Monitor);
+            // Ridgeside Village's loan: the first morning of a loop that finds one owed, the Junimos say so at the porch.
+            if (LoanLock.OweSceneOnce(_meta?.Run, this.RidgesideLoanBalance()))
+                this.Monitor.Log("Loan: a Ridgeside loan is owed; the Junimos' porch scene plays on the next arrival on the Farm.", LogLevel.Info);
             // Catches Sneak Peek expiring at the season roll: the Wednesday channel goes back to
             // being a rerun, so the label has to go back with it.
             this.RefreshSneakPeekChannelLabel();

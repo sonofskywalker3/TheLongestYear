@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
@@ -46,6 +47,8 @@ namespace TheLongestYear.UI
             {
                 UpgradeDefinition def = UpgradeCatalog.TryGet(quote.UpgradeId);
                 if (def == null || def.Category != _activeCategory) continue;
+                // While a loan is owed the plain row shows instead, greyed, with the reason (LoanLock).
+                if (quote.Grants.Any(LoanLock.Locks)) continue;
                 rows.Add(new ShrineRow(def, hand.Theme, quote));
                 focusIds.Add(def.Id);
             }

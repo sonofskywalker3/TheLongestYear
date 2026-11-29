@@ -343,8 +343,16 @@ namespace TheLongestYear.Loop
                 foreach (StardewValley.TerrainFeatures.TerrainFeature feature in location.terrainFeatures.Values)
                 {
                     if (feature is not StardewValley.TerrainFeatures.Tree tree) continue;
-                    if (tree.growthStage.Value < StardewValley.TerrainFeatures.Tree.treeStage || tree.stump.Value) continue;
-                    if (tree.treeType.Value != null) types.Add(tree.treeType.Value);
+                    if (tree.growthStage.Value < StardewValley.TerrainFeatures.Tree.treeStage) continue;
+                    // A stump is a felled tree, except in Winter for a tree the game cuts down to a stump for
+                    // the season, where the map has seasons, and stands up again on Spring 1 (IsStumpDuringWinter: the
+                    // Mushroom Tree; Tree.cs dayUpdate).
+                    if (tree.stump.Value && !(location.GetSeason() == StardewValley.Season.Winter && !location.SeedsIgnoreSeasonsHere()
+                                              && tree.GetData()?.IsStumpDuringWinter == true)) continue;
+                    // An oak or maple in its green rain or Fall guise is still that oak or maple (PlantedTrees.StandingType).
+                    string type = tree.treeType.Value == null ? null
+                        : TheLongestYear.Core.Obtainability.PlantedTrees.StandingType(tree.treeType.Value, tree.isTemporaryGreenRainTree.Value);
+                    if (type != null) types.Add(type);
                 }
                 foreach (string type in types)
                     yield return new RawWildTreeSpot(type, location.Name);

@@ -94,6 +94,7 @@ PREVIOUS_LOG_SUFFIX = ".layer-build-previous"
 LOG_RELEASE_SECONDS = 30   # how long a just-closed game may keep its log open
 FARM_TYPE_MANAGER = "FarmTypeManager"
 FTM_SAVE_SUFFIXES = (".json", "_SaveData.save")
+FTM_PACK_SAVE_SUFFIX = "_SaveData.save"
 MOVES_SCRIPT = Path(__file__).resolve().parent / "lexicon-moves.py"
 MAX_PATCHES_SHOWN = 14
 MAX_TEST_FARM_AGE_SECONDS = 12 * 3600
@@ -375,7 +376,7 @@ def passes_for(unique_id: str) -> list[Pass]:
 
 
 def delete_farm(save: str) -> None:
-    """Removes a farm this run made, and the per-save files Farm Type Manager wrote for it.
+    """Removes a farm this run made, and the per-save files Farm Type Manager wrote for it (its own and its content packs').
     Refuses a folder older than a test farm can be: a wrong name here once deleted real saves."""
     folder = SAVES_DIR / save
     if folder.exists() and time.time() - folder.stat().st_ctime > MAX_TEST_FARM_AGE_SECONDS:
@@ -385,6 +386,9 @@ def delete_farm(save: str) -> None:
     ftm = top_folders().get(FARM_TYPE_MANAGER)
     for suffix in FTM_SAVE_SUFFIXES if ftm else ():
         (ftm / "data" / (save + suffix)).unlink(missing_ok=True)
+    # Farm Type Manager also keeps a file per save inside each of its content packs.
+    for pack_file in MODS_DIR.glob(f"*/**/data/{save}{FTM_PACK_SAVE_SUFFIX}"):
+        pack_file.unlink(missing_ok=True)
 
 
 def report_moves(unique_id: str, report: Report) -> None:

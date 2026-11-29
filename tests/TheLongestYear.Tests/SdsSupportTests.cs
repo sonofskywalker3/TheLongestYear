@@ -129,4 +129,47 @@ public class UnlockableBundlesResetTests
         Assert.True(SbvUnlocks.IsRewoundModDataKey("SunberryTeam.SBVSMAPI/GoldenSunberry/Stage"));
         Assert.False(SbvUnlocks.IsRewoundModDataKey("SunberryTeam.SBVSMAPI/TarotReadingDoneForToday"));
     }
+
+    /// <summary>Ridgeside Village keeps a loan's balance in the farmer's mod data while the borrowed gold and the
+    /// mail flag that marks the loan go with the loop, so the balance goes too; its other keys stay.</summary>
+    [Fact]
+    public void Ridgeside_loan_balance_rewinds()
+    {
+        Assert.True(RsvUnlocks.IsRewoundModDataKey("RSV.loan"));
+        // The install day is kept and set back to a new farm's, not removed.
+        Assert.False(RsvUnlocks.IsRewoundModDataKey(RsvUnlocks.InstallDayModDataKey));
+        Assert.Equal("1", RsvUnlocks.InstallDayAfterRewind);
+        Assert.False(RsvUnlocks.IsRewoundModDataKey(null));
+    }
+
+    /// <summary>Keep Rivera's Secret carries the scene that is the power, and shows only with Ridgeside installed.</summary>
+    [Fact]
+    public void Riveras_secret_keep_is_a_power_row_offered_only_with_ridgeside()
+    {
+        WalletKeep row = WalletKeepTable.Entries.Single(e => e.UpgradeId == RsvUnlocks.RiveraSecretKeepId);
+        Assert.Equal(WalletKeepKind.Event, row.Kind);
+        Assert.Equal(RsvUnlocks.RiveraSecretEvent, row.EventId);
+        Assert.Equal(RsvUnlocks.ModId, WalletKeepTable.RequiredModFor(RsvUnlocks.RiveraSecretKeepId));
+        var before = UpgradeCatalog.IsModLoaded;
+        try
+        {
+            UpgradeCatalog.IsModLoaded = _ => false;
+            Assert.DoesNotContain(UpgradeCatalog.ByCategory(UpgradeCategory.Carryover), d => d.Id == RsvUnlocks.RiveraSecretKeepId);
+            UpgradeCatalog.IsModLoaded = id => id == RsvUnlocks.ModId;
+            Assert.Contains(UpgradeCatalog.ByCategory(UpgradeCategory.Carryover), d => d.Id == RsvUnlocks.RiveraSecretKeepId);
+        }
+        finally { UpgradeCatalog.IsModLoaded = before; }
+    }
+
+    /// <summary>Ridgeside's story scenes that open a way, a shop or a board rewind with the loop; its
+    /// arrival and tour scenes, which open nothing, stay seen, and the power scene is the keep's business.</summary>
+    [Fact]
+    public void Ridgeside_story_scenes_rewind()
+    {
+        foreach (string id in new[] { "75160377", "75160187", "75160259", "75160263", "75160264", "75160207", "75160266" })
+            Assert.Contains(id, RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain("75160186", RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain("75160086", RsvUnlocks.RewoundEventIds);
+        Assert.DoesNotContain(RsvUnlocks.RiveraSecretEvent, RsvUnlocks.RewoundEventIds);
+    }
 }

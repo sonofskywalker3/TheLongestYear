@@ -200,7 +200,11 @@ namespace TheLongestYear.Focus
             if (hand.Bought) return FocusBuyResult.AlreadyBought;
             if (hand.Chosen == null) return FocusBuyResult.NotChosen;
             quote = QuoteFor(hand.Chosen);
-            return quote == null ? FocusBuyResult.NotChosen : FocusBuyResult.Success;
+            if (quote == null) return FocusBuyResult.NotChosen;
+            // Refused here, before anything is placed: a keep gold buys is not sold while a loan is owed.
+            foreach (string id in quote.Grants)
+                if (!_store.State.HasUpgrade(id) && LoanLock.Locks(id)) return FocusBuyResult.Locked;
+            return FocusBuyResult.Success;
         }
 
         private FocusBuyResult Charge(FocusTheme theme, FocusHand hand, FocusQuote quote)

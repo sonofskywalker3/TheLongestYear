@@ -118,6 +118,25 @@ public class FruitTreeAvailabilityTests
 
 public class ShopWeeksTests
 {
+    /// <summary>The Traveling Cart is a visitor, not a shop standing on a map: a map tile that opens it
+    /// gives its goods no week, exactly as the Forest cart gives none, while an ordinary shop beside it
+    /// is dated by its map.</summary>
+    [Fact]
+    public void A_Map_Tile_For_The_Traveling_Cart_Gives_Its_Goods_No_Week()
+    {
+        LocationWeeks walk = LocationWeeks.Build(new[] { new RawLocationLink("Farm", "BusStop") }, _ => false);
+        var listings = new[] { new RawShopListing("(O)347", ShopWeeks.CartShopId), new RawShopListing("(O)24", "Stall") };
+        var places = new[] { new RawShopPlacement(ShopWeeks.CartShopId, "BusStop"), new RawShopPlacement("Stall", "BusStop") };
+
+        ShopWeeks shops = ShopWeeks.Build(listings, places, walk);
+
+        Assert.False(shops.TryGet("(O)347", out _));
+        Assert.False(shops.TryGetShop(ShopWeeks.CartShopId, out _));
+        Assert.DoesNotContain("(O)347", shops.UnplacedItems);
+        Assert.True(shops.TryGet("(O)24", out _));
+        Assert.Equal(shops.Weeks, ShopWeeks.Build(listings, new[] { places[1] }, walk).Weeks);
+    }
+
     [Fact]
     public void A_Code_Opened_Vanilla_Shop_Is_Placed_At_Its_Map()
     {

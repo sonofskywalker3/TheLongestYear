@@ -24,7 +24,10 @@ public static class UpgradePurchase
         NotEnoughJp,
         /// <summary>An animal keep that would put more animals in its Coop or Barn family than the
         /// kept buildings hold (<see cref="AnimalCapacityRule"/>).</summary>
-        NoAnimalRoom
+        NoAnimalRoom,
+        /// <summary>A keep whose original is bought with gold, asked for while a loan is owed
+        /// (<see cref="LoanLock"/>).</summary>
+        LoanUnpaid
     }
 
     /// <param name="priceFactor">The run's difficulty shrine-price factor (spec 2026-08-26).
@@ -43,6 +46,8 @@ public static class UpgradePurchase
             return PurchaseResult.MetaRequirementMissing;
         if (AnimalCapacityRule.WouldOverflow(state, definition.Id))
             return PurchaseResult.NoAnimalRoom;
+        if (LoanLock.Locks(definition.Id))
+            return PurchaseResult.LoanUnpaid;
         long cost = UpgradePricing.EffectiveCost(definition, priceFactor, state);
         if (state.JunimoPoints < cost)
             return PurchaseResult.NotEnoughJp;

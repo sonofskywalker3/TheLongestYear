@@ -266,6 +266,7 @@ namespace TheLongestYear
             // The x2 badge on the bundle page reads this week's stored goal lists.
             FavouredSlotBadgePatch.Run = () => _meta.Run;
             CartDaysPatch.Settings = week => _runController?.RandomizerForWeekPeek(week);
+            CartDaysPatch.HikeTrail = () => this.Helper.ModRegistry.IsLoaded(RsvUnlocks.ModId);
             CartSlotLimitPatch.StartingSlotsProvider = () => _meta.State.EffectiveDifficulty(_config).StartingCartSlots;
             // Once-per-day guard for festival main events (Egg Hunt and friends): TLY festivals do
             // not end the day, so the map stays re-entrant and vanilla would offer the hunt again.
@@ -294,6 +295,7 @@ namespace TheLongestYear
                 this.Helper.ModRegistry.IsLoaded(SveUnlocks.ModId),
                 this.Helper.ModRegistry.IsLoaded(SdsUnlocks.ModId),
                 this.Helper.ModRegistry.IsLoaded(SbvUnlocks.ModId),
+                this.Helper.ModRegistry.IsLoaded(RsvUnlocks.ModId),
                 this.Monitor);
         }
 
@@ -379,6 +381,7 @@ namespace TheLongestYear
             TheLongestYear.Loop.CartDaysPatch.RunProvider = null;
             TheLongestYear.Loop.FavouredSlotBadgePatch.Run = null;
             TheLongestYear.Loop.CartDaysPatch.Settings = null;
+            TheLongestYear.Loop.CartDaysPatch.HikeTrail = null;
             TheLongestYear.Loop.CartSlotLimitPatch.StartingSlotsProvider = null;
             TheLongestYear.Loop.FestivalMainEventOncePatch.RunProvider = null;
             BundleOptionPatch.ResetChoice();
@@ -415,12 +418,13 @@ namespace TheLongestYear
             if (!RunActivation.IsActive || _seasonTurnDriver == null) return;
             TheLongestYear.Core.SeasonTurnKind? turn = _runController?.SeasonTurnOwed;
             bool tamper = _sabotage?.TamperSceneOwed ?? false;
-            if (turn == null && !tamper) return;
+            bool loan = _meta?.Run?.LoanSceneOwed ?? false;
+            if (turn == null && !tamper && !loan) return;
             bool busy = Game1.eventUp || Game1.farmEvent != null || Game1.activeClickableMenu != null
                         || _seasonTurnDriver.Running;
             var pick = TheLongestYear.Core.SeasonTurnArrival.Pick(
                 turn, tamper, _meta.Run.EndingArmed, e.NewLocation?.Name, e.IsLocalPlayer, busy,
-                TheLongestYear.Integration.SeasonTurnDriver.FarmPorch());
+                TheLongestYear.Integration.SeasonTurnDriver.FarmPorch(), loan);
             switch (pick)
             {
                 case TheLongestYear.Core.FarmArrivalScene.SeasonTurn:
@@ -430,6 +434,10 @@ namespace TheLongestYear
                     break;
                 case TheLongestYear.Core.FarmArrivalScene.Tamper:
                     _sabotage.TryStartTamperScene();
+                    break;
+                case TheLongestYear.Core.FarmArrivalScene.Loan:
+                    if (_seasonTurnDriver.StartLoanAtPorch(() => this.Monitor.Log("Loan: the Junimos' scene is over.", LogLevel.Info)))
+                        _meta.Run.LoanSceneOwed = false;
                     break;
             }
         }

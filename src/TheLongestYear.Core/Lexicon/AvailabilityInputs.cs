@@ -55,7 +55,7 @@ public sealed record AvailabilityInputs(
                 ? unplaced.OrderBy(id => id, StringComparer.Ordinal).ToList()
                 : null,
             pools.Saplings, pools.Artifacts, pools.Books,
-            effortData?.Ordered(), OrdinalOrder.Of(seasonOverrides), OrdinalOrder.Of(effortOverrides),
+            effortData?.Ordered(pools.LocationWeeks), OrdinalOrder.Of(seasonOverrides), OrdinalOrder.Of(effortOverrides),
             OrdinalOrder.Of(weekOverrides), yearTwoCapped,
             OrdinalOrder.Of(pools.CatchRates),
             pools.ShopWeeks?.Shops is { Count: > 0 } shops ? OrdinalOrder.Of(shops) : null,

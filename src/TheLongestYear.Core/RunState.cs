@@ -147,6 +147,11 @@ public sealed partial class RunState
     /// <summary>Random Cart Days: this week's rolled cart days (day-of-month), stored the first time they are asked for.</summary>
     public List<int> CartDays { get; set; } = new();
 
+    /// <summary>Random Cart Days with Ridgeside Village: where the cart stands on each day of
+    /// <see cref="CartDays"/>, in the same order (<see cref="CartSchedule.ForestPlace"/> or
+    /// <see cref="CartSchedule.HikeTrailPlace"/>). Empty when no place was rolled: every day is the Forest's.</summary>
+    public List<int> CartPlaces { get; set; } = new();
+
     /// <summary>The Randomizer settings as they stood when this week's offer was first shown.</summary>
     public RandomizerSettings? RandomizerSnapshot { get; set; }
 
@@ -321,6 +326,10 @@ public sealed partial class RunState
     public List<int> TamperDays { get; set; } = new();
     /// <summary>Every rewrite this loop, for tly_sabotage status and the log.</summary>
     public List<Sabotage.TamperRecord> Tampers { get; set; } = new();
+    /// <summary>The Junimos' porch scene about a loan is waiting for the farmer's next arrival on the Farm.</summary>
+    public bool LoanSceneOwed { get; set; }
+    /// <summary>The loan scene has been owed once this loop: a second loan in the same loop plays nothing.</summary>
+    public bool LoanSceneShown { get; set; }
     /// <summary>Morning HUD lines the night pass queued; drained by the next OnDayStarted.</summary>
     public List<Sabotage.SabotageReport> PendingSabotageReports { get; set; } = new();
 
@@ -604,6 +613,7 @@ public sealed partial class RunState
         RandomizerSnapshot = null;
         CartDaysWeek = -1;
         (CartDays ??= new()).Clear();
+        (CartPlaces ??= new()).Clear();
         WildcardWeek = -1;
         WildcardDay = 0;
         WildcardTwist = null;
@@ -641,6 +651,8 @@ public sealed partial class RunState
         (Tampers ??= new()).Clear();
         (PendingSabotageReports ??= new()).Clear();
         PendingSeasonTurn = "";
+        LoanSceneOwed = false;
+        LoanSceneShown = false;
         DarknessChanceWeek = -1;
         DarknessChance = 0.0;
         UnmoderatedReversionSpent = false;

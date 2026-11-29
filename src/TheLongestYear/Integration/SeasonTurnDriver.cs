@@ -112,6 +112,32 @@ namespace TheLongestYear.Integration
 
         public const string TamperSeenName = "DarknessTamper";
 
+        /// <summary>The Junimos' scene about a loan (Ridgeside Village's), started the moment the farmer
+        /// arrives on the Farm, staged and ended like <see cref="StartTamperAtPorch"/>. False when it
+        /// cannot start here, and then nothing has changed and it stays owed for the next arrival. It is
+        /// skippable from its second showing on the save.</summary>
+        public bool StartLoanAtPorch(Action onComplete)
+        {
+            GameLocation loc = Game1.currentLocation;
+            if (loc is not Farm || _running || Game1.eventUp || loc.currentEvent != null) return false;
+            if (FarmPorch() is not (int porchX, int porchY)) return false;
+            Microsoft.Xna.Framework.Point arrived = Game1.player.TilePoint;
+            int facing = Game1.player.FacingDirection;
+            bool skippable = _meta.State.SeasonTurnsSeen.Contains(LoanSeenName);
+            _monitor.Log($"Loan: starting the Junimos' scene at the porch ({porchX},{porchY}); the farmer arrived at ({arrived.X},{arrived.Y}) facing {facing} and goes back there after.", LogLevel.Info);
+            var marks = Marks(porchX, porchY - PorchStepDown, SeasonTurnEventInjector.TamperJunimoCount);
+            loc.startEvent(new Event(SeasonTurnEventInjector.BuildLoan(porchX, porchY, arrived.X, arrived.Y, facing, skippable, marks), null, SeasonTurnEventKeys.EventId));
+            _reportReturn = true;
+            EndingEventCommands.HoldBlack();
+            _meta.State.SeasonTurnsSeen.Add(LoanSeenName);
+            _onComplete = onComplete;
+            _running = true;
+            _startedTick = Game1.ticks;
+            return true;
+        }
+
+        public const string LoanSeenName = "RidgesideLoan";
+
         /// <summary>The Junimos' tiles round this door, clear of anything that would hide one
         /// (<see cref="PorchOcclusion"/>, <see cref="PorchMarks"/>), logged so a scene can be checked.</summary>
         private System.Collections.Generic.IReadOnlyList<(int X, int Y)> Marks(int doorX, int doorY, int count)

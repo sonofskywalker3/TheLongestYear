@@ -16,6 +16,9 @@ public static class FocusPurchase
         if (hand.Chosen == null || hand.Chosen != quote.ChainId) return FocusBuyResult.NotChosen;
         if (quote.Kind == FocusQuoteKind.Done) return FocusBuyResult.Done;
         if (quote.Kind == FocusQuoteKind.Locked) return FocusBuyResult.Locked;
+        // A keep whose original is bought with gold is not sold while a loan is owed (LoanLock).
+        foreach (string id in quote.Grants)
+            if (!meta.HasUpgrade(id) && LoanLock.Locks(id)) return FocusBuyResult.Locked;
         if (meta.JunimoPoints < quote.Price) return FocusBuyResult.NotEnoughJp;
 
         meta.JunimoPoints -= quote.Price;

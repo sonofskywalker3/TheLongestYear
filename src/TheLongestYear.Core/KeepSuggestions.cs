@@ -152,7 +152,7 @@ public static class KeepSuggestions
         {
             UpgradeDefinition? def = UpgradeCatalog.TryGet(id);
             if (def == null || meta.HasUpgrade(id)) continue;
-            if (KeepShopFilter.IsBuyable(def, meta, reachMet)) return def;
+            if (KeepShopFilter.IsBuyable(def, meta, reachMet) && !LoanLock.Locks(def.Id)) return def;
         }
         return null;
     }

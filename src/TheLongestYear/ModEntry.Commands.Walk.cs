@@ -119,5 +119,42 @@ namespace TheLongestYear
             };
             this.Helper.Events.GameLoop.UpdateTicked += _walkWatch;
         }
+
+        /// <summary>Uses the tile at (x, y) of the current map as the action button does
+        /// (GameLocation.checkAction): a shop counter, a sign, a mod's own tile action. The farmer
+        /// must stand beside it, as in play. Logs whether anything answered and the menu left open.</summary>
+        private void CmdTileAction(string command, string[] args)
+        {
+            if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
+            if (args.Length < 2 || !int.TryParse(args[0], out int x) || !int.TryParse(args[1], out int y))
+            {
+                this.Monitor.Log("Usage: tly_tileaction <x> <y>", LogLevel.Warn);
+                return;
+            }
+            Point at = Game1.player.TilePoint;
+            if (Math.Abs(at.X - x) > TileActionReach || Math.Abs(at.Y - y) > TileActionReach)
+            {
+                this.Monitor.Log($"tly_tileaction: the farmer at ({at.X},{at.Y}) is not beside ({x},{y}); walk there first.", LogLevel.Warn);
+                return;
+            }
+            GameLocation here = Game1.currentLocation;
+            bool acted = here.checkAction(new xTile.Dimensions.Location(x, y), Game1.viewport, Game1.player);
+            string property = here.doesTileHaveProperty(x, y, "Action", "Buildings") ?? "none";
+            this.Monitor.Log($"tly_tileaction: ({x},{y}) in '{here.Name}' action '{property}': {(acted ? "answered" : "nothing answered")}; "
+                + $"menu={Game1.activeClickableMenu?.GetType().Name ?? "none"}.", LogLevel.Info);
+        }
+
+        /// <summary>Has the game draw the whole current map to a PNG in its Screenshots folder (the Options
+        /// page's own screenshot), so what stands on a map can be looked at without the game window.</summary>
+        private void CmdMapShot(string command, string[] args)
+        {
+            if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
+            string name = args.Length > 0 ? args[0] : null;
+            string file = Game1.game1.takeMapScreenshot(1f, name, null);
+            this.Monitor.Log($"tly_mapshot: '{Game1.currentLocation?.Name}' day {Game1.dayOfMonth} time {Game1.timeOfDay}: {(file == null ? "the game could not draw it" : "wrote " + file)}.", LogLevel.Info);
+        }
+
+        /// <summary>How far from the farmer, in tiles, tly_tileaction may act.</summary>
+        private const int TileActionReach = 2;
     }
 }

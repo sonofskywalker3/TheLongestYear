@@ -85,7 +85,7 @@ public sealed class ShopWeeks
         var shopWeek = new Dictionary<string, PlaceWeek>(StringComparer.Ordinal);
         void Place(string shopId, string location)
         {
-            if (string.IsNullOrEmpty(shopId) || !locationWeeks.TryGet(location ?? "", out PlaceWeek week)) return;
+            if (string.IsNullOrEmpty(shopId) || !IsPlacedByMap(shopId) || !locationWeeks.TryGet(location ?? "", out PlaceWeek week)) return;
             shopWeek[shopId] = shopWeek.TryGetValue(shopId, out PlaceWeek? known) ? known.EarlierOf(week) : week;
         }
         foreach (RawShopPlacement placement in placements)
@@ -135,6 +135,13 @@ public sealed class ShopWeeks
     /// <summary>The Traveling Cart's shop id. The cart stands in the Forest from year 1, but on two
     /// days a week the walk cannot date.</summary>
     public const string CartShopId = "Traveler";
+
+    /// <summary>False for the Traveling Cart: it is never a shop standing on a map. The game opens the
+    /// Forest cart in code, and a mod that opens the same shop from a map tile on some days (Ridgeside
+    /// Village's Wednesday cart) is the same visiting cart, there one day in seven with whatever TLY's
+    /// stall shows. A tile for it gives its goods no week, and the tile coming and going with the weekday
+    /// does not change what is read.</summary>
+    public static bool IsPlacedByMap(string shopId) => shopId != CartShopId;
 
     /// <summary>Prefix of every vanilla festival stall (Event.cs: "Festival_&lt;festival&gt;_&lt;owner&gt;",
     /// the Night Market boats too). Every one opens on a year-1 festival day.</summary>

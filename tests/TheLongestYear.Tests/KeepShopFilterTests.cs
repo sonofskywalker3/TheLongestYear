@@ -216,6 +216,26 @@ public class KeepShopFilterTests
         Assert.Equal(5, meta.OwnedUpgrades.Count);
     }
 
+    /// <summary>A pinned keep an unpaid loan locks counts as locked in the budget, as one whose
+    /// requirement is unmet does; a keep earned without gold is budgeted as ever.</summary>
+    [Fact]
+    public void Budget_counts_a_loan_locked_keep_as_locked()
+    {
+        var meta = new MetaState { JunimoPoints = 2500 };
+        meta.PinnedUpgrades.AddRange(new[] { "keep_greenhouse", "keep_axe_1" });
+        var both = new Dictionary<string, int> { ["room:Pantry"] = 1, ["tool:axe"] = 1 };
+        var pantryOnly = new Dictionary<string, int> { ["room:Pantry"] = 1 };
+        PinnedBudgetResult axeUnreached = PinnedBudget.Compute(meta, 1.0, Reach(pantryOnly));
+        Assert.NotEqual(axeUnreached, PinnedBudget.Compute(meta, 1.0, Reach(both)));
+        var before = LoanLock.HasUnpaidLoan;
+        try
+        {
+            LoanLock.HasUnpaidLoan = () => true;
+            Assert.Equal(axeUnreached, PinnedBudget.Compute(meta, 1.0, Reach(both)));
+        }
+        finally { LoanLock.HasUnpaidLoan = before; }
+    }
+
     [Fact]
     public void Budget_reprices_gifts_of_the_junimos_after_each_paper_buy()
     {

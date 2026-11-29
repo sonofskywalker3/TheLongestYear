@@ -20,6 +20,14 @@ namespace TheLongestYear
 {
     public sealed partial class ModEntry
     {
+        /// <summary>What the farmer still owes on Ridgeside Village's loan; 0 without the mod, off a
+        /// Longest Year run or with nothing owed.</summary>
+        private long RidgesideLoanBalance()
+            => RunActivation.IsActive && Context.IsWorldReady && this.Helper.ModRegistry.IsLoaded(RsvUnlocks.ModId)
+               && Game1.player.modData.TryGetValue(RsvUnlocks.LoanModDataKey, out string owed)
+                ? RsvUnlocks.LoanBalance(owed)
+                : 0;
+
         /// <summary>Load phase: the unlock, stash and patch services, the config merges and the reset service.</summary>
         private void BuildResetServices(LoadContext ctx)
         {
@@ -403,6 +411,8 @@ namespace TheLongestYear
             _boostEffects.ApplyDailyBuffs();
             TheLongestYear.Integration.RunReachEvaluator.AttachRunState(() => _meta.Run);
             UpgradeCatalog.IsModLoaded = this.Helper.ModRegistry.IsLoaded;
+            // Ridgeside Village's loan: read live, so a loan paid off at the desk unlocks the rows at once.
+            LoanLock.HasUnpaidLoan = () => this.RidgesideLoanBalance() > 0;
             TheLongestYear.Integration.RunReachEvaluator.DebugLog = s => this.Monitor.Log(s, LogLevel.Info);
             // Mid-run safety: exactly one book and one Bundle Log; an older save's three books become the one.
             _bookFurniture.ReconcileInventory(_meta.State);
