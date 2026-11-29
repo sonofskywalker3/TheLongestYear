@@ -75,18 +75,32 @@ public static class CartSchedule
 
     public static bool IsWednesday(int dayOfMonth) => dayOfMonth % DaysPerWeek == WednesdayDayOfWeek;
 
-    /// <summary>What the Hike Trail's cart corner must show against what Ridgeside itself puts there
-    /// (its cart every Wednesday until <see cref="HikeTrailClosingTime"/>, nothing otherwise).</summary>
-    public enum HikeTrailTiles { Leave, Cart, Empty }
+    /// <summary>What the Hike Trail's cart corner must show against what Ridgeside itself puts there: every
+    /// Wednesday its open cart until <see cref="HikeTrailClosingTime"/> and then the same cart shut, with
+    /// the merchant and her pig gone, for the rest of the night; on other days nothing. <c>Leave</c> is
+    /// Ridgeside's own picture, <c>Cart</c> the open cart, <c>Closed</c> the shut one, <c>Bare</c> the
+    /// corner with no cart at all.</summary>
+    public enum HikeTrailTiles { Leave, Cart, Closed, Bare }
 
     /// <param name="rolledHere">Today's cart was rolled for the Hike Trail.</param>
     public static HikeTrailTiles HikeTrailTilesFor(bool rolledHere, int dayOfMonth, int timeOfDay)
     {
-        if (timeOfDay >= HikeTrailClosingTime) return HikeTrailTiles.Leave;   // Ridgeside has cleared it, or never drew it
         bool wednesday = IsWednesday(dayOfMonth);
-        if (rolledHere) return wednesday ? HikeTrailTiles.Leave : HikeTrailTiles.Cart;
-        return wednesday ? HikeTrailTiles.Empty : HikeTrailTiles.Leave;
+        if (rolledHere)
+        {
+            if (wednesday) return HikeTrailTiles.Leave;   // Ridgeside draws both halves of the day itself
+            return timeOfDay < HikeTrailClosingTime ? HikeTrailTiles.Cart : HikeTrailTiles.Closed;
+        }
+        // Not here today: on a Wednesday Ridgeside's cart, open or shut, is taken away all day.
+        return wednesday ? HikeTrailTiles.Bare : HikeTrailTiles.Leave;
     }
+
+    /// <summary>The tiles Ridgeside clears of grass on the mornings its cart stands there (TravelingCart.cs),
+    /// so the grass does not grow through the cart: the two rows the cart's wheels and the pig stand on.</summary>
+    public static bool IsUnderHikeTrailCart(int tileX, int tileY)
+        => tileX >= HikeTrailCartLeft && tileX <= HikeTrailCartRight && (tileY == HikeTrailCartFrontRow || tileY == HikeTrailCartFrontRow + 1);
+
+    private const int HikeTrailCartLeft = 48, HikeTrailCartRight = 56, HikeTrailCartFrontRow = 23;
 
     public static int WeekStartOf(int dayOfMonth) => ((dayOfMonth - 1) / DaysPerWeek) * DaysPerWeek + 1;
 

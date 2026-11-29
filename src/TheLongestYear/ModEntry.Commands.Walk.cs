@@ -144,6 +144,16 @@ namespace TheLongestYear
                 + $"menu={Game1.activeClickableMenu?.GetType().Name ?? "none"}.", LogLevel.Info);
         }
 
+        /// <summary>Has the game draw the whole current map to a PNG in its Screenshots folder (the Options
+        /// page's own screenshot), so what stands on a map can be looked at without the game window.</summary>
+        private void CmdMapShot(string command, string[] args)
+        {
+            if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
+            string name = args.Length > 0 ? args[0] : null;
+            string file = Game1.game1.takeMapScreenshot(1f, name, null);
+            this.Monitor.Log($"tly_mapshot: '{Game1.currentLocation?.Name}' day {Game1.dayOfMonth} time {Game1.timeOfDay}: {(file == null ? "the game could not draw it" : "wrote " + file)}.", LogLevel.Info);
+        }
+
         /// <summary>How far from the farmer, in tiles, tly_tileaction may act.</summary>
         private const int TileActionReach = 2;
     }

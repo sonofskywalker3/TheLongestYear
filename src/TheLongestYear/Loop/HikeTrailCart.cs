@@ -12,17 +12,20 @@ namespace TheLongestYear.Loop
     /// <summary>
     /// Random Cart Days with Ridgeside Village: makes the Traveling Cart stand on the Hike Trail on the
     /// days rolled for it and nowhere there otherwise. Ridgeside draws its cart with two map patches on
-    /// its Hike Trail map, its cart on Wednesdays until 20:00 and the bare corner after. This lays the same
-    /// two patches, read from the player's own copy of the mod at run time, over Ridgeside's: the cart on a
-    /// rolled day that is not Wednesday, the bare corner on a Wednesday that was not rolled. Nothing of the
-    /// mod is shipped here. When its files cannot be read, every Hike Trail day falls back to the Forest.
+    /// its Hike Trail map, its open cart on Wednesdays until 20:00 and the same cart shut after. This lays
+    /// those two patches, read from the player's own copy of the mod at run time, on a rolled day that is
+    /// not Wednesday, and on a Wednesday that was not rolled it puts the corner back as the mod's own map
+    /// has it, with no cart. It also clears the grass under the cart as Ridgeside does on its own cart
+    /// mornings. Nothing of the mod is shipped here. When its files cannot be read, every Hike Trail day falls back to the Forest.
     /// Dormant without the mod, off a run, or with Random Cart Days off.
     /// </summary>
     internal sealed class HikeTrailCart
     {
         private const string MapAsset = "Maps/Custom_Ridgeside_RSVTheHike";
         private const string CartFile = "Assets/Maps/DynamicMaps/RSVTheHike_Cart.tmx";
-        private const string EmptyFile = "Assets/Maps/DynamicMaps/RSVTheHike_Cart-Empty.tmx";
+        private const string ClosedFile = "Assets/Maps/DynamicMaps/RSVTheHike_Cart-Empty.tmx";
+        private const string BaseFile = "Assets/Maps/OutdoorMaps/Custom_Ridgeside_RSVTheHike.tmx";
+        private const string LocationName = "Custom_Ridgeside_RSVTheHike";
         private const string DirectoryProperty = "DirectoryPath";
 
         /// <summary>The patches' source and target areas, as in Ridgeside's own two patches
@@ -34,7 +37,7 @@ namespace TheLongestYear.Loop
 
         private readonly IModHelper _helper;
         private readonly IMonitor _monitor;
-        private Map _cart, _empty;
+        private Map _cart, _closed, _bare;
         private bool _probed;
         private int _lastTime = -1;
 
@@ -52,7 +55,7 @@ namespace TheLongestYear.Loop
         }
 
         /// <summary>True when Ridgeside's cart tiles were read, so a day can be the Hike Trail's.</summary>
-        internal static bool TilesAvailable => _instance is { _probed: true, _cart: not null, _empty: not null };
+        internal static bool TilesAvailable => _instance is { _probed: true, _cart: not null, _closed: not null, _bare: not null };
 
         private void ProbeIfWanted()
         {
@@ -65,7 +68,7 @@ namespace TheLongestYear.Loop
         /// mod's folder or either file cannot be had.</summary>
         private bool Probe()
         {
-            if (_probed) return _cart != null && _empty != null;
+            if (_probed) return _cart != null && _closed != null && _bare != null;
             _probed = true;
             try
             {
@@ -76,16 +79,17 @@ namespace TheLongestYear.Loop
                 IContentPack pack = _helper.ContentPacks.CreateTemporary(folder, RsvUnlocks.ModId + ".TLY.CartTiles",
                     "Ridgeside cart tiles", "Read by The Longest Year", "The Longest Year", new SemanticVersion(1, 0, 0));
                 _cart = pack.ModContent.Load<Map>(CartFile);
-                _empty = pack.ModContent.Load<Map>(EmptyFile);
-                _monitor.Log("Hike Trail cart: read Ridgeside Village's two cart maps.", LogLevel.Trace);
+                _closed = pack.ModContent.Load<Map>(ClosedFile);
+                _bare = pack.ModContent.Load<Map>(BaseFile);
+                _monitor.Log("Hike Trail cart: read Ridgeside Village's cart maps.", LogLevel.Trace);
             }
             catch (Exception ex)
             {
-                _cart = _empty = null;
+                _cart = _closed = _bare = null;
                 _monitor.Log($"Hike Trail cart: Ridgeside Village's cart maps could not be read ({ex.GetType().Name}: {ex.Message}); "
                     + "a cart day rolled for the Hike Trail is spent in the Forest.", LogLevel.Warn);
             }
-            return _cart != null && _empty != null;
+            return _cart != null && _closed != null && _bare != null;
         }
 
         private void OnAssetRequested(object sender, AssetRequestedEventArgs e)
@@ -94,9 +98,14 @@ namespace TheLongestYear.Loop
             CartSchedule.HikeTrailTiles tiles = CartSchedule.HikeTrailTilesFor(
                 CartDaysPatch.AtHikeTrail(Game1.seasonIndex, Game1.dayOfMonth), Game1.dayOfMonth, Game1.timeOfDay);
             if (tiles == CartSchedule.HikeTrailTiles.Leave || !this.Probe()) return;
-            Map source = tiles == CartSchedule.HikeTrailTiles.Cart ? _cart : _empty;
+            // The cart maps are the corner alone; the bare corner is cut from the mod's whole map.
+            Map source = tiles == CartSchedule.HikeTrailTiles.Cart ? _cart : tiles == CartSchedule.HikeTrailTiles.Closed ? _closed : _bare;
+            Rectangle from = tiles == CartSchedule.HikeTrailTiles.Bare ? TargetArea : SourceArea;
+            // The cart is laid as Ridgeside lays it, layer by layer. The bare corner replaces every layer:
+            // the cart's pig, harness and shadow sit on layers the corner's own tiles do not use.
+            PatchMapMode mode = tiles == CartSchedule.HikeTrailTiles.Bare ? PatchMapMode.Replace : PatchMapMode.ReplaceByLayer;
             // After Content Patcher's own patches of this map.
-            e.Edit(asset => asset.AsMap().PatchMap(source, SourceArea, TargetArea, PatchMapMode.ReplaceByLayer), AssetEditPriority.Late);
+            e.Edit(asset => asset.AsMap().PatchMap(source, from, TargetArea, mode), AssetEditPriority.Late);
             _monitor.Log($"Hike Trail cart: day {Game1.dayOfMonth}, {Game1.timeOfDay}: {tiles} tiles laid.", LogLevel.Trace);
         }
 
@@ -114,6 +123,19 @@ namespace TheLongestYear.Loop
             if (!RunActivation.IsActive || CartDaysPatch.HikeTrail?.Invoke() != true) return;
             this.Probe();
             _helper.GameContent.InvalidateCache(MapAsset);
+            this.ClearGrassUnderCart();
+        }
+
+        /// <summary>On a morning the cart stands here, the grass on its two front rows goes, as Ridgeside
+        /// clears it on its own cart mornings; without that it grows through the cart.</summary>
+        private void ClearGrassUnderCart()
+        {
+            if (!On || Game1.timeOfDay >= CartSchedule.HikeTrailClosingTime || !CartDaysPatch.AtHikeTrail(Game1.seasonIndex, Game1.dayOfMonth)) return;
+            GameLocation trail = Game1.getLocationFromName(LocationName);
+            if (trail == null) return;
+            foreach (Vector2 tile in new System.Collections.Generic.List<Vector2>(trail.terrainFeatures.Keys))
+                if (trail.terrainFeatures[tile] is StardewValley.TerrainFeatures.Grass && CartSchedule.IsUnderHikeTrailCart((int)tile.X, (int)tile.Y))
+                    trail.terrainFeatures.Remove(tile);
         }
     }
 }

@@ -128,18 +128,24 @@ public class CartScheduleTests
         Assert.Empty(run.CartPlaces);
     }
 
-    /// <summary>What the Hike Trail's corner must show over what Ridgeside draws there itself: its cart on a
-    /// rolled day that is not Wednesday, the bare corner on a Wednesday that was not rolled, and nothing to
-    /// change on a rolled Wednesday, on any other day, or from 20:00.</summary>
+    /// <summary>What the Hike Trail's corner must show over what Ridgeside draws there itself: on a rolled day
+    /// that is not Wednesday the open cart, then the shut one from 20:00 as Ridgeside's own goes; on a
+    /// Wednesday that was not rolled no cart at all, day or night; and nothing to change on a rolled
+    /// Wednesday or on any other day. The grass is cleared under the cart's two front rows only.</summary>
     [Theory]
     [InlineData(true, 5, 900, CartSchedule.HikeTrailTiles.Cart)]
     [InlineData(true, 5, 1950, CartSchedule.HikeTrailTiles.Cart)]
-    [InlineData(true, 5, 2000, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(true, 5, 2000, CartSchedule.HikeTrailTiles.Closed)]
     [InlineData(true, 3, 900, CartSchedule.HikeTrailTiles.Leave)]
-    [InlineData(false, 3, 900, CartSchedule.HikeTrailTiles.Empty)]
-    [InlineData(false, 10, 1950, CartSchedule.HikeTrailTiles.Empty)]
-    [InlineData(false, 10, 2000, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(true, 3, 2100, CartSchedule.HikeTrailTiles.Leave)]
+    [InlineData(false, 3, 900, CartSchedule.HikeTrailTiles.Bare)]
+    [InlineData(false, 10, 1950, CartSchedule.HikeTrailTiles.Bare)]
+    [InlineData(false, 10, 2000, CartSchedule.HikeTrailTiles.Bare)]
     [InlineData(false, 5, 900, CartSchedule.HikeTrailTiles.Leave)]
     public void The_hike_trail_corner_shows_the_cart_only_on_its_rolled_days(bool rolledHere, int day, int time, CartSchedule.HikeTrailTiles expected)
-        => Assert.Equal(expected, CartSchedule.HikeTrailTilesFor(rolledHere, day, time));
+    {
+        Assert.Equal(expected, CartSchedule.HikeTrailTilesFor(rolledHere, day, time));
+        Assert.True(CartSchedule.IsUnderHikeTrailCart(48, 23) && CartSchedule.IsUnderHikeTrailCart(56, 24));
+        Assert.False(CartSchedule.IsUnderHikeTrailCart(47, 23) || CartSchedule.IsUnderHikeTrailCart(50, 22) || CartSchedule.IsUnderHikeTrailCart(50, 25));
+    }
 }
