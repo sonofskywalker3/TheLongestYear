@@ -23,7 +23,11 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.63
+## What's New in 1.2.64
+
+**New: shrine keeps for skills other mods add.** Every skill a SpaceCore mod adds (Cooking, Archaeology and the like) now has its own Keep Level 1–10 chain at the Junimo shrine, priced and unlocked like the vanilla skill keeps. A kept skill starts each loop at its level with its recipes, and you pick its professions again. Thanks to mjlol73.
+
+## 1.2.63
 
 **New: Ridgeside Village is supported.** The Longest Year now knows Ridgeside Village's items, shops, fish, forage and maps, and when each can first be reached in a year. The village and the Hike Trail are open from week 1. The Ridge Forest, Ridge Falls, the Summit and the Ridge Pond count from year 2, and so do the goods only found there. It also knows how Ridgeside sits beside Stardew Valley Expanded, East Scarp and Sunberry Village.
 

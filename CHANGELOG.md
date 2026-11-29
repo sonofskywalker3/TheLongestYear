@@ -3,6 +3,12 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.64 - 2026-11-29
+
+### Added
+
+- **New: shrine keeps for skills other mods add.** Every skill a SpaceCore mod adds (Cooking, Archaeology and the like) now has its own Keep Level 1–10 chain at the Junimo shrine, priced and unlocked like the vanilla skill keeps. A kept skill starts each loop at its level with its recipes, and you pick its professions again. Thanks to mjlol73.
+
 ## 1.2.63 - 2026-11-29
 
 ### Added
