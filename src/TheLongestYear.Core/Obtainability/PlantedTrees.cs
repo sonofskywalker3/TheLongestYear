@@ -31,6 +31,26 @@ public static class PlantedTrees
     /// recording them would change the answers' row hashes on every such save for no change in an answer.</summary>
     public static bool StandingCounts(string treeId) => !MadeWithoutASeed.Contains(treeId);
 
+    private const string Oak = "1", Maple = "2", GreenRainBushy = "10", GreenRainLeafy = "11";
+
+    /// <summary>The type a standing tree counts as. An oak or maple wears a green rain tree's type for a
+    /// while and then turns back: for the day of a Summer green rain, and, one grown tree in twenty, from
+    /// the first day of Fall until Spring (Tree.cs onGreenRainDay, seasonUpdate and dayUpdate; the tree is
+    /// marked isTemporaryGreenRainTree). It is still the oak or maple, so it counts as that. Any other
+    /// temporary tree is one the green rain put up for the day and takes away the next: it counts as
+    /// nothing (null). A tree that is not temporary is its own type, a green rain tree grown from a Mossy
+    /// Seed included.</summary>
+    public static string? StandingType(string treeType, bool temporary)
+    {
+        if (!temporary) return treeType;
+        return treeType switch
+        {
+            GreenRainBushy => Oak,
+            GreenRainLeafy => Maple,
+            _ => null,
+        };
+    }
+
     /// <summary>Growth nights from seed to grown tree: each night the tree gains a stage at its
     /// GrowthChance (Tree.cs dayUpdate 905-911), so the expected count is five over the chance, rounded
     /// up (25 at the default 0.2, 10 at 0.5). Expected, not certain: a ruling, as a crop's own days are.

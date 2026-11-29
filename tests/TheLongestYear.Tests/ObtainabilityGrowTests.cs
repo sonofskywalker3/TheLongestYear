@@ -183,6 +183,13 @@ public class ObtainabilityGrowTests
         Assert.DoesNotContain(routes, r => r.ItemId == "(O)709");   // a seed with no route grows no tree
         Assert.False(PlantedTrees.StandingCounts("10"));        // green rain trees stand from Summer: not recorded
         Assert.True(PlantedTrees.StandingCounts("Cinnamon"));
+        // An oak or maple in its green rain or Fall guise counts as itself; a tree the green rain put up
+        // for a day counts as nothing; a tree that is not temporary is its own type.
+        Assert.Equal("1", PlantedTrees.StandingType("10", temporary: true));
+        Assert.Equal("2", PlantedTrees.StandingType("11", temporary: true));
+        Assert.Null(PlantedTrees.StandingType("12", temporary: true));
+        Assert.Equal("10", PlantedTrees.StandingType("10", temporary: false));
+        Assert.Equal("1", PlantedTrees.StandingType("1", temporary: false));
         Assert.Equal(10, PlantedTrees.GrowthNights(0.5));
         Assert.Null(PlantedTrees.GrowthNights(0));
     }
