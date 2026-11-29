@@ -30,6 +30,10 @@ namespace TheLongestYear.Loop
         /// when unwired: only the vanilla skills reset.</summary>
         public System.Action<Farmer> ResetCustomSkills { get; set; }
 
+        /// <summary>Skill id to kept level for every kept custom (SpaceCore) skill; their level-gated
+        /// recipes are granted with the vanilla ones. Null without the integration.</summary>
+        public System.Func<IReadOnlyDictionary<string, int>> KeptCustomSkillLevels { get; set; }
+
         /// <summary>Empties other mods' equipment slots (SpaceCoreEquipmentReset). The flag is Keep
         /// Worn Gear: when owned, worn items stay but weapons and tools are still emptied
         /// (WornGearKeep.KeepsModSlotItem). Null when unwired.</summary>
@@ -181,8 +185,8 @@ namespace TheLongestYear.Loop
             // the SaveLoaded after this reload.
             ResetOtherModProgress?.Invoke(p);
             // Luck Skill copies its SpaceCore level into the vanilla luck slot (on SaveLoaded,
-            // DayStarted and every TimeChanged). Zero it again after the SpaceCore wipe, so the
-            // slot is 0 until that next sync, which now also writes 0. No keep covers luck.
+            // DayStarted and every TimeChanged). Zero it again after the SpaceCore rewind, so the
+            // slot is 0 until that next sync, which writes the kept Luck level (0 without a keep).
             p.luckLevel.Value = 0;
             p.experiencePoints[Farmer.luckSkill] = 0;
 
@@ -407,6 +411,7 @@ namespace TheLongestYear.Loop
             // AddMissedMailAndRecipes catches up (JazzDaxx bug 2026-11-09). This reads the live kept
             // levels set above and grants exactly what that catch-up would, minus its mail.
             GrantLevelGatedRecipes(p);
+            GrantCustomSkillRecipes(p, KeptCustomSkillLevels?.Invoke());
 
             // Fish caught and dishes cooked (Jeff, 2026-10-20: everything that counts toward
             // Perfection resets every loop; PerfectionRewind). fishCaught feeds the fish collection

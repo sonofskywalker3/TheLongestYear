@@ -49,6 +49,8 @@ namespace TheLongestYear.Loop
             //    surface on the next DayStarted (RunController drains after reset).
             foreach (int skill in ctx.Baseline.ProfessionPickerSkillsToRequeue)
                 _professionPicker.Enqueue(skill, ctx.Baseline.SkillLevels[skill]);
+            // Kept custom (SpaceCore) skills re-pick theirs the same way (CustomSkillPickers).
+            CustomSkillPickers.Queue(_meta, TheLongestYear.Core.CustomSkillKeeps.Current, _monitor);
 
             // 6. Mine progress. Pin the elevator to the kept floor (cap-not-grant — the player
             //    keeps ONLY the floor they bought a keep_mine_elevator_N upgrade for; 0 = none).

@@ -54,6 +54,10 @@ namespace TheLongestYear
             // Bundle-relevance set is per-save (bundle data can differ) — rebuild on the next use.
             TheLongestYear.Loop.BundleRelevanceIndex.Invalidate();
             TheLongestYear.UI.FocusCardStrip.ClearFaces();
+            // Keep rows for every skill another mod adds through SpaceCore, from what it reports on this
+            // save (CustomSkillKeeps). Before any early return, so a save without SpaceCore drops the
+            // rows a previous save added.
+            this.LoadCustomSkillKeeps();
 
             // Cleared until _meta.Load() runs below, so the early-return paths leave OnSaving inert
             // (it must not persist empty defaults over the player's banked progression).

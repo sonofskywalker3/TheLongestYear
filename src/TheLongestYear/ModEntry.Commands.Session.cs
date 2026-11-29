@@ -230,6 +230,10 @@ namespace TheLongestYear
                     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
                 if (ok != null) { ok.Invoke(levelUp, null); this.Monitor.Log($"tly_dismiss: {name} OK clicked.", LogLevel.Info); return; }
             }
+            // SpaceCore's level-up menu reads only the mouse; make its pick the way its own click
+            // code does (left profession, or the right one with "tly_dismiss right").
+            if (name == "SkillLevelUpMenu" && this.PickSpaceCoreProfession(menu, args.Length > 0 && args[0] == "right"))
+                return;
             if (menu is UI.JojaGameOverMenu)
             {
                 // Its own key path (exit to the title, no save); exitThisMenu would strand the event.

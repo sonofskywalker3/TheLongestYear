@@ -15,15 +15,48 @@ namespace TheLongestYear.Core;
 public static class UpgradeCatalog
 {
     // Herd Book tier prices, herdbook_1..17 (spec 2026-09-25 slot ladder, levels 2..18; level 1 is
-    // the free Chicken slot). MUST stay above _all: Build() reads it during static initialization.
+    // the free Chicken slot). MUST stay above _builtIn: Build() reads it during static initialization.
     private static readonly long[] HerdBookCosts =
         { 750, 600, 750, 750, 950, 750, 950, 1050, 1300, 900, 1150, 1050, 1300, 900, 1500, 1350, 2250 };
 
-    private static readonly IReadOnlyList<UpgradeDefinition> _all = Build();
-    private static readonly IReadOnlyDictionary<string, UpgradeDefinition> _byId =
-        _all.ToDictionary(u => u.Id);
+    private static readonly IReadOnlyList<UpgradeDefinition> _builtIn = Build();
+    private static IReadOnlyList<UpgradeDefinition> _all = _builtIn;
+    private static IReadOnlyDictionary<string, UpgradeDefinition> _byId = _all.ToDictionary(u => u.Id);
 
     public static IReadOnlyList<UpgradeDefinition> All => _all;
+
+    /// <summary>Bumped whenever the row set changes (<see cref="SetCustomSkillRows"/>). Caches built
+    /// from <see cref="All"/> (KeepLadder, KeepSuggestions) rebuild when it moves.</summary>
+    public static int Version { get; private set; }
+
+    /// <summary>The last vanilla skill keep; rows for other mods' skills follow it in catalog order.</summary>
+    private const string LastVanillaSkillKeepId = "keep_combat_level_10";
+
+    /// <summary>Replace the rows for skills other mods add (<see cref="CustomSkillKeeps"/>) with
+    /// <paramref name="rows"/>, placed straight after the vanilla skill keeps. Called on every save load
+    /// from what SpaceCore reports; empty removes them. A row whose id clashes with a built-in one is
+    /// dropped (it cannot, given the keep_modskill_ prefix, but the catalog must stay unique).</summary>
+    public static void SetCustomSkillRows(IEnumerable<UpgradeDefinition> rows)
+    {
+        var builtInIds = new HashSet<string>(_builtIn.Select(u => u.Id), StringComparer.Ordinal);
+        var extra = new List<UpgradeDefinition>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (UpgradeDefinition row in rows ?? Array.Empty<UpgradeDefinition>())
+            if (!builtInIds.Contains(row.Id) && seen.Add(row.Id))
+                extra.Add(row);
+        if (extra.Count == 0 && ReferenceEquals(_all, _builtIn))
+            return;
+
+        var all = new List<UpgradeDefinition>(_builtIn.Count + extra.Count);
+        int splice = 1 + _builtIn.ToList().FindIndex(u => u.Id == LastVanillaSkillKeepId);
+        all.AddRange(_builtIn.Take(splice));
+        all.AddRange(extra);
+        all.AddRange(_builtIn.Skip(splice));
+        IReadOnlyList<UpgradeDefinition> next = extra.Count == 0 ? _builtIn : all;
+        _byId = next.ToDictionary(u => u.Id);
+        _all = next;
+        Version++;
+    }
 
     /// <summary>Whether a mod is installed; set by ModEntry. A row that needs a mod
     /// (<see cref="WalletKeepTable.RequiredModFor"/>) is left out of every category list without it.</summary>

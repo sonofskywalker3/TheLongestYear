@@ -17,5 +17,19 @@ public class ReachTextTests
         => Assert.Contains(contains, ReachText.Describe(requirement));
 
     [Fact]
+    public void Another_mods_skill_is_named_by_its_own_display_name()
+    {
+        CustomSkillKeeps.SetCurrent(CustomSkillKeeps.Assign(new[] { new CustomSkillInfo("spacechase0.LuckSkill", "Luck", new[] { 100 }, new int[0]) }));
+        try
+        {
+            Assert.Contains("unlocked at Luck 4", ReachText.Describe("modskill:spacechase0_luckskill:4"));
+        }
+        finally
+        {
+            CustomSkillKeeps.SetCurrent(System.Array.Empty<CustomSkillEntry>());
+        }
+    }
+
+    [Fact]
     public void Empty_requirement_is_empty_text() => Assert.Equal("", ReachText.Describe(null));
 }

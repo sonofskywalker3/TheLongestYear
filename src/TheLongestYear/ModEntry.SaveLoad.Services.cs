@@ -47,7 +47,9 @@ namespace TheLongestYear
             var farmerReset = new FarmerReset(this.Monitor)
             {
                 ResendBetterStartGift = () => _config.ResendBetterStartGift,
-                ResetCustomSkills = new SpaceCoreSkillReset(this.Helper.ModRegistry, this.Monitor).Apply,
+                ResetCustomSkills = new SpaceCoreSkillReset(this.Helper.ModRegistry, this.Monitor,
+                    () => CustomSkillKeeps.KeptXp(_meta.State, CustomSkillKeeps.Current)).Apply,
+                KeptCustomSkillLevels = () => CustomSkillKeeps.KeptLevels(_meta.State, CustomSkillKeeps.Current),
                 ResetModEquipment = new SpaceCoreEquipmentReset(this.Helper.ModRegistry, this.Monitor).Apply,
                 ResetOtherModProgress = ResetOtherModProgress,
             };
@@ -410,6 +412,7 @@ namespace TheLongestYear
             ActiveEffectsProvider.AttachBoosts(() => TheLongestYear.Core.BoostState.ActiveModifierIds(_meta.Run, TodayDayOfYear()));
             _boostEffects.ApplyDailyBuffs();
             TheLongestYear.Integration.RunReachEvaluator.AttachRunState(() => _meta.Run);
+            TheLongestYear.Integration.RunReachEvaluator.AttachModRegistry(this.Helper.ModRegistry);
             UpgradeCatalog.IsModLoaded = this.Helper.ModRegistry.IsLoaded;
             // Ridgeside Village's loan: read live, so a loan paid off at the desk unlocks the rows at once.
             LoanLock.HasUnpaidLoan = () => this.RidgesideLoanBalance() > 0;
