@@ -51,6 +51,7 @@ namespace TheLongestYear
                     if (args.Length > 1 && Enum.TryParse(args[1], true, out Theme t))
                     {
                         _meta.Run.NextMonthSelection = t;
+                        _meta.Run.NextMonthMergedGoalTheme = null;
                         this.Monitor.Log($"tly_fixcheck: NextMonthSelection = {t}.", LogLevel.Info);
                     }
                     else this.Monitor.Log("tly_fixcheck: nextpick <theme>", LogLevel.Warn);

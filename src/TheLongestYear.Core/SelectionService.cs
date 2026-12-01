@@ -68,6 +68,23 @@ public static class SelectionService
             return all.Take(OfferSize).ToList();
         }
 
+        return DealOrder(seed, weekOfYear, selected, askableFor).Take(OfferSize).ToList();
+    }
+
+    /// <summary>Every theme that could be on a card this week, in the order rule C deals them: the
+    /// weighted draw over the qualified themes, then the room themes that pad, then the thin
+    /// activity themes, then this month's picks that refill (<see cref="RefillOrder"/>). The
+    /// first <see cref="OfferSize"/> are the two cards rule C deals; the rest are the themes the
+    /// second card is dealt again from (<see cref="DistinctOffer"/>). Never a theme that can ask
+    /// nothing.</summary>
+    public static IReadOnlyList<Theme> DealOrder(
+        int seed, int weekOfYear, IReadOnlyCollection<Theme>? alreadySelectedThisMonth, Func<Theme, int> askableFor)
+    {
+        if (askableFor == null) throw new ArgumentNullException(nameof(askableFor));
+        var selected = alreadySelectedThisMonth ?? Array.Empty<Theme>();
+        var selectedSet = new HashSet<Theme>(selected);
+        var rng = new Random(seed ^ (weekOfYear * WeekSaltPrime));
+
         List<(Theme Theme, int Weight)> qualified = Enum.GetValues(typeof(Theme)).Cast<Theme>()
             .Where(t => !selectedSet.Contains(t))
             .OrderBy(t => (int)t)
@@ -75,8 +92,8 @@ public static class SelectionService
             .Where(pair => pair.Item2 >= MinAskableToOffer)
             .ToList();
 
-        var offer = new List<Theme>(OfferSize);
-        while (offer.Count < OfferSize && qualified.Count > 0)
+        var deal = new List<Theme>();
+        while (qualified.Count > 0)
         {
             int total = qualified.Sum(q => q.Weight);
             int roll = rng.Next(total);
@@ -85,36 +102,29 @@ public static class SelectionService
             {
                 cum += qualified[i].Weight;
                 if (roll >= cum) continue;
-                offer.Add(qualified[i].Theme);
+                deal.Add(qualified[i].Theme);
                 qualified.RemoveAt(i);
                 break;
             }
         }
 
-        if (offer.Count < OfferSize)
-        {
-            List<Theme> fallback = ThemeDomains.RoomThemes
-                .Where(t => !selectedSet.Contains(t) && !offer.Contains(t) && askableFor(t) >= MinAskableToPad)
-                .OrderBy(t => (int)t)
-                .ToList();
-            Shuffle(fallback, rng);
-            offer.AddRange(fallback.Take(OfferSize - offer.Count));
-        }
+        List<Theme> fallback = ThemeDomains.RoomThemes
+            .Where(t => !selectedSet.Contains(t) && !deal.Contains(t) && askableFor(t) >= MinAskableToPad)
+            .OrderBy(t => (int)t)
+            .ToList();
+        Shuffle(fallback, rng);
+        deal.AddRange(fallback);
 
-        // Still short: a thin activity theme not picked this month pads before any picked theme
-        // comes back, so an unpicked theme with one goal left is never passed over for a reused one.
-        if (offer.Count < OfferSize)
-        {
-            List<Theme> activityPad = UnpickedPadders(selectedSet, askableFor)
-                .Where(t => !ThemeDomains.RoomThemes.Contains(t) && !offer.Contains(t))
-                .ToList();
-            Shuffle(activityPad, rng);
-            offer.AddRange(activityPad.Take(OfferSize - offer.Count));
-        }
+        // A thin activity theme not picked this month pads before any picked theme comes back,
+        // so an unpicked theme with one goal left is never passed over for a reused one.
+        List<Theme> activityPad = UnpickedPadders(selectedSet, askableFor)
+            .Where(t => !ThemeDomains.RoomThemes.Contains(t) && !deal.Contains(t))
+            .ToList();
+        Shuffle(activityPad, rng);
+        deal.AddRange(activityPad);
 
-        if (offer.Count < OfferSize)
-            offer.AddRange(RefillOrder(selected, offer, askableFor, rng).Take(OfferSize - offer.Count));
-        return offer;
+        deal.AddRange(RefillOrder(selected, deal, askableFor, rng));
+        return deal;
     }
 
     /// <summary>The themes already picked this month that may refill a short offer, in deal order:

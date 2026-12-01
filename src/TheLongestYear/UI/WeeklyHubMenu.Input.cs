@@ -127,13 +127,14 @@ namespace TheLongestYear.UI
                 return;
             }
             if (_isPreSelectForNextMonth)
-                _runController.PreSelectForNextMonth(theme, slot);
+                _runController.PreSelectForNextMonth(theme, slot, MergedWithFor(theme));
             else
                 // skipOfferCheck whenever the menu has rerolled so picks off the rerolled
                 // offer aren't rejected by RunController's canonical OfferForWeek validation.
                 // The reroll path already excludes already-selected-this-month themes, so the
                 // gameplay rule that matters is preserved. A console pick off the cards is forced.
-                _runController.SelectByName(theme.ToString(), skipOfferCheck: _rerollCounter > 0 || _forcedPick, slot: slot);
+                _runController.SelectByName(theme.ToString(), skipOfferCheck: _rerollCounter > 0 || _forcedPick, slot: slot,
+                    mergedWith: MergedWithFor(theme));
             LastPickTook = _isPreSelectForNextMonth
                 ? _run.NextMonthSelection == theme
                 : _run.CurrentSelection == theme;

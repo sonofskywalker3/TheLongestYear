@@ -26,12 +26,13 @@ public static class RerollCycle
     /// some offer from <paramref name="candidates"/> has a different <see cref="PairKey"/>. A paid
     /// reroll that cannot change the offer must not charge (final review T2).</summary>
     public static bool CanChange(
-        IReadOnlyList<Theme> candidates, IReadOnlyList<Theme> current, IReadOnlyCollection<Theme>? picked = null)
+        IReadOnlyList<Theme> candidates, IReadOnlyList<Theme> current, IReadOnlyCollection<Theme>? picked = null,
+        Func<Theme, Theme, bool>? tooAlike = null)
     {
         List<Theme> pool = (candidates ?? Array.Empty<Theme>()).Distinct().ToList();
         string onScreen = PairKey(current ?? Array.Empty<Theme>());
         if (pool.Count < SelectionService.OfferSize) return PairKey(pool) != onScreen;
-        return Pairs(pool, picked).Any(p => PairKey(p) != onScreen);
+        return Pairs(pool, picked, tooAlike).Any(p => PairKey(p) != onScreen);
     }
 
     /// <summary>
@@ -41,18 +42,21 @@ public static class RerollCycle
     /// return what exists; a single possible pair is returned every time. When fewer than a pair
     /// of the candidates are outside <paramref name="picked"/> (this month's picks, refilled into
     /// the pool), every pair keeps those unpicked ones: a re-roll never hides an unpicked theme
-    /// behind two reused ones, the same order the weekly offer deals in.
+    /// behind two reused ones, the same order the weekly offer deals in. A pair
+    /// <paramref name="tooAlike"/> says asks mostly the same goals is never shown
+    /// (<see cref="DistinctOffer"/>); when that leaves no pair, the offer on screen stays.
     /// </summary>
     public static IReadOnlyList<Theme> Next(
         IReadOnlyList<Theme> candidates, ICollection<string> seen, IReadOnlyList<Theme> current, Random rng,
-        IReadOnlyCollection<Theme>? picked = null)
+        IReadOnlyCollection<Theme>? picked = null, Func<Theme, Theme, bool>? tooAlike = null)
     {
         if (seen == null) throw new ArgumentNullException(nameof(seen));
         if (rng == null) throw new ArgumentNullException(nameof(rng));
         List<Theme> pool = (candidates ?? Array.Empty<Theme>()).Distinct().ToList();
         if (pool.Count < SelectionService.OfferSize) return pool;
 
-        List<Theme[]> pairs = Pairs(pool, picked);
+        List<Theme[]> pairs = Pairs(pool, picked, tooAlike);
+        if (pairs.Count == 0) return current ?? Array.Empty<Theme>();
 
         List<Theme[]> fresh = pairs.Where(p => !seen.Contains(PairKey(p))).ToList();
         if (fresh.Count == 0)
@@ -73,15 +77,18 @@ public static class RerollCycle
     }
 
     /// <summary>Every pair of <paramref name="pool"/>, in pool order. When some but fewer than a
-    /// pair of the pool are not in <paramref name="picked"/>, only the pairs holding all of them.</summary>
-    private static List<Theme[]> Pairs(List<Theme> pool, IReadOnlyCollection<Theme>? picked)
+    /// pair of the pool are not in <paramref name="picked"/>, only the pairs holding all of them.
+    /// Never a pair <paramref name="tooAlike"/> rejects.</summary>
+    private static List<Theme[]> Pairs(
+        List<Theme> pool, IReadOnlyCollection<Theme>? picked, Func<Theme, Theme, bool>? tooAlike = null)
     {
         List<Theme> unpicked = picked == null ? pool : pool.Where(t => !picked.Contains(t)).ToList();
         bool keepUnpicked = unpicked.Count > 0 && unpicked.Count < SelectionService.OfferSize;
         var pairs = new List<Theme[]>();
         for (int i = 0; i < pool.Count; i++)
             for (int j = i + 1; j < pool.Count; j++)
-                if (!keepUnpicked || unpicked.All(t => t == pool[i] || t == pool[j]))
+                if ((!keepUnpicked || unpicked.All(t => t == pool[i] || t == pool[j]))
+                    && tooAlike?.Invoke(pool[i], pool[j]) != true)
                     pairs.Add(new[] { pool[i], pool[j] });
         return pairs;
     }

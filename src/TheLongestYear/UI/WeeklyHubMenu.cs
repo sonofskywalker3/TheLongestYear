@@ -191,6 +191,7 @@ namespace TheLongestYear.UI
                         LogLevel.Trace);
             }
             _cartPreviewSlots = cartPreviewSlots;
+            ResolveMergedWith();
 
             try { _junimoTexture = Game1.content.Load<Texture2D>("Characters\\Junimo"); }
             catch (Exception ex)
@@ -378,8 +379,23 @@ namespace TheLongestYear.UI
         {
             // Sample for the OFFER's season (which is next-season on day 28's Sunday-night hub).
             int week = _isPreSelectForNextMonth ? _run.WeekOfYear + 1 : _run.WeekOfYear;
-            return _runController.PreviewSlotsForTheme(theme, _offerSeason, week);
+            return _runController.PreviewSlotsForTheme(theme, _offerSeason, week, MergedWithFor(theme));
         }
+
+        /// <summary>The one-card week (DistinctOffer): the second theme whose goal lines the single
+        /// card carries, so the card shows and commits both lists. Null whenever two cards show.</summary>
+        private Theme? _mergedWith;
+
+        private const int SingleCard = 1;
+
+        private Theme? MergedWithFor(Theme theme)
+            => _offer.Count == SingleCard && _offer[LeftSlot] == theme ? _mergedWith : null;
+
+        /// <summary>Read again whenever the offer on screen changes (open, restored re-roll, re-roll).</summary>
+        private void ResolveMergedWith()
+            => _mergedWith = _offer.Count == SingleCard
+                ? _runController.MergedPartnerFor(_offer[LeftSlot], OfferWeek, _offerSeason, SelectionsForOffer)
+                : null;
 
         /// <summary>Current season's JP multiplier, formatted for display ("1", "1.5", "2.5", "4").
         /// Resolved through the exact same source the JP economy uses (<see cref="JpCalculator"/>

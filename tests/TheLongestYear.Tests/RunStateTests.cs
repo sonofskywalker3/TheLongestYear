@@ -272,6 +272,23 @@ public class RunStateTests
     }
 
     [Fact]
+    public void The_second_theme_of_a_one_card_pre_pick_lasts_until_the_next_pick()
+    {
+        var run = new RunState { Season = Season.Spring };
+        run.NextMonthSelection = Theme.Mining;
+        run.NextMonthMergedGoalTheme = Theme.Spelunking;
+
+        run.BeginNewMonth(Season.Summer);
+
+        Assert.Equal(Theme.Spelunking, run.MergedGoalTheme);
+        Assert.Null(run.NextMonthMergedGoalTheme);
+
+        run.Select(Theme.Artisan);
+
+        Assert.Null(run.MergedGoalTheme);
+    }
+
+    [Fact]
     public void BeginNewMonth_with_no_NextMonthSelection_leaves_current_null()
     {
         var run = new RunState { Season = Season.Spring };

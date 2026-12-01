@@ -95,6 +95,16 @@ public sealed partial class RunState
     /// </summary>
     public Theme? NextMonthSelection { get; set; }
 
+    /// <summary>Set when this week's offer was one card carrying two themes' goals
+    /// (<see cref="DistinctOffer"/>): the second theme, whose lines joined
+    /// <see cref="CurrentSelection"/>'s list. Null on every other week. The caller sets it right
+    /// after <see cref="Select"/>.</summary>
+    public Theme? MergedGoalTheme { get; set; }
+
+    /// <summary><see cref="MergedGoalTheme"/> of the day-28 pre-pick card, carried over when
+    /// <see cref="BeginNewMonth"/> applies the pre-pick.</summary>
+    public Theme? NextMonthMergedGoalTheme { get; set; }
+
     /// <summary>The drawback paired with <see cref="CurrentSelection"/> this week (randomizer
     /// pairings). Null means the theme's own drawback (old saves, pairings off). The caller sets
     /// it right after <see cref="Select"/>.</summary>
@@ -519,6 +529,7 @@ public sealed partial class RunState
     public void Select(Theme theme)
     {
         CurrentSelection = theme;
+        MergedGoalTheme = null;
         CurrentLiabilityId = null;
         CurrentGoalMultiplier = 1.0;
         ClearSecondSelection();
@@ -537,6 +548,7 @@ public sealed partial class RunState
     public void SkipWeek()
     {
         CurrentSelection = null;
+        MergedGoalTheme = null;
         CurrentLiabilityId = null;
         CurrentGoalMultiplier = 1.0;
         ClearSecondSelection();
@@ -556,6 +568,7 @@ public sealed partial class RunState
         DayOfMonth = 1;
         SelectedThemesThisMonth.Clear();
         CurrentSelection = null;
+        MergedGoalTheme = null;
         CurrentLiabilityId = null;
         CurrentGoalMultiplier = 1.0;
         ClearSecondSelection();
@@ -572,8 +585,10 @@ public sealed partial class RunState
         {
             Select(NextMonthSelection.Value);
             CurrentGoalMultiplier = NextMonthGoalMultiplier;
+            MergedGoalTheme = NextMonthMergedGoalTheme;
             NextMonthSelection = null;
         }
+        NextMonthMergedGoalTheme = null;
         NextMonthGoalMultiplier = 1.0;
     }
 
@@ -594,6 +609,8 @@ public sealed partial class RunState
         CurrentSelection = null;
         CurrentLiabilityId = null;
         NextMonthSelection = null;
+        MergedGoalTheme = null;
+        NextMonthMergedGoalTheme = null;
         CurrentGoalMultiplier = 1.0;
         ClearSecondSelection();
         NextMonthGoalMultiplier = 1.0;
