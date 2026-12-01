@@ -17,7 +17,9 @@ namespace TheLongestYear.DebugCommands
         public const string Name = "tly_rings";
         public const string Description =
             "Debug: the ring powers. Usage: tly_rings list | record <ringId> (owned this loop: locked until the next) | " +
-            "earlier <ringId|all> (owned in an earlier loop: unlocked now) | forget <ringId|all> | buy <ringId|boostId> | stats";
+            "earlier <ringId|all> (owned in an earlier loop: unlocked now) | forget <ringId|all> | buy <ringId|boostId> | stats | " +
+            "wear <ringId|off> (put a real ring in the left slot the way the inventory does, or take it off) | " +
+            "kill (from half health, a Green Slime beside you, killed by you: the on-kill rings fire)";
 
         private const int MinArgsWithTarget = 2;
         private const string AllRings = "all";
@@ -61,6 +63,12 @@ namespace TheLongestYear.DebugCommands
                     monitor.Log($"tly_rings: buy {def.Id}: {purchases.TryBuy(def.Id)}.", LogLevel.Info);
                     break;
                 }
+                case "wear" when target != null:
+                    Wear(monitor, target);
+                    break;
+                case "kill":
+                    Kill(monitor);
+                    break;
                 default:
                     monitor.Log(Description, LogLevel.Warn);
                     break;
@@ -95,6 +103,43 @@ namespace TheLongestYear.DebugCommands
                     $"{(inEffect.Any(r => r.ItemId == def.RingId) ? "IN EFFECT" : "")}",
                     LogLevel.Info);
             }
+        }
+
+        private const string Off = "off";
+        private const int KillDamage = 9999;
+        private const int TileSize = 64;
+
+        /// <summary>Equips through <see cref="Farmer.Equip{TItem}(TItem, Netcode.NetRef{TItem})"/>, the call the
+        /// inventory page makes, so the ring's own equip and unequip run.</summary>
+        private static void Wear(IMonitor monitor, string target)
+        {
+            Farmer p = Game1.player;
+            Ring ring = target.Equals(Off, StringComparison.OrdinalIgnoreCase) ? null : new Ring(RingPowers.Normalize(target));
+            Ring old = p.Equip(ring, p.leftRing);
+            monitor.Log($"tly_rings: left ring slot now {(ring == null ? "empty" : ring.ItemId)} (was {old?.ItemId ?? "empty"}).", LogLevel.Info);
+            Stats(monitor);
+        }
+
+        /// <summary>A Green Slime one tile to the player's right, then damage that kills it, dealt by the
+        /// player through the game's own damage path, so the kill reaches the on-kill ring code.</summary>
+        private static void Kill(IMonitor monitor)
+        {
+            Farmer p = Game1.player;
+            GameLocation here = p.currentLocation;
+            var spot = new Microsoft.Xna.Framework.Vector2(p.Position.X + TileSize, p.Position.Y);
+            var slime = new StardewValley.Monsters.GreenSlime(spot, 0);
+            here.characters.Add(slime);
+            // From half health, so a kill heal (Vampire) shows.
+            p.health = Math.Min(p.health, p.maxHealth / 2);
+            int healthBefore = p.health;
+            float speedBefore = p.buffs.Speed;
+            int debrisBefore = here.debris.Count;
+            bool hit = here.damageMonster(slime.GetBoundingBox(), KillDamage, KillDamage, false, p);
+            monitor.Log(
+                $"tly_rings: kill {(hit ? "landed" : "missed")}, slime {(here.characters.Contains(slime) ? "still here" : "gone")}; " +
+                $"health {healthBefore} -> {p.health}/{p.maxHealth}, speed buff {speedBefore} -> {p.buffs.Speed}, " +
+                $"debris {debrisBefore} -> {here.debris.Count}, buffs: {string.Join(", ", p.buffs.AppliedBuffIds.DefaultIfEmpty("none"))}.",
+                LogLevel.Info);
         }
 
         /// <summary>The numbers the stat rings change, and the by-id checks, as the game reads them now.</summary>
