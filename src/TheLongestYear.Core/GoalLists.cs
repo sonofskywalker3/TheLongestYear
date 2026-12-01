@@ -22,4 +22,28 @@ public static class GoalLists
                 kept.Add(s);
         return kept;
     }
+
+    /// <summary>One card carrying two themes' goals (<see cref="DistinctOffer"/>): every line of
+    /// <paramref name="first"/>, then the lines of <paramref name="second"/> it does not already hold.
+    /// Each theme's sample keeps to what a bundle can still take, but two samples together can ask
+    /// a bundle for more lines than it needs, and the extra one could never be deposited. So a line
+    /// of <paramref name="second"/> is left out once its bundle already has
+    /// <paramref name="remainingNeedForBundle"/> lines on the card (null = no cap).</summary>
+    public static List<BonusSlot> Merge(
+        IReadOnlyList<BonusSlot>? first, IReadOnlyList<BonusSlot>? second,
+        System.Func<int, int>? remainingNeedForBundle = null)
+    {
+        List<BonusSlot> merged = Dedupe(null, first);
+        var perBundle = new Dictionary<int, int>();
+        foreach (BonusSlot s in merged)
+            perBundle[s.BundleIndex] = perBundle.TryGetValue(s.BundleIndex, out int n) ? n + 1 : 1;
+        foreach (BonusSlot s in Dedupe(merged, second))
+        {
+            perBundle.TryGetValue(s.BundleIndex, out int taken);
+            if (remainingNeedForBundle != null && taken >= remainingNeedForBundle(s.BundleIndex)) continue;
+            perBundle[s.BundleIndex] = taken + 1;
+            merged.Add(s);
+        }
+        return merged;
+    }
 }

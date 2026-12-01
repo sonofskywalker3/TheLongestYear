@@ -127,4 +127,24 @@ public class SelectionRefillTests
         Assert.Equal(new[] { Theme.Artisan, Theme.Kitchen },
             SelectionService.Candidates(new[] { Theme.Mixed }, Ask));
     }
+
+    [Fact]
+    public void The_deal_order_holds_every_theme_that_can_ask_once_and_starts_with_the_offer()
+    {
+        int Ask(Theme t) => t switch
+        {
+            Theme.Artisan => 4, Theme.Mining => 3, Theme.Spelunking => 2, Theme.Kitchen => 1, Theme.Mixed => 1,
+            Theme.Farming => 2, _ => 0,
+        };
+        var picked = new[] { Theme.Farming, Theme.Fishing };
+        var askable = new[] { Theme.Farming, Theme.Mining, Theme.Mixed, Theme.Spelunking, Theme.Artisan, Theme.Kitchen };
+        for (int seed = 1; seed <= Seeds; seed++)
+        {
+            var deal = SelectionService.DealOrder(seed, 7, picked, Ask);
+            Assert.Equal(askable, deal.OrderBy(t => (int)t));
+            Assert.Equal(SelectionService.OfferForWeek(seed, 7, picked, Ask), deal.Take(SelectionService.OfferSize));
+            // A theme picked this month comes back last.
+            Assert.Equal(Theme.Farming, deal[^1]);
+        }
+    }
 }
