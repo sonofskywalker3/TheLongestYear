@@ -33,15 +33,16 @@ namespace TheLongestYear.UI
         private ClickableComponent _affordableToggle;
         private bool _affordableOnly;
 
-        // Undo (Nijah, Nexus posts 2026-11-20; Jeff 2026-12-01): the last purchase of this visit can be
-        // taken back for what it cost, until the shrine closes. A button left of the toggle, shown only
-        // while there is something to undo. Mouse: click it. Controller: right trigger, or A on it.
+        // Undo all (Nijah, Nexus posts 2026-11-20; Jeff 2026-11-24): at the rewind shrine, everything
+        // bought this visit (upgrades, focus cards, banishes) can be taken back until the shrine closes.
+        // A button left of the toggle, shown only while there is something to undo. Mouse: click it.
+        // Controller: right trigger, or A on it. The win shrine has none: purchases there act at once.
         private const int UndoButtonId = 7903;
         private const int UndoButtonPadding = 12;
         private ClickableComponent _undoButton;
         private int _lastUndoTick = -1;
 
-        private bool UndoShown => _undoButton != null && _purchases.CanUndoLastPurchase;
+        private bool UndoShown => _undoButton != null && _purchases.CanUndoAll;
 
         private ClickableComponent BuildUndoButton(int bandY)
         {
@@ -74,23 +75,15 @@ namespace TheLongestYear.UI
         }
 
         private string UndoHoverText()
-        {
-            UpgradePurchase.Receipt last = _purchases.LastPurchase;
-            UpgradeDefinition def = last == null ? null : UpgradeCatalog.TryGet(last.UpgradeId);
-            return def == null ? "" : Strings.Get("menu.shrine.undo.hover", new Dictionary<string, string>
-            {
-                ["name"] = def.DisplayName,
-                ["jp"] = last.Paid.ToString(),
-            });
-        }
+            => Strings.Get("menu.shrine.undo.hover", new Dictionary<string, string> { ["jp"] = _purchases.UndoAllRefund.ToString() });
 
-        private void UndoLastPurchase()
+        private void UndoAll()
         {
             if (Game1.ticks == _lastUndoTick || !UndoShown)
                 return;
             _lastUndoTick = Game1.ticks;
             bool onButton = currentlySnappedComponent == _undoButton;
-            if (_purchases.UndoLastPurchase() == null)
+            if (_purchases.UndoAll() < 0)
                 return;
             // A on the button also reaches the menu as a click this tick, at the cursor's new place:
             // the toggle, which must not flip for it.
@@ -99,6 +92,7 @@ namespace TheLongestYear.UI
             _pinnedRowsTick = -1;
             ClampScroll();
             LinkUndoButton();
+            RepairRowSnap();
             if (onButton && Game1.options.snappyMenus && Game1.options.gamepadControls)
             {
                 // The button is gone: the toggle beside it takes the focus.

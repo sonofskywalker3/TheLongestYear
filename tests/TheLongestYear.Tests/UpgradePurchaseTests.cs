@@ -198,39 +198,36 @@ public class UpgradePurchaseTests
     }
 
     [Fact]
-    public void Undo_takes_the_upgrade_back_for_what_was_paid_not_todays_price()
+    public void Undo_all_puts_back_the_jp_upgrades_banishes_and_focus_cards_of_a_shrine_visit()
     {
-        var state = new MetaState { JunimoPoints = 100 };
-        UpgradeDefinition def = UpgradeCatalog.TryGet("keep_farming_level_1")!;
-        long paid = UpgradePricing.EffectiveCost(def, 1.0, state);
-        Assert.Equal(UpgradePurchase.PurchaseResult.Success, UpgradePurchase.TryPurchase(state, def));
-        var receipt = new UpgradePurchase.Receipt(def.Id, paid);
-
-        Assert.True(UpgradePurchase.Undo(state, receipt));
-        Assert.False(state.HasUpgrade(def.Id));
-        Assert.Equal(100, state.JunimoPoints);
-        // Once undone there is nothing left to undo.
-        Assert.False(UpgradePurchase.Undo(state, receipt));
-        Assert.Equal(100, state.JunimoPoints);
-    }
-
-    [Fact]
-    public void Undo_is_refused_once_something_is_bought_on_top_and_for_an_item_handed_over()
-    {
-        var state = new MetaState { JunimoPoints = 100000 };
+        var state = new MetaState { JunimoPoints = 5000 };
         state.OwnedUpgrades.Add("keep_farming_level_1");
-        state.OwnedUpgrades.Add("keep_farming_level_2");
-        Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_1", 75)));
-        Assert.True(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_2", 150)));
+        var kept = new BanishPick { Key = "Spring Crops", Label = "Spring Crops", Paid = 100 };
+        state.PendingBanishes.Add(kept);
+        var hand = new TheLongestYear.Core.FocusHand { Chosen = "watering_can" };
+        ShrineVisit visit = ShrineVisit.Begin(state, new[] { hand });
+        Assert.False(visit.HasPurchases(state));
 
-        // Given on the spot: a Circle of Warding in the inventory, a refill of every watering can.
-        foreach (string prefix in new[] { "ward_circle_", "gear_can_" })
-        {
-            string id = UpgradeCatalog.All.Last(u => u.Id.StartsWith(prefix)).Id;
-            state.OwnedUpgrades.Add(id);
-            Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt(id, 1)));
-        }
-        Assert.False(UpgradePurchase.CanUndo(state, null));
-        Assert.Equal(100000, state.JunimoPoints);
+        // A visit: the next tier, a focus card and a banish.
+        Assert.Equal(UpgradePurchase.PurchaseResult.Success,
+            UpgradePurchase.TryPurchase(state, UpgradeCatalog.TryGet("keep_farming_level_2")));
+        state.OwnedUpgrades.Add("keep_watering_can_1");
+        state.JunimoPoints -= 300;
+        hand.Bought = true;
+        hand.BoughtUpgradeId = "keep_watering_can_1";
+        state.PendingBanishes.Add(new BanishPick { Key = "(O)24", Label = "Parsnip", Paid = 200 });
+        state.JunimoPoints -= 200;
+
+        Assert.True(visit.HasPurchases(state));
+        Assert.Equal(new[] { "keep_farming_level_2", "keep_watering_can_1" }, visit.Bought(state));
+        long owed = visit.RefundNow(state);
+
+        Assert.Equal(owed, visit.UndoAll(state));
+        Assert.Equal(5000, state.JunimoPoints);
+        Assert.Equal(new[] { "keep_farming_level_1" }, state.OwnedUpgrades);
+        Assert.Equal(new[] { kept }, state.PendingBanishes);
+        Assert.False(hand.Bought);
+        Assert.Null(hand.BoughtUpgradeId);
+        Assert.False(visit.HasPurchases(state));
     }
 }

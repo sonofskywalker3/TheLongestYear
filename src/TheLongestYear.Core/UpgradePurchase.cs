@@ -58,32 +58,4 @@ public static class UpgradePurchase
         state.OwnedUpgrades.Add(definition.Id);
         return PurchaseResult.Success;
     }
-
-    /// <summary>What a purchase took, kept so it can be undone: the upgrade and the JP paid for it
-    /// (the price can move once it is owned, so the refund is what was paid).</summary>
-    public sealed record Receipt(string UpgradeId, long Paid);
-
-    /// <summary>Upgrades whose purchase gives something on the spot that a refund would leave behind:
-    /// a Circle of Warding is placed in the inventory, and a watering can power refills every can.</summary>
-    private static readonly string[] GivenOnPurchasePrefixes = { "ward_circle_", GearPowers.Can + "_" };
-
-    /// <summary>True when <paramref name="receipt"/>'s purchase can be taken back (Nijah, Nexus posts
-    /// 2026-11-20: a mis-click at the shrine; Jeff 2026-12-01): it is still owned, nothing owned was
-    /// bought on top of it, and buying it gave nothing on the spot.</summary>
-    public static bool CanUndo(MetaState state, Receipt? receipt)
-        => receipt != null
-           && state.HasUpgrade(receipt.UpgradeId)
-           && !GivenOnPurchasePrefixes.Any(p => receipt.UpgradeId.StartsWith(p, System.StringComparison.Ordinal))
-           && !UpgradeCatalog.All.Any(u => u.PrerequisiteId == receipt.UpgradeId && state.HasUpgrade(u.Id));
-
-    /// <summary>Take the purchase back: the upgrade is no longer owned and the JP paid returns.
-    /// False, and nothing changes, when <see cref="CanUndo"/> is false.</summary>
-    public static bool Undo(MetaState state, Receipt? receipt)
-    {
-        if (!CanUndo(state, receipt))
-            return false;
-        state.OwnedUpgrades.Remove(receipt!.UpgradeId);
-        state.JunimoPoints += receipt.Paid;
-        return true;
-    }
 }
