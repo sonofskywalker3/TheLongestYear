@@ -119,16 +119,52 @@ namespace TheLongestYear.Loop
         public int AskableCount(Theme theme, CoreSeason season, int weekOfYear)
             => SampleSlotsForTheme(theme, season, weekOfYear).Count;
 
-        /// <summary>The week's two cards under rule C. Every offer the mod shows or validates
-        /// comes through here so the hub, the console pick and the Sunday-night preview agree.</summary>
+        /// <summary>The week's cards under rule C and the distinct-cards rule
+        /// (<see cref="DistinctOffer"/>): two cards that do not ask mostly the same lines, or one
+        /// card carrying two themes' lines. Each theme's goals are sampled once per call.</summary>
+        public WeekOffer OfferPlanFor(
+            int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
+            => DistinctOffer.ForWeek(Run.Seed, weekOfYear, selections, t => SampleSlotsForTheme(t, season, weekOfYear));
+
+        /// <summary>The week's cards. Every offer the mod shows or validates comes through here so
+        /// the hub, the console pick and the Sunday-night preview agree.</summary>
         public System.Collections.Generic.IReadOnlyList<Theme> OfferFor(
             int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
-            => SelectionService.OfferForWeek(Run.Seed, weekOfYear, selections, t => AskableCount(t, season, weekOfYear));
+            => OfferPlanFor(weekOfYear, season, selections).Cards;
+
+        /// <summary>The theme whose lines join <paramref name="card"/> when it is the week's only
+        /// card under the distinct-cards rule; null for every other card.</summary>
+        public Theme? MergedPartnerFor(
+            Theme card, int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
+        {
+            WeekOffer plan = OfferPlanFor(weekOfYear, season, selections);
+            return plan.MergedWith.HasValue && plan.Cards[0] == card ? plan.MergedWith : null;
+        }
+
+        /// <summary>A card's goals: its theme's sample, plus <paramref name="mergedWith"/>'s lines on
+        /// the one-card week (<see cref="GoalLists.Merge"/>), with the favoured line picked again
+        /// from the whole list.</summary>
+        public System.Collections.Generic.IReadOnlyList<BonusSlot> SampleSlotsForCard(
+            Theme theme, Theme? mergedWith, CoreSeason season, int weekOfYear)
+        {
+            var sample = SampleSlotsForTheme(theme, season, weekOfYear);
+            if (mergedWith is not Theme other || other == theme) return sample;
+            // The same per-bundle cap each sample was drawn under, now over both lists together.
+            List<BonusSlot> merged = GoalLists.Merge(
+                sample, SampleSlotsForTheme(other, season, weekOfYear), idx => SeasonNeedForBundle(idx, season));
+            MarkFavoured(merged);
+            return merged;
+        }
 
         /// <summary>The themes the hub's playtest re-roll may shuffle among (rule C's candidate list).</summary>
         public System.Collections.Generic.IReadOnlyList<Theme> OfferCandidates(
             int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
             => SelectionService.Candidates(selections, t => AskableCount(t, season, weekOfYear));
+
+        /// <summary>The re-roll's pair test: true when two themes' cards would ask mostly the same
+        /// lines this week (<see cref="DistinctOffer.MostlySame"/>). Samples each theme once.</summary>
+        public System.Func<Theme, Theme, bool> TooAlikeFor(int weekOfYear, CoreSeason season)
+            => DistinctOffer.TooAlike(t => SampleSlotsForTheme(t, season, weekOfYear));
 
         /// <summary>tly_themepool: every open line for a theme with its tier and weight.</summary>
         public System.Collections.Generic.IReadOnlyList<GoalWeight> DescribeGoalPool(

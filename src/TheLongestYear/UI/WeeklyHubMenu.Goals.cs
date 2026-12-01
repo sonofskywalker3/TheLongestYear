@@ -21,7 +21,11 @@ namespace TheLongestYear.UI
         /// otherwise the preview sample.</summary>
         private IReadOnlyList<BonusSlot> ShownGoalsFor(Theme theme, IReadOnlyList<BonusSlot> ownedByOtherCard)
         {
-            if (!_isPreSelectForNextMonth && FavouredGoal.StoredListFor(_run, theme) is IReadOnlyList<BonusSlot> stored)
+            // A one-card week's list holds a second theme's lines, which a list stored for the
+            // theme alone (an earlier week's pick of it) does not: preview that card afresh.
+            bool storedLacksMergedLines = MergedWithFor(theme) is Theme merged && _run.MergedGoalTheme != merged;
+            if (!_isPreSelectForNextMonth && !storedLacksMergedLines
+                && FavouredGoal.StoredListFor(_run, theme) is IReadOnlyList<BonusSlot> stored)
                 return stored;
 
             IReadOnlyList<BonusSlot> sample = PreviewFor(theme);
