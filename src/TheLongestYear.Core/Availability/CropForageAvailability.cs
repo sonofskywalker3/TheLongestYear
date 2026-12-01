@@ -20,6 +20,7 @@ public static class CropForageAvailability
     private const int RemoteLocationStep = 1;
     private const int SaplingEffort = 2;
     private const string UnplacedSeedBasis = "crop, seed sold only outside year 1";
+    private const string BarteredSeedBasis = "crop, seed only traded for an item with no week";
 
     /// <summary>The basis text of a crop whose seed a shop first sells after week 1 (so not Pierre's
     /// day-1 shelf). Rare Crops reads it to find a mod's rare seeds (BundlePoolRecipes).</summary>
@@ -35,8 +36,12 @@ public static class CropForageAvailability
     /// shops outside year 1 (<see cref="ShopWeeks.UnplacedItems"/>: vanilla Pineapple from the
     /// Island Trader, SVE's Joja Berry and Joja Veggie from Joja-route vendors) leaves the crop
     /// unplaced, with no week.</param>
+    /// <param name="weekOf">When set, a seed a shop only trades for other items
+    /// (<see cref="ShopWeeks.BarterOnly"/>) is a seed only if one of those items has a week: Sunberry
+    /// Village's Lunar Bean seed costs a Moonberry, which is luck all year, and the crop read as a
+    /// week-12 harvest (Jeff's list, 2026-11-18). A seed traded for something dated keeps its shop week.</param>
     public static ItemEffort? DeriveCrop(string qualifiedId, IReadOnlyList<RawCropGrowth> crops, WeekMode mode = WeekMode.Pacing,
-        ShopWeeks? shopWeeks = null)
+        ShopWeeks? shopWeeks = null, Func<string, int?>? weekOf = null)
     {
         if (crops == null) throw new ArgumentNullException(nameof(crops));
         ItemEffort? best = null;
@@ -52,6 +57,15 @@ public static class CropForageAvailability
             {
                 if (best == null || (best.EarliestWeek == null && effort < best.Effort))
                     best = new ItemEffort(effort, UnplacedSeedBasis);
+                continue;
+            }
+            if (!AvailabilityWeeks.SeedSourceWeeks.ContainsKey(qualifiedId) && shopWeeks != null && weekOf != null
+                && !string.IsNullOrEmpty(crop.SeedItemId)
+                && shopWeeks.BarterOnly.TryGetValue(BundleParsing.NormalizeItemId(crop.SeedItemId), out IReadOnlyList<string>? asked)
+                && asked.All(item => weekOf(item) == null))
+            {
+                if (best == null || (best.EarliestWeek == null && effort < best.Effort))
+                    best = new ItemEffort(effort, BarteredSeedBasis);
                 continue;
             }
             int? week = null;
