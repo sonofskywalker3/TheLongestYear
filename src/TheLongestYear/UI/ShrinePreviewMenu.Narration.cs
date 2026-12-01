@@ -151,12 +151,16 @@ namespace TheLongestYear.UI
             if (!HasButton(row))   // the Crash Course label row above its skill rows
                 return NarrationText.Sentences(Strings.Get(boost.NameKey), CrashCourseMultiplier(), row.Tooltip);
 
+            if (IsLockedRingPower(row))   // greyed, no price: the name, what unlocks it, what it does
+                return NarrationText.Sentences(Strings.Get(boost.NameKey), row.Requirement, row.Tooltip);
+
             BoostContext ctx = ContextFor(row);
             BoostRowState state = StateOf(row);
             long cost = BoostPricing.CostOf(boost, _run, ctx);
+            // A worn-ring note is the last part of row.Tooltip, so it is read with the description.
             return NarrationText.Sentences(
                 BoostRowName(row, ctx),
-                state == BoostRowState.NotAvailable ? null : CostText(cost),
+                ShowsCost(boost, state) ? CostText(cost) : null,
                 state == BoostRowState.Buy ? InsufficientUnless(cost) : BoostStateLabel(boost, state, ctx),
                 row.Tooltip);
         }
