@@ -174,7 +174,7 @@ namespace TheLongestYear.UI
                         StackDrawType.Draw_OneInclusive, Color.White, drawShadow: true);
                     if (IsThisWeeksGoal(e, k))
                         b.Draw(Game1.mouseCursors,
-                            new Vector2(pos.X + IngredientIconSize - WeekMarkSource.Width * WeekMarkScale, pos.Y - 4),
+                            new Vector2(pos.X + IngredientIconSize - WeekMarkSource.Width * WeekMarkScale, pos.Y - WeekMarkLift),
                             WeekMarkSource, Color.White, 0f, Vector2.Zero, WeekMarkScale, SpriteEffects.None, 0.9f);
                 }
                 else
@@ -202,7 +202,9 @@ namespace TheLongestYear.UI
 
         /// <summary>The yellow "!" from Cursors, on an item this week's theme asks for.</summary>
         private static readonly Rectangle WeekMarkSource = new Rectangle(403, 496, 5, 14);
-        private const float WeekMarkScale = 2f;
+        private const float WeekMarkScale = 3f;
+        /// <summary>How far the mark sits above the icon's top, clear of the sprite.</summary>
+        private const int WeekMarkLift = 14;
 
         /// <summary>True when the row's <paramref name="k"/>th missing item is one of the picked theme's
         /// goals for this week and not donated yet (Celjhyn, Nexus posts 2026-11-22; Jeff 2026-11-24).
