@@ -38,15 +38,15 @@ namespace TheLongestYear.UI
             }
         }
 
-        /// <summary>The focus rows for the active tab, and the upgrade ids they stand in for.</summary>
-        private List<ShrineRow> FocusRows(out HashSet<string> focusIds)
+        /// <summary>The focus rows for one category's tab, and the upgrade ids they stand in for.</summary>
+        private List<ShrineRow> FocusRows(UpgradeCategory category, out HashSet<string> focusIds)
         {
             var rows = new List<ShrineRow>();
             focusIds = new HashSet<string>(System.StringComparer.Ordinal);
             foreach ((FocusHand hand, FocusQuote quote) in _focusCards)
             {
                 UpgradeDefinition def = UpgradeCatalog.TryGet(quote.UpgradeId);
-                if (def == null || def.Category != _activeCategory) continue;
+                if (def == null || def.Category != category) continue;
                 // While a loan is owed the plain row shows instead, greyed, with the reason (LoanLock).
                 if (quote.Grants.Any(LoanLock.Locks)) continue;
                 rows.Add(new ShrineRow(def, hand.Theme, quote));

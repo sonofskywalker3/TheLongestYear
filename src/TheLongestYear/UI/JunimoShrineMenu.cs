@@ -33,13 +33,14 @@ namespace TheLongestYear.UI
         private const int PanelWidth = 1100;
         private const int PanelHeight = 700;
         private const int TabWidth = 200;
-        private const int TabHeight = 48;   // 11 tabs (Animals, Wards and Gear) must fit the 700px panel
+        private const int TabHeight = 44;   // 11 category tabs and the Pinned tab must fit the 700px panel
         private const int TabSpacing = 4;
         private const int RowHeight = 96;
         private const int RowSpacing = 8;
         private const int PanelPadding = 32;
 
         private const int TabIdBase = 6100;          // one id per UpgradeCategory (11 tabs: 6100..6110)
+        private const int PinnedTabId = 6199;        // the Pinned tab, below the category tabs
         private const int RowIdBase = 7000;          // one id per visible row slot
         private const int ScrollUpId = 7900;
         /// <summary>The game's neighbour id meaning "ask customSnapBehavior".</summary>
@@ -156,11 +157,12 @@ namespace TheLongestYear.UI
                 {
                     myID = TabIdBase + i,
                     upNeighborID = i == 0 ? -1 : TabIdBase + i - 1,
-                    downNeighborID = i == categories.Length - 1 ? -1 : TabIdBase + i + 1,
+                    downNeighborID = i == categories.Length - 1 ? PinnedTabId : TabIdBase + i + 1,
                     rightNeighborID = RowIdBase
                 };
                 _tabs.Add(tab);
             }
+            _pinnedTabButton = BuildPinnedTab(categories.Length);
 
             // Row slots (visible window into ByCategory).
             _rowSlots.Clear();
@@ -209,6 +211,7 @@ namespace TheLongestYear.UI
             // so our private fields would be skipped. Build the list ourselves.
             allClickableComponents = new List<ClickableComponent>();
             allClickableComponents.AddRange(_tabs);
+            allClickableComponents.Add(_pinnedTabButton);
             allClickableComponents.AddRange(_rowSlots);
             allClickableComponents.Add(_scrollUp);
             allClickableComponents.Add(_scrollDown);
@@ -221,7 +224,8 @@ namespace TheLongestYear.UI
 
         public override void snapToDefaultClickableComponent()
         {
-            currentlySnappedComponent = _tabs.Count > 0 ? (ClickableComponent)_tabs[(int)_activeCategory] : null;
+            currentlySnappedComponent = _pinnedTab ? _pinnedTabButton
+                : _tabs.Count > 0 ? (ClickableComponent)_tabs[(int)_activeCategory] : null;
             if (currentlySnappedComponent != null)
                 this.snapCursorToCurrentSnappedComponent();
         }
@@ -274,6 +278,7 @@ namespace TheLongestYear.UI
 
             for (int i = 0; i < _tabs.Count; i++)
                 if (_tabs[i].containsPoint(x, y)) { SetActiveCategory((UpgradeCategory)i); return; }
+            if (_pinnedTabButton.containsPoint(x, y)) { ShowPinnedTab(); return; }
 
             if (_scrollUp.containsPoint(x, y)) { Scroll(-1); return; }
             if (_scrollDown.containsPoint(x, y)) { Scroll(+1); return; }
@@ -330,6 +335,7 @@ namespace TheLongestYear.UI
                 int id = currentlySnappedComponent.myID;
                 if (id == AffordableToggleId) { ToggleAffordableOnly(); return; }
                 if (id >= TabIdBase && id < TabIdBase + CategoryCount) { SetActiveCategory((UpgradeCategory)(id - TabIdBase)); return; }
+                if (id == PinnedTabId) { ShowPinnedTab(); return; }
                 if (id == ScrollUpId) { Scroll(-1); return; }
                 if (id == ScrollDownId) { Scroll(+1); return; }
                 if (id >= RowIdBase && id < RowIdBase + _rowsPerPage)
@@ -373,13 +379,26 @@ namespace TheLongestYear.UI
         internal void DebugShow(UpgradeCategory category, int hoverRow, int scroll)
         {
             _activeCategory = category;
+            _pinnedTab = false;
+            DebugShowRows(hoverRow, scroll);
+        }
+
+        /// <summary>Debug (tly_openshop pinned [hoverRow] [scroll]): the same for the Pinned tab.</summary>
+        internal void DebugShowPinned(int hoverRow, int scroll)
+        {
+            _pinnedTab = true;
+            DebugShowRows(hoverRow, scroll);
+        }
+
+        private void DebugShowRows(int hoverRow, int scroll)
+        {
             _scrollIndex = scroll;
             ClampScroll();
             _debugHoverRow = hoverRow;
             if (hoverRow >= 0 && hoverRow < _rowSlots.Count)
                 performHoverAction(_rowSlots[hoverRow].bounds.Center.X, _rowSlots[hoverRow].bounds.Center.Y);
             IReadOnlyList<ShrineRow> rows = VisibleRows(out int total, out int start);
-            _monitor.Log($"tly_openshop: tab {category}, rows {start}..{start + rows.Count - 1} of {total}: " +
+            _monitor.Log($"tly_openshop: tab {(_pinnedTab ? "Pinned" : _activeCategory.ToString())}, rows {start}..{start + rows.Count - 1} of {total}: " +
                          string.Join(", ", rows.Select(r => r.IsBanish ? "banish" + (r.BanishSlot >= 0 ? $" (pending {r.BanishSlot})" : "") : r.Def.Id +(r.IsFocus ? " (your focus)" : r.Owned ? " (owned)" : r.BlockReason != null ? " (blocked)" : ""))) +
                          (_hoverText.Length > 0 ? "; hover: " + _hoverText.Replace("\n", " / ") : ""),
                 LogLevel.Info);
@@ -387,6 +406,7 @@ namespace TheLongestYear.UI
 
         private void SetActiveCategory(UpgradeCategory category)
         {
+            _pinnedTab = false;
             _activeCategory = category;
             _scrollIndex = 0;
             Game1.playSound("smallSelect");
@@ -412,23 +432,35 @@ namespace TheLongestYear.UI
         /// have and read its effect to test it.</summary>
         private IReadOnlyList<ShrineRow> VisibleCatalogForActiveCategory()
         {
+            if (_pinnedTab)
+                return ApplyAffordableFilter(PinnedRows());
+            // Pinned chains lead the tab, above focus and banish rows; suggested keeps follow them.
+            // The affordable toggle filters before paging.
+            return ApplyAffordableFilter(SuggestedAfterPinned(PinnedFirst(CategoryRows(_activeCategory, everyRow: true))));
+        }
+
+        /// <summary>One category's rows in tab order. <paramref name="everyRow"/> adds the rows that are
+        /// not something to buy (banish rows, owned rows), which only the category's own tab shows.</summary>
+        private List<ShrineRow> CategoryRows(UpgradeCategory category, bool everyRow)
+        {
             // "Your focus" rows lead the tab; the plain row for the same upgrade is dropped.
-            List<ShrineRow> rows = FocusRows(out HashSet<string> focusIds);
-            rows.AddRange(BanishRows());
+            List<ShrineRow> rows = FocusRows(category, out HashSet<string> focusIds);
+            if (everyRow)
+                rows.AddRange(BanishRows(category));
             foreach (UpgradeDefinition def in
-                KeepShopFilter.BuyableInCategory(_activeCategory, _store.State, RunReachEvaluator.Meets))
+                KeepShopFilter.BuyableInCategory(category, _store.State, RunReachEvaluator.Meets))
                 if (!focusIds.Contains(def.Id))
                     rows.Add(new ShrineRow(def, owned: false, LoanLock.Locks(def.Id) ? Strings.Get("shrine.loan-locked") : null));
             foreach (UpgradeDefinition def in
-                KeepShopFilter.RoomBlockedInCategory(_activeCategory, _store.State, RunReachEvaluator.Meets))
+                KeepShopFilter.RoomBlockedInCategory(category, _store.State, RunReachEvaluator.Meets))
                 if (!focusIds.Contains(def.Id))
                     rows.Add(new ShrineRow(def, owned: false, AnimalCapacityRule.BlockReason(_store.State, def.Id)));
+            if (!everyRow)
+                return rows;
             foreach (UpgradeDefinition def in
-                KeepShopFilter.OwnedLeavesInCategory(_activeCategory, _store.State, RunReachEvaluator.Meets))
+                KeepShopFilter.OwnedLeavesInCategory(category, _store.State, RunReachEvaluator.Meets))
                 if (!focusIds.Contains(def.Id)) rows.Add(new ShrineRow(def, owned: true));
-            // Pinned chains lead the tab, above focus and banish rows; suggested keeps follow them.
-            // The affordable toggle filters before paging.
-            return ApplyAffordableFilter(SuggestedAfterPinned(PinnedFirst(rows)));
+            return rows;
         }
 
         private void ClampScroll()
@@ -468,7 +500,8 @@ namespace TheLongestYear.UI
             // TabStrip scales a long label (e.g. "Obtainability") down to fit inside the frame.
             for (int i = 0; i < _tabs.Count; i++)
                 TabStrip.DrawTab(b, _tabs[i].bounds, ThemeDisplay.CategoryTabName((UpgradeCategory)i),
-                    (UpgradeCategory)i == _activeCategory, TabCount((UpgradeCategory)i));
+                    !_pinnedTab && (UpgradeCategory)i == _activeCategory, TabCount((UpgradeCategory)i));
+            TabStrip.DrawTab(b, _pinnedTabButton.bounds, Strings.Get("menu.shrine.tab.pinned"), _pinnedTab, PinnedTabCount());
             DrawHeaderBand(b);
 
 
@@ -481,10 +514,11 @@ namespace TheLongestYear.UI
             }
             DrawPinHint(b);
 
-            if (!_affordableOnly && ThemeDisplay.ShowsEmptyNote(_activeCategory, rows.Count) && _rowSlots.Count > 0)
+            string emptyNote = rows.Count == 0 ? EmptyNote() : null;
+            if (emptyNote != null && _rowSlots.Count > 0)
             {
                 Rectangle area = _rowSlots[0].bounds;
-                string note = Game1.parseText(Strings.Get("menu.shrine.gifts.empty"), Game1.smallFont, area.Width - 32);
+                string note = Game1.parseText(emptyNote, Game1.smallFont, area.Width - 32);
                 Utility.drawTextWithShadow(b, note, Game1.smallFont,
                     new Vector2(area.X + 16, area.Y + 12), Game1.textColor);
             }

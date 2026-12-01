@@ -23,9 +23,9 @@ namespace TheLongestYear.UI
         /// shrine, a banish bought before "Keep playing" would hold its JP for the rest of the run.</summary>
         private readonly bool _banishRows;
 
-        private IEnumerable<ShrineRow> BanishRows()
+        private IEnumerable<ShrineRow> BanishRows(UpgradeCategory category)
         {
-            if (!_banishRows || _activeCategory != BanishTab || !Context.IsMainPlayer || !BanishRules.IsOfferable(_store.State))
+            if (!_banishRows || category != BanishTab || !Context.IsMainPlayer || !BanishRules.IsOfferable(_store.State))
                 yield break;
             List<BanishPick> pending = _store.State.PendingBanishes;
             for (int i = 0; i < pending.Count; i++)
