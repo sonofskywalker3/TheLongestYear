@@ -148,12 +148,24 @@ namespace TheLongestYear.Loop
             Theme theme, Theme? mergedWith, CoreSeason season, int weekOfYear)
         {
             var sample = SampleSlotsForTheme(theme, season, weekOfYear);
-            if (mergedWith is not Theme other || other == theme) return sample;
+            if (mergedWith is not Theme other || other == theme) return RampFirstWeek(sample, weekOfYear);
             // The same per-bundle cap each sample was drawn under, now over both lists together.
             List<BonusSlot> merged = GoalLists.Merge(
                 sample, SampleSlotsForTheme(other, season, weekOfYear), idx => SeasonNeedForBundle(idx, season));
             MarkFavoured(merged);
-            return merged;
+            return RampFirstWeek(merged, weekOfYear);
+        }
+
+        /// <summary>Loop 1 week 1 shows and commits one goal a card (<see cref="GoalLists.FirstWeekRamp"/>),
+        /// with the favoured line picked again from what is left.</summary>
+        private System.Collections.Generic.IReadOnlyList<BonusSlot> RampFirstWeek(
+            System.Collections.Generic.IReadOnlyList<BonusSlot> card, int weekOfYear)
+        {
+            var ramped = GoalLists.FirstWeekRamp(card, Run.RunNumber, weekOfYear);
+            if (ramped.Count == card.Count) return card;
+            var list = new List<BonusSlot>(ramped);
+            MarkFavoured(list);
+            return list;
         }
 
         /// <summary>The themes the hub's playtest re-roll may shuffle among (rule C's candidate list).</summary>

@@ -23,6 +23,24 @@ public static class GoalLists
         return kept;
     }
 
+    /// <summary>The first week of the first loop asks one goal a card, to ramp a new player in
+    /// (Jeff, 2026-12-01; players were getting hung up on finishing every theme every week). Every
+    /// other week, and every later loop, keeps the whole list. The one kept is the first line the
+    /// season's gate needs, or the card's first line when none is due. The offer itself still counts
+    /// the full sample, so which themes are offered does not change.</summary>
+    public const int RampRun = 1;
+    public const int RampWeek = 1;
+
+    public static IReadOnlyList<BonusSlot> FirstWeekRamp(IReadOnlyList<BonusSlot> card, int runNumber, int weekOfYear)
+    {
+        if (card == null || card.Count <= 1 || runNumber != RampRun || weekOfYear != RampWeek)
+            return card ?? new List<BonusSlot>();
+        BonusSlot kept = card[0];
+        foreach (BonusSlot slot in card)
+            if (slot != null && slot.Due) { kept = slot; break; }
+        return new List<BonusSlot> { kept };
+    }
+
     /// <summary>One card carrying two themes' goals (<see cref="DistinctOffer"/>): every line of
     /// <paramref name="first"/>, then the lines of <paramref name="second"/> it does not already hold.
     /// Each theme's sample keeps to what a bundle can still take, but two samples together can ask
