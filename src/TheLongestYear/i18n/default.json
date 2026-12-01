@@ -837,7 +837,7 @@
     "menu.hub.reroll": "Re-roll Themes",
     "menu.hub.reroll-cost": "Re-roll ({{cost}} JP)",
     "menu.hub.reroll-count": "Re-roll ({{count}})",
-    "menu.hub.no-offer": "(no offer)",
+    "menu.hub.no-offer": "No other themes available",
     "menu.hub.bonus-week": "Bonus this week (1.5x):",
     "menu.hub.bonus-none": "Themed donations completed",
     "menu.hub.bonus-hover": "{{name}}{{qty}} (1.5x)",
