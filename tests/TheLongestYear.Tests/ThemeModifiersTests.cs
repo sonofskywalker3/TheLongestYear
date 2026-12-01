@@ -73,28 +73,47 @@ public class ThemeModifiersTests
     public void DisplayNameFor_falls_through_to_raw_id_when_unknown()
         => Assert.Equal("not-a-real-id", ThemeModifiers.DisplayNameFor("not-a-real-id"));
 
-    /// <summary>Every theme's bonus and drawback names the lines it bears on, so a card's Easier and
-    /// Harder rows are never blank by accident; weak cooked food alone bears on nothing.</summary>
+    private static readonly ItemFacts Leek = new(ItemKind.Other, -81, false, false, true);
+    private static readonly ItemFacts Parsnip = new(ItemKind.Other, -75, true, false, false);
+    private static readonly ItemFacts CaveFish = new(ItemKind.Other, -4, false, true, false);
+    private static readonly ItemFacts Egg = new(ItemKind.Egg, -5, false, false, false);
+    private static readonly ItemFacts MakiRoll = new(ItemKind.Cooking, -7, false, false, false);
+
+    /// <summary>Every theme's bonus bears on some item, and its drawback on some item or the Vault,
+    /// except weak cooked food, which changes no route.</summary>
     [Fact]
-    public void Every_bonus_and_drawback_bears_on_some_lines_but_weak_food()
+    public void Every_bonus_and_drawback_bears_on_something_but_weak_food()
     {
+        var all = new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll, new ItemFacts(ItemKind.ArtisanGood, -26, false, false, false),
+            new ItemFacts(ItemKind.MonsterLoot, -28, false, false, false) };
         foreach (Theme theme in System.Enum.GetValues<Theme>())
         {
             (string bonus, string drawback) = ThemeModifiers.For(theme);
-            Assert.True(ModifierReach.For(bonus).Themes.Count > 0, bonus);
+            Assert.True(all.Any(ModifierReach.For(bonus).Bears), bonus);
             ModifierReach hurt = ModifierReach.For(drawback);
-            Assert.Equal(drawback != "cooked_food_weak", hurt.Themes.Count > 0 || hurt.Vault);
+            Assert.Equal(drawback != "cooked_food_weak", all.Any(hurt.Bears) || hurt.Vault);
         }
     }
 
+    /// <summary>The item's own route decides, not the theme it shares: doubled animal products help
+    /// an egg and not a dish; the closed mine hurts a mine-only fish.</summary>
     [Theory]
-    [InlineData("mines_closed", new[] { Theme.Mining, Theme.Spelunking }, false)]
-    [InlineData("all_sell_prices_down", new Theme[0], true)]
-    [InlineData("forage_yield_up", new[] { Theme.Foraging }, false)]
-    public void A_modifier_reaches_the_themes_whose_lines_it_changes(string id, Theme[] themes, bool vault)
+    [InlineData("animal_double_product", new[] { false, false, false, true, false })]
+    [InlineData("crop_growth_down", new[] { false, true, false, false, false })]
+    [InlineData("mines_closed", new[] { false, false, true, false, false })]
+    [InlineData("fish_bite_up", new[] { false, false, true, false, false })]
+    [InlineData("forage_yield_up", new[] { true, false, false, false, false })]
+    public void A_modifier_bears_on_the_items_whose_route_it_changes(string id, bool[] expected)
     {
         ModifierReach reach = ModifierReach.For(id);
-        Assert.Equal(themes, reach.Themes);
-        Assert.Equal(vault, reach.Vault);
+        Assert.Equal(expected, new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll }.Select(reach.Bears));
+    }
+
+    [Fact]
+    public void Halved_sell_prices_bear_on_the_vault_only()
+    {
+        ModifierReach reach = ModifierReach.For("all_sell_prices_down");
+        Assert.True(reach.Vault);
+        Assert.False(reach.BearsOnItems);
     }
 }
