@@ -50,6 +50,8 @@ namespace TheLongestYear.UI
 
             if (string.IsNullOrEmpty(_hoverText))
                 _hoverText = FocusStripHover(x, y) ?? "";
+            if (string.IsNullOrEmpty(_hoverText))
+                _hoverText = ShortBundleHover(x, y) ?? "";
         }
 
         private void CheckBonusIconHover(int x, int y, List<Item> items, List<Rectangle> bounds, List<bool> favoured, List<int?> fullAsks)
@@ -69,6 +71,7 @@ namespace TheLongestYear.UI
                         ["name"] = items[i].DisplayName,
                         ["qty"] = qty,
                     });
+                    _hoverText = WithBundleLine(_hoverText, BundlesFor(items), i);
                     _hoverText = WithFavouredLine(_hoverText, favoured, i);
                     return;
                 }

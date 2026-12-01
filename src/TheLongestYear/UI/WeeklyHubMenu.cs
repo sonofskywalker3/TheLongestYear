@@ -323,6 +323,7 @@ namespace TheLongestYear.UI
         /// The face-down card gets none: no icons, so no item tooltips either.</summary>
         private void ResolvePerCardData()
         {
+            LoadShortBundles();
             ResolveBonusItemsForTheme(_offer.Count > 0 && !IsSealed(LeftSlot) ? (Theme?)_offer[0] : null, _leftBonus, _leftFavoured, _leftFullAsks);
             ResolveBonusItemsForTheme(_offer.Count > 1 && !IsSealed(RightSlot) ? (Theme?)_offer[1] : null, _rightBonus, _rightFavoured, _rightFullAsks,
                 // Double week: the right card shows its list without the lines the left card owns,

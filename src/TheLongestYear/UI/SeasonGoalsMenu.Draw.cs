@@ -172,6 +172,10 @@ namespace TheLongestYear.UI
                     // Draw_OneInclusive so a one-item goal shows "1" like the rest.
                     probe.drawInMenu(b, pos, IngredientIconSize / 64f, 1f, 0.86f,
                         StackDrawType.Draw_OneInclusive, Color.White, drawShadow: true);
+                    if (IsThisWeeksGoal(e.Bundle, itemId))
+                        b.Draw(Game1.mouseCursors,
+                            new Vector2(pos.X + IngredientIconSize - WeekMarkSource.Width * WeekMarkScale, pos.Y - 4),
+                            WeekMarkSource, Color.White, 0f, Vector2.Zero, WeekMarkScale, SpriteEffects.None, 0.9f);
                 }
                 else
                 {
@@ -195,6 +199,24 @@ namespace TheLongestYear.UI
                     Game1.textColor);
             }
         }
+
+        /// <summary>The yellow "!" from Cursors, on an item this week's theme asks for.</summary>
+        private static readonly Rectangle WeekMarkSource = new Rectangle(403, 496, 5, 14);
+        private const float WeekMarkScale = 2f;
+
+        /// <summary>True when the picked theme's goals for this week include this line and it is not
+        /// donated yet (Celjhyn, Nexus posts 2026-11-22; Jeff 2026-11-24).</summary>
+        private bool IsThisWeeksGoal(BundleRequirement bundle, string itemId)
+        {
+            foreach (BonusSlot slot in LoweredAsk.WeekSlots(_run))
+                if (slot.BundleIndex == bundle.BundleIndex && !slot.Deposited && SameItem(slot.ItemId, itemId))
+                    return true;
+            return false;
+        }
+
+        private static bool SameItem(string a, string b)
+            => string.Equals(a, b, StringComparison.Ordinal)
+               || string.Equals(ItemRegistry.QualifyItemId(a) ?? a, ItemRegistry.QualifyItemId(b) ?? b, StringComparison.Ordinal);
 
         private static string MoreNote(int hidden)
             => Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = hidden.ToString() });
