@@ -13,7 +13,7 @@ namespace TheLongestYear.UI
     /// Each card's "Easier" and "Harder" rows (Jeff, 2026-12-01: "on the cards have it show a 'more
     /// difficult' section and an 'easier' section to compare"): the items to look for that its bonus
     /// speeds up and that its drawback slows down. An item is listed when the season's gate still needs
-    /// something from it and it is on an open line, obtainable this week, that the modifier bears on
+    /// something from its bundle and it is on an open line, obtainable this week, that the modifier bears on
     /// (<see cref="ModifierReach"/>); halved sell prices bear on the Vault. Same icons and hover as
     /// the row under the cards. Not shown on the day-28 screen or on a face-down card. Also a Bundle
     /// Log button beside Re-roll, which opens the full log over this screen.
