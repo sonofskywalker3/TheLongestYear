@@ -93,6 +93,17 @@ public class MetaStateTests
         Assert.Equal(new[] { "Chicken", "Cow" }, restored.AnimalSpeciesEverOwned);
     }
 
+    /// <summary>A save from before the ring record loads with none, so every power starts locked.</summary>
+    [Fact]
+    public void RingsFirstOwnedLoop_round_trips_through_json_and_defaults_to_empty()
+    {
+        var original = new MetaState { CompletedResets = 3, RingsFirstOwnedLoop = { ["517"] = 1 } };
+        string json = System.Text.Json.JsonSerializer.Serialize(original);
+        MetaState restored = System.Text.Json.JsonSerializer.Deserialize<MetaState>(json)!;
+        Assert.True(RingPowers.IsUnlocked(restored, "517"));
+        Assert.Empty(System.Text.Json.JsonSerializer.Deserialize<MetaState>("{}")!.RingsFirstOwnedLoop);
+    }
+
     [Fact]
     public void New_meta_state_starts_with_zero_completed_resets_and_empty_quest_mail_lists()
     {

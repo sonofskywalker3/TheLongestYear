@@ -20,11 +20,23 @@ public class BoostsTests
             "SpringReturns", "SummerReturns", "FallReturns",
             "Haggler", "FastFriends", "IronLungs", "SneakPeek",
             "CrashCourse", "ElevatorPass",
+            "ResidualLuminance", "ResidualMagnetism", "ResidualFortune", "ResidualCharm",
+            "ResidualForce", "ResidualGuard", "ResidualFocus", "ResidualEdge", "ResidualHaste", "ResidualFury",
+            "ResidualShell", "ResidualWard", "ResidualValor", "ResidualThirst", "ResidualSavagery", "ResidualBlast",
+            "ResidualGrace", "ResidualResolve", "ResidualThorns",
         }, ids);
         Assert.Equal(25, BoostCatalog.Get(BoostId.RainDance).Cost);
         Assert.Equal(150, BoostCatalog.Get(BoostId.FastFriends).Cost);
         Assert.Equal("forage_yield_up", BoostCatalog.Get(BoostId.Overgrowth).ModifierId);
         Assert.Equal(BoostDuration.Loop, BoostCatalog.Get(BoostId.ElevatorPass).Duration);
+        Assert.Equal(new[]
+        {
+            "517:200", "519:200", "859:300", "520:400",
+            "529:150", "530:150", "531:150", "532:150", "533:150", "534:150",
+            "810:200", "887:200", "521:250", "522:250", "523:250", "811:250",
+            "524:250", "525:200", "839:250",
+        }, RingPowers.All.Select(b => $"{b.RingId}:{b.Cost}"));
+        Assert.All(RingPowers.All, b => Assert.Equal(BoostDuration.Loop, b.Duration));
     }
 
     [Theory]
@@ -181,8 +193,11 @@ public class BoostsTests
         var run = new RunState();
         BoostPurchase.TryBuy(Meta(), run, BoostId.Haggler, BoostContext.Simple(3));
         BoostPurchase.TryBuy(Meta(), run, BoostId.RainDance, BoostContext.Simple(3));
+        run.ActiveBoosts.Add(new ActiveBoost { Id = nameof(BoostId.ResidualFury), BoughtDay = 3, ExpiresAfterDay = 112 });
+        Assert.Equal(1, RingPowers.BoughtThisLoop(run));
         run.BeginNewRun(1);
         Assert.Empty(run.ActiveBoosts);
+        Assert.Equal(0, RingPowers.BoughtThisLoop(run));
         Assert.Equal(0, run.SkillLevelsBoughtTotal);
         Assert.Equal(-1, run.WeatherOverrideDay);
     }
@@ -213,4 +228,54 @@ public class BoostsTests
     [InlineData(Season.Fall, null)]
     [InlineData(Season.Winter, null)]
     public void Seed_per_season(Season season, string? expected) => Assert.Equal(expected, YearTwoSeeds.SeedIdFor(season));
+
+    [Fact]
+    public void Ring_owned_this_loop_is_locked_until_the_next()
+    {
+        var meta = new MetaState { CompletedResets = 2 };
+        Assert.True(RingPowers.Record(meta, "(O)517"));
+        Assert.False(RingPowers.IsUnlocked(meta, "517"));
+        meta.CompletedResets = 3;
+        Assert.False(RingPowers.Record(meta, "517"));   // the first loop is kept
+        Assert.Equal(2, meta.RingsFirstOwnedLoop["517"]);
+        Assert.True(RingPowers.IsUnlocked(meta, "517"));
+    }
+
+    /// <summary>Small Glow, the combined rings and anything else without a power leave no record.</summary>
+    [Theory]
+    [InlineData("516")]
+    [InlineData("(O)888")]
+    [InlineData("(O)72")]
+    public void Rings_without_a_power_are_not_recorded(string itemId)
+    {
+        var meta = new MetaState();
+        Assert.False(RingPowers.Record(meta, itemId));
+        Assert.Empty(meta.RingsFirstOwnedLoop);
+    }
+
+    [Theory]
+    [InlineData("517", new[] { "888" }, true)]
+    [InlineData("517", new[] { "880", "517", "534" }, true)]   // inside a combined ring
+    [InlineData("519", new[] { "527" }, true)]
+    [InlineData("517", new[] { "516" }, false)]                // Small Glow stacks
+    [InlineData("519", new[] { "518" }, false)]                // Small Magnet stacks
+    [InlineData("534", new[] { "527" }, false)]                // Iridium Band's attack stacks with Fury
+    [InlineData("534", new[] { "534" }, true)]
+    [InlineData("534", new string[0], false)]
+    public void A_power_is_covered_by_a_worn_ring_with_the_same_effect(string power, string[] worn, bool covered)
+        => Assert.Equal(covered, RingPowers.IsCovered(power, worn));
+
+    [Fact]
+    public void A_ring_power_is_sold_only_after_its_ring_was_owned_in_an_earlier_loop()
+    {
+        var meta = new MetaState { JunimoPoints = 1000, CompletedResets = 1 };
+        var run = new RunState();
+        Assert.Equal(BoostPurchase.Result.NotAvailable, BoostPurchase.TryBuy(meta, run, BoostId.ResidualFury, BoostContext.Simple(5)));
+        Assert.Equal(1000, meta.JunimoPoints);
+        meta.RingsFirstOwnedLoop["534"] = 0;
+        Assert.Equal(BoostPurchase.Result.Success, BoostPurchase.TryBuy(meta, run, BoostId.ResidualFury, BoostContext.Simple(5)));
+        Assert.Equal(850, meta.JunimoPoints);
+        Assert.Equal(112, run.ActiveBoosts.Single().ExpiresAfterDay);
+        Assert.Equal(BoostPurchase.Result.AlreadyActive, BoostPurchase.StateOf(meta, run, BoostId.ResidualFury, BoostContext.Simple(6)));
+    }
 }

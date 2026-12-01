@@ -173,6 +173,8 @@ namespace TheLongestYear
                 this.CmdOpenHerdBook);
             yield return new DebugCommand(TheLongestYear.DebugCommands.AnimalPowersDebugCommand.Name, TheLongestYear.DebugCommands.AnimalPowersDebugCommand.Description,
                 (cmd, a) => TheLongestYear.DebugCommands.AnimalPowersDebugCommand.Run(this.Monitor, _meta?.State, a));
+            yield return new DebugCommand(TheLongestYear.DebugCommands.RingPowerDebugCommand.Name, TheLongestYear.DebugCommands.RingPowerDebugCommand.Description,
+                (cmd, a) => TheLongestYear.DebugCommands.RingPowerDebugCommand.Run(this.Monitor, _meta, _boostPurchases, a));
             yield return new DebugCommand(TheLongestYear.DebugCommands.HerdBookDebugCommand.Name, TheLongestYear.DebugCommands.HerdBookDebugCommand.Description,
                 (cmd, a) => TheLongestYear.DebugCommands.HerdBookDebugCommand.Run(this.Monitor, _meta?.State, a));
             yield return new DebugCommand(TheLongestYear.DebugCommands.JojaDebugCommand.Name, TheLongestYear.DebugCommands.JojaDebugCommand.Description,

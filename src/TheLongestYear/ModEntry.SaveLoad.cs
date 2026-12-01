@@ -356,6 +356,7 @@ namespace TheLongestYear
         private void DeactivateTly()
         {
             RunActivation.Deactivate();
+            TheLongestYear.Loop.RingPowerService.Clear();
             _sveDeepWoodsPassage?.Reload();
             // The per-tick festival clock path stops running once dormant: undo its write here.
             TheLongestYear.Loop.FestivalTimeFlow.Reset();
@@ -468,7 +469,10 @@ namespace TheLongestYear
             _introInjector?.MarkIntroSeenIfApplicable();
             RecordSeenEvents();
             if (RunActivation.IsActive)
+            {
                 TheLongestYear.Loop.AnimalSpeciesRecorder.Record(_meta.State, this.Monitor);
+                TheLongestYear.Loop.RingOwnershipRecorder.RecordHeld(_meta.State, Game1.player, this.Monitor);
+            }
             _meta.Save();
             this.Monitor.Log($"Meta-state saved with the game. JP banked: {_meta.State.JunimoPoints}.", LogLevel.Trace);
         }
