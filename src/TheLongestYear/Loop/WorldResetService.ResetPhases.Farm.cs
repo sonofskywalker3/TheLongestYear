@@ -63,7 +63,12 @@ namespace TheLongestYear.Loop
             //    Pin all THREE fields to the kept floor exactly (no Math.Max — that would leak the
             //    in-run peak back in).
             MineShaft.clearActiveMines();
-            MineShaft.yearUpdate();
+            // A new game starts with no per-floor record. Vanilla's yearUpdate (used here until
+            // 1.2.65) keeps the record of every elevator floor up to 120: an emptied coal cart
+            // stayed empty and the elevator's first-arrival ding never played again. Today's
+            // mushroom-floor list is cleared by Mine.DayUpdate, which the rewind skips.
+            MineShaft.permanentMineChanges.Clear();
+            MineShaft.mushroomLevelsGeneratedToday.Clear();
             int keptFloor = ctx.Baseline.MineElevatorFloor;
             Game1.netWorldState.Value.LowestMineLevel = keptFloor;
             Game1.netWorldState.Value.LowestMineLevelForOrder = keptFloor > 0 ? keptFloor : -1;

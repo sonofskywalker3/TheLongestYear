@@ -242,7 +242,10 @@ namespace TheLongestYear
                 $"buriedNuts={ws.FoundBuriedNuts.Count} islandVisitors={ws.IslandVisitors.Count}",
                 LogLevel.Info);
             this.Monitor.Log(
-                $"  [rows 7-8] minesDifficulty={ws.MinesDifficulty} skullCavesDifficulty={ws.SkullCavesDifficulty}",
+                $"  [rows 7-8] minesDifficulty={ws.MinesDifficulty} skullCavesDifficulty={ws.SkullCavesDifficulty} " +
+                $"mineShrine={Game1.player.team.mineShrineActivated.Value} skullShrine={Game1.player.team.skullShrineActivated.Value} " +
+                $"pendingToggles={Game1.player.team.toggleMineShrineOvernight.Value}/{Game1.player.team.toggleSkullShrineOvernight.Value} " +
+                $"mineFloorRecords={StardewValley.Locations.MineShaft.permanentMineChanges.Count}",
                 LogLevel.Info);
             this.Monitor.Log(
                 $"  [rows 30-31,45,56] raccoonBundles=[{string.Join(",", ws.raccoonBundles)}] " +

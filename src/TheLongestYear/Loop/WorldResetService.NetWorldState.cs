@@ -64,6 +64,14 @@ namespace TheLongestYear.Loop
             // Shrine of Challenge / hard-mode toggles.
             ws.MinesDifficulty = 0;
             ws.SkullCavesDifficulty = 0;
+            // The shrines' own on/off state lives on the team, with a pending toggle each that the
+            // night applies (Game1.cs:7844-7870). Left on, the shrine read as active over normal
+            // mines, and switching it off took the difficulty to -1.
+            FarmerTeam team = Game1.player.team;
+            team.mineShrineActivated.Value = false;
+            team.skullShrineActivated.Value = false;
+            team.toggleMineShrineOvernight.Value = false;
+            team.toggleSkullShrineOvernight.Value = false;
 
             // In-flight Robin/Wizard constructions reference buildings the world wipe just
             // deleted — same class as Clint's toolBeingUpgraded in FarmerReset.
