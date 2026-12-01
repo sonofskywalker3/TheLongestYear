@@ -52,6 +52,8 @@ namespace TheLongestYear.UI
                 _hoverText = FocusStripHover(x, y) ?? "";
             if (string.IsNullOrEmpty(_hoverText))
                 _hoverText = ShortBundleHover(x, y) ?? "";
+            if (string.IsNullOrEmpty(_hoverText))
+                _hoverText = CardReachHover(x, y) ?? "";
         }
 
         private void CheckBonusIconHover(int x, int y, List<Item> items, List<Rectangle> bounds, List<bool> favoured, List<int?> fullAsks)
@@ -85,6 +87,11 @@ namespace TheLongestYear.UI
             if (_rerollButton != null && _rerollButton.containsPoint(x, y))
             {
                 Game1.playSound(TryRerollFromButton(out _) ? "smallSelect" : "cancel");
+                return;
+            }
+            if (_logButton != null && _logButton.containsPoint(x, y))
+            {
+                OpenBundleLog();
                 return;
             }
             if (_leftCard != null && _leftCard.containsPoint(x, y) && _offer.Count > 0)

@@ -44,6 +44,7 @@ namespace TheLongestYear.UI
             if (focus == _leftCard) return NarrateCard(LeftSlot, _leftBonus, _leftFavoured, _leftFullAsks);
             if (focus == _rightCard) return NarrateCard(RightSlot, _rightBonus, _rightFavoured, _rightFullAsks);
             if (focus == _rerollButton) return RerollLabel();
+            if (focus == _logButton) return LogButtonLabel;
             return "";
         }
 
@@ -67,6 +68,7 @@ namespace TheLongestYear.UI
                 Strings.Get("narrate.hub.drawback", new Dictionary<string, string>
                     { ["text"] = ThemeModifiers.DisplayNameFor(DrawbackFor(slot)) }),
             };
+            parts.AddRange(NarrateCardReach(slot));
             if (ShowsMultiplier)
                 parts.Add(Strings.Get("menu.hub.card-mult", new Dictionary<string, string> { ["mult"] = mult }));
             parts.Add(goals.Count == 0

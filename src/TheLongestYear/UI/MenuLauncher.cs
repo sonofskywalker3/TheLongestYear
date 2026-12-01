@@ -67,7 +67,8 @@ namespace TheLongestYear.UI
                 // Cart preview removed from the hub — Cart Whisperer is now bundle-sense on the shrine.
                 cartPreviewSlots: 0,
                 getJp: () => _store.State.JunimoPoints,
-                spendJp: n => _store.State.JunimoPoints -= n);
+                spendJp: n => _store.State.JunimoPoints -= n,
+                openBundleLog: NewBundleLog);
             // The face-down card shows as "?" at Info; the real offer goes to Trace (final review I2).
             int offerWeek = seasonOverride.HasValue ? _store.Run.WeekOfYear + 1 : _store.Run.WeekOfYear;
             RandomizerSettings offerRand = _runController.RandomizerForWeekPeek(offerWeek);
@@ -160,14 +161,20 @@ namespace TheLongestYear.UI
         public void OpenSeasonGoals()
         {
             if (!CanOpen()) return;
-            TheLongestYear.Integration.VaultPaymentSync.Reconcile(_store.Run);
-            TheLongestYear.Integration.ItemDonationSync.Reconcile(_store.Run);
-
-            Game1.activeClickableMenu = new SeasonGoalsMenu(_monitor, _store.Run, _store.State, _runController.Requirements);
+            Game1.activeClickableMenu = NewBundleLog();
             _monitor.Log(
                 $"Opened Season Goals ({_store.Run.Season} day {_store.Run.DayOfMonth}, " +
                 $"{_runController.Requirements.Count} bundles tracked).",
                 LogLevel.Info);
+        }
+
+        /// <summary>A Bundle Log with the donations read fresh: opened on its own, or over the weekly
+        /// screen from its Bundle Log button.</summary>
+        private SeasonGoalsMenu NewBundleLog()
+        {
+            TheLongestYear.Integration.VaultPaymentSync.Reconcile(_store.Run);
+            TheLongestYear.Integration.ItemDonationSync.Reconcile(_store.Run);
+            return new SeasonGoalsMenu(_monitor, _store.Run, _store.State, _runController.Requirements);
         }
 
         /// <summary>The Bundle Log the Collections page's Bundle Log side tab shows, inside a page whose box is <paramref name="bounds"/>:
