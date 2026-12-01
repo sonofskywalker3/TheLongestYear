@@ -72,24 +72,27 @@ public static class UpgradeCatalog
 
     private static void Rebuild()
     {
+        IReadOnlyList<UpgradeDefinition> next = _builtIn;
         if (_customSkillRows.Count == 0 && _customBookRows.Count == 0)
         {
             if (ReferenceEquals(_all, _builtIn))
                 return;
-            _all = _builtIn;
         }
         else
         {
+            // An id is taken once across both groups, so the lookup below can always be built.
+            var seen = new HashSet<string>(StringComparer.Ordinal);
             var all = new List<UpgradeDefinition>(_builtIn.Count + _customSkillRows.Count + _customBookRows.Count);
             foreach (UpgradeDefinition row in _builtIn)
             {
                 all.Add(row);
-                if (row.Id == LastVanillaSkillKeepId) all.AddRange(_customSkillRows);
-                else if (row.Id == LastVanillaBookKeepId) all.AddRange(_customBookRows);
+                if (row.Id == LastVanillaSkillKeepId) all.AddRange(_customSkillRows.Where(r => seen.Add(r.Id)));
+                else if (row.Id == LastVanillaBookKeepId) all.AddRange(_customBookRows.Where(r => seen.Add(r.Id)));
             }
-            _all = all;
+            next = all;
         }
-        _byId = _all.ToDictionary(u => u.Id);
+        _byId = next.ToDictionary(u => u.Id);
+        _all = next;
         Version++;
     }
 
