@@ -160,7 +160,8 @@ namespace TheLongestYear.UI
                     myID = TabIdBase + i,
                     upNeighborID = i == 0 ? -1 : TabIdBase + i - 1,
                     downNeighborID = i == categories.Length - 1 ? PinnedTabId : TabIdBase + i + 1,
-                    rightNeighborID = RowIdBase
+                    rightNeighborID = RowIdBase,
+                    rightNeighborImmutable = true,
                 };
                 _tabs.Add(tab);
             }

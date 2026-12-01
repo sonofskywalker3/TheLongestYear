@@ -223,9 +223,13 @@ public class UpgradePurchaseTests
         Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_1", 75)));
         Assert.True(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_2", 150)));
 
-        string circle = UpgradeCatalog.All.First(u => u.Id.StartsWith("ward_circle_")).Id;
-        state.OwnedUpgrades.Add(circle);
-        Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt(circle, 1)));
+        // Given on the spot: a Circle of Warding in the inventory, a refill of every watering can.
+        foreach (string prefix in new[] { "ward_circle_", "gear_can_" })
+        {
+            string id = UpgradeCatalog.All.Last(u => u.Id.StartsWith(prefix)).Id;
+            state.OwnedUpgrades.Add(id);
+            Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt(id, 1)));
+        }
         Assert.False(UpgradePurchase.CanUndo(state, null));
         Assert.Equal(100000, state.JunimoPoints);
     }

@@ -59,12 +59,18 @@ namespace TheLongestYear.UI
             };
         }
 
-        /// <summary>The toggle's left neighbour is the button only while it is shown, so a controller
-        /// never lands on a button that is not there.</summary>
+        /// <summary>The toggle's left neighbour is the button only while it is shown, and the button is
+        /// hidden from the game's own navigation otherwise, so a controller never lands on a button
+        /// that is not there. (The tabs' right neighbour and the toggle's left one are immutable, or
+        /// the game would rewrite them to wherever the snap last came from.)</summary>
         private void LinkUndoButton()
         {
-            if (_affordableToggle != null)
-                _affordableToggle.leftNeighborID = UndoShown ? UndoButtonId : TabIdBase;
+            if (_affordableToggle == null || _undoButton == null)
+                return;
+            bool shown = UndoShown;
+            _undoButton.visible = shown;
+            _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabIdBase;
+            _affordableToggle.leftNeighborImmutable = true;
         }
 
         private string UndoHoverText()
@@ -86,6 +92,9 @@ namespace TheLongestYear.UI
             bool onButton = currentlySnappedComponent == _undoButton;
             if (_purchases.UndoLastPurchase() == null)
                 return;
+            // A on the button also reaches the menu as a click this tick, at the cursor's new place:
+            // the toggle, which must not flip for it.
+            _lastFilterToggleTick = Game1.ticks;
             RefreshFocusCards();
             _pinnedRowsTick = -1;
             ClampScroll();

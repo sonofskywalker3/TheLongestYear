@@ -39,6 +39,7 @@ namespace TheLongestYear.UI
                 upNeighborID = TabIdBase + index - 1,
                 downNeighborID = -1,
                 rightNeighborID = RowIdBase,
+                rightNeighborImmutable = true,
             };
 
         private void ShowPinnedTab()
