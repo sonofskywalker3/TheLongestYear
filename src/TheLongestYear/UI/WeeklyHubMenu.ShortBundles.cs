@@ -10,17 +10,16 @@ using CoreSeason = TheLongestYear.Core.Season;
 namespace TheLongestYear.UI
 {
     /// <summary>
-    /// The bundles you can work on this week, in one row under the cards (Celjhyn, Nexus posts
-    /// 2026-11-22: easy to get deep into a week without checking which bundles the season needs).
-    /// One icon per bundle that the season's gate still needs something from AND that has an open
-    /// line whose item can be had this week, the Vault included while its gate is unmet; hovering an
-    /// icon names the bundle, what the gate still needs, and those lines. Jeff, 2026-12-01, on the
-    /// first version that listed every bundle still short (28 in Spring): "focus on ones that are
-    /// week appropriate". The same gate check the Bundle Log uses
-    /// (<see cref="BundleRequirement.MissingForSeason"/>, <see cref="VaultRules"/>), read once when
-    /// the screen opens. Icons past the row's end are counted in a "+N more" note; the Bundle Log
-    /// button opens them all. Not shown on the day-28 screen, which picks for the month after, nor
-    /// when the row would push the screen off a small display.
+    /// The items to look for this week, in one row under the cards (Celjhyn, Nexus posts 2026-11-22:
+    /// easy to get deep into a week without checking which bundles the season needs). One icon per
+    /// item on an open line of a bundle the season's gate still needs something from, when the item
+    /// can be had this week, and the Vault's coin while its gate is unmet; hovering an icon names the
+    /// item and each bundle it is for. Jeff, 2026-12-01: the first version listed every bundle still
+    /// short (28 in Spring, "focus on ones that are week appropriate"), and its bundle-colour icons
+    /// could not be told apart ("I'd prefer a subset of 'items to look for this week'"). Read once
+    /// when the screen opens. Icons past the row's end are counted in a "+N more" note; the Bundle
+    /// Log button opens the full log. Not shown on the day-28 screen, which picks for the month
+    /// after, nor when the row would push the screen off a small display.
     /// </summary>
     internal sealed partial class WeeklyHubMenu
     {
@@ -30,19 +29,18 @@ namespace TheLongestYear.UI
         private const int ShortLabelGap = 12;
         /// <summary>Space the whole screen keeps clear of the display's edge before the row is dropped.</summary>
         private const int ShortViewportMargin = 16;
-        /// <summary>The names listed in a hover before "+N more".</summary>
-        private const int ShortHoverNames = 8;
 
         private const string JunimoNoteTexture = "LooseSprites\\JunimoNote";
         /// <summary>The gold coin in Cursors, as the Bundle Log's Vault row draws it.</summary>
         private static readonly Rectangle ShortCoinSource = new Rectangle(280, 410, 16, 16);
 
-        /// <summary>One bundle icon: its sprite (null = the Vault's coin) and its hover text.</summary>
-        private sealed record ShortBundle(Rectangle? NoteSource, string Hover);
+        /// <summary>One icon: the item to look for (null = the Vault's coin) and its hover text, the
+        /// item's name first. Bundle colours were not told apart (six greens in one row; Jeff,
+        /// 2026-12-01: "I'd prefer a subset of 'items to look for this week'").</summary>
+        private sealed record ShortBundle(Item Item, string Hover);
 
         private readonly List<ShortBundle> _shortBundles = new List<ShortBundle>();
         private readonly List<Rectangle> _shortBounds = new List<Rectangle>();
-        private Texture2D _junimoNoteTexture;
         private int _shortBandY = -1;
         private bool _shortHidden;
         private string _shortMore = "";
@@ -64,7 +62,7 @@ namespace TheLongestYear.UI
             try
             {
                 _shortBundles.AddRange(ShortBundleIcons((_, slot) => CanHaveThisWeek(slot.ItemId), vault: true));
-                _monitor.Log($"Planning hub: {_shortBundles.Count} bundle(s) can be worked on this week: " +
+                _monitor.Log($"Planning hub: {_shortBundles.Count} item(s) to look for this week: " +
                     string.Join(" | ", _shortBundles.Select(s => s.Hover.Replace("\n", " / "))), StardewModdingAPI.LogLevel.Trace);
             }
             catch (Exception ex)
@@ -75,15 +73,16 @@ namespace TheLongestYear.UI
             }
         }
 
-        /// <summary>The bundles the season's gate still needs something from that have an open line
-        /// <paramref name="line"/> accepts, one icon each, in the Bundle Log's order; the hover lists
-        /// those lines. With <paramref name="vault"/>, the Vault comes first while its gate is unmet.</summary>
+        /// <summary>The items to look for: every open line <paramref name="line"/> accepts in a bundle
+        /// the season's gate still needs something from, one icon per item (the exact item the board
+        /// asks, so a flavored line shows its fruit or fish), in the Bundle Log's order. The hover names
+        /// the item and each bundle it is for. With <paramref name="vault"/>, the Vault's coin comes
+        /// first while its gate is unmet.</summary>
         private List<ShortBundle> ShortBundleIcons(Func<BundleRequirement, BundleSlot, bool> line, bool vault)
         {
             var icons = new List<ShortBundle>();
             CoreSeason season = _run.Season;
             SlotLedger donated = _run.DonatedLedger();
-            IReadOnlyDictionary<string, string> board = Game1.netWorldState?.Value?.BundleData;
 
             int vaultCount = TheLongestYear.Integration.VaultBundleMap.Count();
             if (vault && !VaultRules.IsVaultGateSatisfied(season, _run, vaultCount))
@@ -93,21 +92,52 @@ namespace TheLongestYear.UI
                     Strings.Get("menu.goals.bus-repair") + "\n" + NeedsLine(season, owed) + "\n" + Strings.Get("menu.goals.vault-hover-unmet")));
             }
 
+            var order = new List<string>();
+            var items = new Dictionary<string, (Item Item, List<string> Bundles)>(StringComparer.Ordinal);
             foreach (BundleRequirement bundle in _runController.Requirements
                 .OrderBy(r => r.Theme).ThenBy(r => r.Name, StringComparer.Ordinal))
             {
                 (int count, IReadOnlyList<string> _) = bundle.MissingForSeason(season, donated);
                 if (count <= 0) continue;
-                var open = bundle.Slots
-                    .Where(slot => !donated.IsFilled(bundle.BundleIndex, slot.IngredientIndex) && line(bundle, slot))
-                    .ToList();
-                if (open.Count == 0) continue;
-                icons.Add(new ShortBundle(NoteSourceFor(board, bundle.BundleIndex),
-                    bundle.Name + "\n" + NeedsLine(season, count) + "\n" + LineNames(bundle, open)));
+                foreach (BundleSlot slot in bundle.Slots)
+                {
+                    if (donated.IsFilled(bundle.BundleIndex, slot.IngredientIndex) || !line(bundle, slot)) continue;
+                    Item item = ExactItem(bundle, slot);
+                    if (item == null) continue;
+                    string key = item.QualifiedItemId + "|" + item.DisplayName;
+                    if (!items.TryGetValue(key, out var entry))
+                    {
+                        entry = (item, new List<string>());
+                        items[key] = entry;
+                        order.Add(key);
+                    }
+                    string forBundle = Strings.Get("goal.bundle-line", new Dictionary<string, string> { ["bundle"] = bundle.Name })
+                        + " " + NeedsLine(season, count);
+                    if (!entry.Bundles.Contains(forBundle)) entry.Bundles.Add(forBundle);
+                }
             }
-            if (icons.Count > 0)
-                _junimoNoteTexture ??= Game1.content.Load<Texture2D>(JunimoNoteTexture);
+            foreach (string key in order)
+            {
+                (Item item, List<string> bundles) = items[key];
+                icons.Add(new ShortBundle(item, item.DisplayName + "\n" + string.Join("\n", bundles)));
+            }
             return icons;
+        }
+
+        /// <summary>The exact item a line asks (a flavored line names its fruit or fish); null when the
+        /// id cannot be read.</summary>
+        private Item ExactItem(BundleRequirement bundle, BundleSlot slot)
+        {
+            try
+            {
+                Item exact = TheLongestYear.Loop.SabotageService.CreateExact(
+                    slot.ItemId, _runController.BoardFlavorOf(bundle.BundleIndex, slot.IngredientIndex));
+                return exact ?? ItemRegistry.Create(slot.ItemId, allowNull: true);
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         /// <summary>True when the item can be had in the week the screen opens (the same test the
@@ -123,50 +153,6 @@ namespace TheLongestYear.UI
                     ["count"] = count.ToString(),
                     ["season"] = SeasonGoalsMenu.SeasonName((CoreSeason)((int)season + 1)),
                 });
-
-        /// <summary>The names of <paramref name="lines"/>, each the exact item the board asks (a
-        /// flavored line names its fruit or fish, as the cards do), each name once.</summary>
-        private string LineNames(BundleRequirement bundle, IEnumerable<BundleSlot> lines)
-        {
-            var names = new List<string>();
-            foreach (BundleSlot slot in lines)
-            {
-                string name = slot.ItemId;
-                try
-                {
-                    Item exact = TheLongestYear.Loop.SabotageService.CreateExact(
-                        slot.ItemId, _runController.BoardFlavorOf(bundle.BundleIndex, slot.IngredientIndex));
-                    name = exact?.DisplayName ?? ItemRegistry.GetDataOrErrorItem(slot.ItemId).DisplayName;
-                }
-                catch (Exception) { /* an id that cannot be read shows as written */ }
-                if (!names.Contains(name)) names.Add(name);
-            }
-            int hidden = names.Count - ShortHoverNames;
-            if (hidden > 0)
-            {
-                names.RemoveRange(ShortHoverNames, hidden);
-                names.Add(Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = hidden.ToString() }));
-            }
-            return string.Join(", ", names);
-        }
-
-        /// <summary>The bundle's own sprite on the Junimo note, by its colour (Bundle.cs: the board's
-        /// fourth field picks one of the note's 16-pixel bundle sprites).</summary>
-        private static Rectangle? NoteSourceFor(IReadOnlyDictionary<string, string> board, int bundleIndex)
-        {
-            const int ColorField = 3;
-            if (board != null)
-                foreach (KeyValuePair<string, string> entry in board)
-                {
-                    string[] key = entry.Key.Split('/');
-                    if (key.Length < 2 || !int.TryParse(key[1], out int index) || index != bundleIndex)
-                        continue;
-                    string[] fields = entry.Value.Split('/');
-                    if (fields.Length > ColorField && int.TryParse(fields[ColorField], out int color))
-                        return new Rectangle(color * 256 % 512, 244 + color * 256 / 512 * 16, 16, 16);
-                }
-            return new Rectangle(0, 244, 16, 16);
-        }
 
         private string ShortLabel()
             => Strings.Get("menu.hub.short-bundles", new Dictionary<string, string> { ["count"] = _shortBundles.Count.ToString() });
@@ -203,11 +189,7 @@ namespace TheLongestYear.UI
                 Game1.textColor);
             for (int i = 0; i < _shortBounds.Count; i++)
             {
-                ShortBundle bundle = _shortBundles[i];
-                if (bundle.NoteSource is Rectangle source && _junimoNoteTexture != null)
-                    b.Draw(_junimoNoteTexture, _shortBounds[i], source, Color.White);
-                else
-                    b.Draw(Game1.mouseCursors, _shortBounds[i], ShortCoinSource, Color.White);
+                DrawBundleIcon(b, _shortBundles[i], _shortBounds[i]);
             }
             if (_shortMore.Length > 0 && _shortBounds.Count > 0)
                 Utility.drawTextWithShadow(b, _shortMore, Game1.smallFont,

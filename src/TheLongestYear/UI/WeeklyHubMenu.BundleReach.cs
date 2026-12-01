@@ -11,9 +11,9 @@ namespace TheLongestYear.UI
 {
     /// <summary>
     /// Each card's "Easier" and "Harder" rows (Jeff, 2026-12-01: "on the cards have it show a 'more
-    /// difficult' section and an 'easier' section to compare"): the bundles its bonus speeds up and
-    /// the bundles its drawback slows down. A bundle is listed when the season's gate still needs
-    /// something from it and it has an open line, obtainable this week, that the modifier bears on
+    /// difficult' section and an 'easier' section to compare"): the items to look for that its bonus
+    /// speeds up and that its drawback slows down. An item is listed when the season's gate still needs
+    /// something from its bundle and it is on an open line, obtainable this week, that the modifier bears on
     /// (<see cref="ModifierReach"/>); halved sell prices bear on the Vault. Same icons and hover as
     /// the row under the cards. Not shown on the day-28 screen or on a face-down card. Also a Bundle
     /// Log button beside Re-roll, which opens the full log over this screen.
@@ -135,8 +135,8 @@ namespace TheLongestYear.UI
 
         private void DrawBundleIcon(SpriteBatch b, ShortBundle bundle, Rectangle r)
         {
-            if (bundle.NoteSource is Rectangle source && _junimoNoteTexture != null)
-                b.Draw(_junimoNoteTexture, r, source, Color.White);
+            if (bundle.Item != null)
+                bundle.Item.drawInMenu(b, new Vector2(r.X, r.Y), r.Width / 64f, 1f, 0.86f, StackDrawType.Hide, Color.White, false);
             else
                 b.Draw(Game1.mouseCursors, r, ShortCoinSource, Color.White);
         }
@@ -154,8 +154,8 @@ namespace TheLongestYear.UI
         private IEnumerable<string> NarrateCardReach(int slot)
         {
             if (!_cardReach.TryGetValue(slot, out CardReach reach)) yield break;
-            yield return Strings.Get("narrate.hub.easier", new Dictionary<string, string> { ["bundles"] = ReachNames(reach.Easier) });
-            yield return Strings.Get("narrate.hub.harder", new Dictionary<string, string> { ["bundles"] = ReachNames(reach.Harder) });
+            yield return Strings.Get("narrate.hub.easier", new Dictionary<string, string> { ["items"] = ReachNames(reach.Easier) });
+            yield return Strings.Get("narrate.hub.harder", new Dictionary<string, string> { ["items"] = ReachNames(reach.Harder) });
         }
 
         private static string ReachNames(List<ShortBundle> icons)
