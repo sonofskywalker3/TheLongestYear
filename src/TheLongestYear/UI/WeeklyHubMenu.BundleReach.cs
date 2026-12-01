@@ -69,22 +69,25 @@ namespace TheLongestYear.UI
         private List<ShortBundle> ReachIcons(string modifierId)
         {
             ModifierReach reach = ModifierReach.For(modifierId);
-            return ShortBundleIcons((bundle, slot) => reach.Themes.Count > 0 && CanHaveThisWeek(slot.ItemId) && InReach(reach, bundle, slot),
+            return ShortBundleIcons((_, slot) => reach.BearsOnItems && CanHaveThisWeek(slot.ItemId) && reach.Bears(FactsOf(slot.ItemId)),
                 vault: reach.Vault);
         }
 
-        /// <summary>True when the line belongs to one of the reach's themes: a room theme by the
-        /// bundle's room, an activity theme (and Mixed) by the line's item kind.</summary>
-        private bool InReach(ModifierReach reach, BundleRequirement bundle, BundleSlot slot)
+        private HashSet<string> _cropHarvests;
+
+        /// <summary>What the reach rules read about an item: its kind and category, whether a crop
+        /// grows it, and whether the mines or forage are its only source.</summary>
+        private ItemFacts FactsOf(string itemId)
         {
-            foreach (Theme theme in reach.Themes)
-            {
-                bool matches = ThemeDomains.MatchesPerLine(theme)
-                    ? ThemeDomains.Matches(theme, _runController.ItemKindOf(slot.ItemId))
-                    : bundle.Theme == theme;
-                if (matches) return true;
-            }
-            return false;
+            _cropHarvests ??= new HashSet<string>(
+                (Game1.cropData ?? new Dictionary<string, StardewValley.GameData.Crops.CropData>()).Values
+                    .Where(c => !string.IsNullOrEmpty(c?.HarvestItemId))
+                    .Select(c => BundleParsing.NormalizeItemId(c.HarvestItemId)),
+                StringComparer.Ordinal);
+            string id = BundleParsing.NormalizeItemId(itemId);
+            int category = ItemRegistry.GetData(id)?.Category ?? 0;
+            ItemSourceProfile source = _runController.GoalSourceOf?.Invoke(id) ?? ItemSourceProfile.Open;
+            return new ItemFacts(_runController.ItemKindOf(id), category, _cropHarvests.Contains(id), source.MineOnly, source.ForageOnly);
         }
 
         /// <summary>The two rows on a card, from <paramref name="top"/>. Returns the y under them.</summary>
@@ -136,7 +139,9 @@ namespace TheLongestYear.UI
         private void DrawBundleIcon(SpriteBatch b, ShortBundle bundle, Rectangle r)
         {
             if (bundle.Item != null)
-                bundle.Item.drawInMenu(b, new Vector2(r.X, r.Y), r.Width / 64f, 1f, 0.86f, StackDrawType.Hide, Color.White, false);
+                // drawInMenu centres the sprite in a 64-pixel frame from the point given, whatever the scale.
+                bundle.Item.drawInMenu(b, new Vector2(r.Center.X - IconFrameCentre, r.Center.Y - IconFrameCentre),
+                    r.Width / 64f, 1f, 0.86f, StackDrawType.Hide, Color.White, false);
             else
                 b.Draw(Game1.mouseCursors, r, ShortCoinSource, Color.White);
         }
