@@ -41,6 +41,7 @@ namespace TheLongestYear.UI
 
         private const int TabIdBase = 6100;          // one id per UpgradeCategory (11 tabs: 6100..6110)
         private const int PinnedTabId = 6199;        // the Pinned tab, below the category tabs
+        private const int RowSlotIdSpan = ScrollUpId - RowIdBase;   // row slot ids never reach the scroll arrows
         private const int RowIdBase = 7000;          // one id per visible row slot
         private const int ScrollUpId = 7900;
         /// <summary>The game's neighbour id meaning "ask customSnapBehavior".</summary>
@@ -220,6 +221,14 @@ namespace TheLongestYear.UI
                 allClickableComponents.Add(upperRightCloseButton);
 
             ClampScroll();
+            // The components above are new objects: keep the snap on the one with the same id, and off
+            // a row slot the new size no longer has.
+            if (currentlySnappedComponent != null)
+            {
+                ClickableComponent same = getComponentWithID(currentlySnappedComponent.myID);
+                if (same != null) currentlySnappedComponent = same;
+                RepairRowSnap();
+            }
         }
 
         public override void snapToDefaultClickableComponent()
@@ -368,7 +377,27 @@ namespace TheLongestYear.UI
             // A plain keep can lower a focus card's price (it kept one of the card's lower rungs),
             // so the focus quotes are taken again. The catalog rows redraw from MetaState next frame.
             RefreshFocusCards();
+            _pinnedRowsTick = -1;
             ClampScroll();
+            RepairRowSnap();
+        }
+
+        /// <summary>With a controller, a snap left on a row slot that no longer holds a row (the last
+        /// row was bought, or the window shrank) moves to the last row there is, or to the open tab.
+        /// From an empty slot A did nothing and up and down could not leave.</summary>
+        private void RepairRowSnap()
+        {
+            if (!Game1.options.snappyMenus || !Game1.options.gamepadControls || currentlySnappedComponent == null)
+                return;
+            int slot = currentlySnappedComponent.myID - RowIdBase;
+            if (slot < 0 || slot >= RowSlotIdSpan)
+                return;
+            int last = Math.Min(VisibleRows(out _, out _).Count, _rowSlots.Count) - 1;
+            if (slot <= last && getComponentWithID(RowIdBase + slot) == currentlySnappedComponent)
+                return;
+            if (last >= 0) currentlySnappedComponent = getComponentWithID(RowIdBase + Math.Min(slot, last));
+            else snapToDefaultClickableComponent();
+            snapCursorToCurrentSnappedComponent();
         }
 
         /// <summary>Debug (tly_openshop &lt;tab&gt; [hoverRow] [scroll]): show a tab, optionally scrolled, and

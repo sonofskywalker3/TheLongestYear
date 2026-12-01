@@ -52,13 +52,22 @@ namespace TheLongestYear.UI
         /// left to their own tabs: this tab is what is left to buy.</summary>
         private List<ShrineRow> PinnedRows()
         {
+            // Drawing asks up to three times a frame (tab count, list, empty note); one walk of the
+            // catalog per tick serves them all. A purchase or a pin toggle drops it at once.
+            if (_pinnedRowsTick == Game1.ticks && _pinnedRowsCache != null)
+                return _pinnedRowsCache;
             var rows = new List<ShrineRow>();
             foreach (UpgradeCategory category in (UpgradeCategory[])System.Enum.GetValues(typeof(UpgradeCategory)))
                 foreach (ShrineRow row in CategoryRows(category, everyRow: false))
                     if (IsPinned(row))
                         rows.Add(row);
+            _pinnedRowsTick = Game1.ticks;
+            _pinnedRowsCache = rows;
             return rows;
         }
+
+        private int _pinnedRowsTick = -1;
+        private List<ShrineRow> _pinnedRowsCache;
 
         /// <summary>The number on the Pinned tab: pinned upgrades left to buy.</summary>
         private string PinnedTabCount() => PinnedRows().Count.ToString();
@@ -105,6 +114,7 @@ namespace TheLongestYear.UI
         {
             if (row.Def == null || !_pins.TryToggle(_store.State, row.Def.Id))
                 return;
+            _pinnedRowsTick = -1;
             _monitor.Log($"Upgrade menu: {(IsPinned(row) ? "pinned" : "unpinned")} '{PinnedKeeps.ChainRoot(row.Def.Id)}'.", LogLevel.Trace);
             FollowRow(row.Def.Id, moveSnap);
         }
