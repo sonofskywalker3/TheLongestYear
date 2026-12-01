@@ -17,10 +17,14 @@ namespace TheLongestYear.Loop
     /// Two of the mods also hold the progress in memory and write it back on the next save, so
     /// removing the keys alone would be undone:
     ///  - Simple Skills Extended 2 caches each local player's record in <c>Progress.Cache</c>
-    ///    (cleared by the mod only on return to title) and serializes it on Saving.
+    ///    (cleared by the mod only on return to title) and serializes it on Saving. A player whose
+    ///    record failed to read sits in <c>Progress.Blocked</c> until return to title; the record is
+    ///    gone now, so that is cleared too.
     ///  - Vanilla Plus Professions keeps the count in <c>TalentCore.TalentCoreEntry.Value.TalentPointCount</c>,
     ///    ADDS the stored count to it on every SaveLoaded (SMAPI raises that again after the rewind),
-    ///    and stores it on DayEnding.
+    ///    and stores it only on DayEnding. So the new count goes into the stored key and the one in
+    ///    memory is zeroed: the SaveLoaded after this reload adds the two, and a player who quits
+    ///    before the first night still has the points on the next load.
     /// Apex Mastery reads the farmer's mod data every time, so the keys are all it has.
     ///
     /// Local player only and fail open, like <see cref="SpaceCoreSkillReset"/>: each step is isolated,
@@ -37,6 +41,7 @@ namespace TheLongestYear.Loop
             (SkillModProgress.SimpleMasteryExpansionModId, "SimpleMasteryExpansion.Progress"),
         };
         private const string ProgressCacheField = "Cache";
+        private const string ProgressBlockedField = "Blocked";
 
         private const string VppTalentCoreType = "VanillaPlusProfessions.Talents.TalentCore";
 
@@ -92,10 +97,15 @@ namespace TheLongestYear.Loop
                     continue;
                 try
                 {
-                    if (AccessTools.Field(AccessTools.TypeByName(typeName), ProgressCacheField)?.GetValue(null) is IDictionary cache)
+                    Type progress = AccessTools.TypeByName(typeName);
+                    if (AccessTools.Field(progress, ProgressCacheField)?.GetValue(null) is IDictionary cache)
                     {
                         dropped += cache.Count;
                         cache.Clear();
+                        // Best effort: a HashSet of player ids, cleared through its own method.
+                        object blocked = AccessTools.Field(progress, ProgressBlockedField)?.GetValue(null);
+                        if (blocked != null)
+                            AccessTools.Method(blocked.GetType(), "Clear")?.Invoke(blocked, null);
                     }
                     else
                     {
@@ -132,9 +142,10 @@ namespace TheLongestYear.Loop
                 {
                     p.farmingLevel.Value, p.fishingLevel.Value, p.foragingLevel.Value, p.miningLevel.Value, p.combatLevel.Value,
                 });
-                // The count in memory is the whole answer: the stored key is gone, so the SaveLoaded
-                // after this reload adds nothing, and the mod writes this count back on DayEnding.
-                count.SetValue(entry, points);
+                // Stored, not in memory: the SaveLoaded after this reload adds the stored count to the
+                // one in memory, and the save that follows the rewind then holds it.
+                count.SetValue(entry, 0);
+                p.modData[SkillModProgress.VppTalentPointsKey] = points.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 (AccessTools.Field(core, "DisabledTalents")?.GetValue(null) as IList)?.Clear();
                 return points;
             }
