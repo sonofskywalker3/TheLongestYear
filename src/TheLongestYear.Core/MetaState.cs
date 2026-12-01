@@ -53,6 +53,11 @@ public sealed class MetaState
     /// </summary>
     public List<string> AnimalSpeciesEverOwned { get; set; } = new();
 
+    /// <summary>Ring id (unqualified, "517") to the <see cref="CompletedResets"/> value of the loop
+    /// the ring was first seen in the inventory or a ring slot. A ring power is sold from the loop
+    /// after that one (<see cref="RingPowers.IsUnlocked"/>). Only rings that have a power are kept.</summary>
+    public Dictionary<string, int> RingsFirstOwnedLoop { get; set; } = new();
+
     /// <summary>
     /// Number of completed resets in this playthrough. Incremented inside
     /// WorldResetService.PerformReset (Plan 06A). Backs the season:&lt;n&gt; meta-requirement

@@ -15,19 +15,29 @@ public enum BoostId
     SpringReturns, SummerReturns, FallReturns,
     Haggler, FastFriends, IronLungs, SneakPeek,
     CrashCourse, ElevatorPass,
+    ResidualLuminance, ResidualMagnetism, ResidualFortune, ResidualCharm,
+    ResidualForce, ResidualGuard, ResidualFocus, ResidualEdge, ResidualHaste, ResidualFury,
+    ResidualShell, ResidualWard, ResidualValor, ResidualThirst, ResidualSavagery, ResidualBlast,
+    ResidualGrace, ResidualResolve, ResidualThorns,
 }
 
 /// <summary>Static catalog entry for one boost. Display strings are i18n keys rendered mod-side.</summary>
 /// <param name="Cost">Opening bid in JP; 0 for the computed rows (see BoostPricing).</param>
 /// <param name="ModifierId">Theme-modifier id this boost stacks onto (reuse rows); null for new effects.</param>
+/// <param name="RingId">Unqualified id of the vanilla ring a ring power stands in for; null for every other boost.</param>
 public sealed record BoostDefinition(
-    BoostId Id, long Cost, BoostDuration Duration, string NameKey, string DescKey, string? ModifierId = null);
+    BoostId Id, long Cost, BoostDuration Duration, string NameKey, string DescKey, string? ModifierId = null,
+    string? RingId = null);
 
 /// <summary>The full, fixed roster (spec 1.1). Prices are Jeff's opening bids.</summary>
 public static class BoostCatalog
 {
     private static BoostDefinition Row(BoostId id, long cost, BoostDuration d, string snake, string? modifier = null)
         => new(id, cost, d, $"boost.{snake}.name", $"boost.{snake}.desc", modifier);
+
+    /// <summary>A ring power: the effect of one vanilla ring for the rest of the loop (see <see cref="RingPowers"/>).</summary>
+    private static BoostDefinition RingRow(BoostId id, long cost, string snake, string ringId)
+        => new(id, cost, BoostDuration.Loop, $"boost.{snake}.name", $"boost.{snake}.desc", RingId: ringId);
 
     public static readonly IReadOnlyList<BoostDefinition> All = new List<BoostDefinition>
     {
@@ -54,6 +64,25 @@ public static class BoostCatalog
         Row(BoostId.SneakPeek,     100, BoostDuration.Season,  "sneak_peek"),
         Row(BoostId.CrashCourse,   0,   BoostDuration.Loop,    "crash_course"),
         Row(BoostId.ElevatorPass,  0,   BoostDuration.Loop,    "elevator_pass"),
+        RingRow(BoostId.ResidualLuminance,  200, "residual_luminance",  "517"),
+        RingRow(BoostId.ResidualMagnetism,  200, "residual_magnetism",  "519"),
+        RingRow(BoostId.ResidualFortune,    300, "residual_fortune",    "859"),
+        RingRow(BoostId.ResidualCharm,      400, "residual_charm",      "520"),
+        RingRow(BoostId.ResidualForce,      150, "residual_force",      "529"),
+        RingRow(BoostId.ResidualGuard,      150, "residual_guard",      "530"),
+        RingRow(BoostId.ResidualFocus,      150, "residual_focus",      "531"),
+        RingRow(BoostId.ResidualEdge,       150, "residual_edge",       "532"),
+        RingRow(BoostId.ResidualHaste,      150, "residual_haste",      "533"),
+        RingRow(BoostId.ResidualFury,       150, "residual_fury",       "534"),
+        RingRow(BoostId.ResidualShell,      200, "residual_shell",      "810"),
+        RingRow(BoostId.ResidualWard,       200, "residual_ward",       "887"),
+        RingRow(BoostId.ResidualValor,      250, "residual_valor",      "521"),
+        RingRow(BoostId.ResidualThirst,     250, "residual_thirst",     "522"),
+        RingRow(BoostId.ResidualSavagery,   250, "residual_savagery",   "523"),
+        RingRow(BoostId.ResidualBlast,      250, "residual_blast",      "811"),
+        RingRow(BoostId.ResidualGrace,      250, "residual_grace",      "524"),
+        RingRow(BoostId.ResidualResolve,    200, "residual_resolve",    "525"),
+        RingRow(BoostId.ResidualThorns,     250, "residual_thorns",     "839"),
     };
 
     public static BoostDefinition Get(BoostId id)
@@ -90,6 +119,8 @@ public static class BoostPurchase
     public static Result StateOf(MetaState meta, RunState run, BoostId id, BoostContext ctx)
     {
         BoostDefinition def = BoostCatalog.Get(id);
+        // A ring power is sold only once its ring was owned in an earlier loop.
+        if (def.RingId != null && !RingPowers.IsUnlocked(meta, def.RingId)) return Result.NotAvailable;
         if (!Available(run, id, ctx)) return Result.NotAvailable;
         if (Collides(run, def, ctx.DayOfYear)) return Result.AlreadyActive;
         if (meta.JunimoPoints < BoostPricing.CostOf(def, run, ctx)) return Result.NotEnoughJp;
