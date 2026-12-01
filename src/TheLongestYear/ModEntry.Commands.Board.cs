@@ -216,6 +216,17 @@ namespace TheLongestYear
             if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
 
             NetWorldState ws = Game1.netWorldState.Value;
+            if (args.Length > 0 && args[0] == "shrineon")
+            {
+                // Debug: the state a night leaves after both Shrines of Challenge are switched on
+                // (Game1.cs:7844-7870), plus one pending toggle, for smoking the rewind's reset.
+                Game1.player.team.mineShrineActivated.Value = true;
+                Game1.player.team.skullShrineActivated.Value = true;
+                Game1.player.team.toggleMineShrineOvernight.Value = true;
+                ws.MinesDifficulty = 1;
+                ws.SkullCavesDifficulty = 1;
+                StardewValley.Locations.MineShaft.permanentMineChanges[10] = new StardewValley.Locations.MineInfo();
+            }
             Quest quest = ws.QuestOfTheDay;
             StardewValley.Object dish = ws.DishOfTheDay;
 

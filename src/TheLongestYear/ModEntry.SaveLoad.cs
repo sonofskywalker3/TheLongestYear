@@ -58,6 +58,8 @@ namespace TheLongestYear
             // save (CustomSkillKeeps). Before any early return, so a save without SpaceCore drops the
             // rows a previous save added.
             this.LoadCustomSkillKeeps();
+            // The same for every book another mod adds (CustomBookKeeps).
+            this.LoadCustomBookKeeps();
 
             // Cleared until _meta.Load() runs below, so the early-return paths leave OnSaving inert
             // (it must not persist empty defaults over the player's banked progression).

@@ -497,4 +497,71 @@ public class UpgradeCatalogCustomSkillRowsTests
         Assert.Null(UpgradeCatalog.TryGet("keep_modskill_moonslime_cooking_level_1"));
         Assert.Empty(KeepLadder.Tiers("keep_modskill_moonslime_cooking_level_1"));
     }
+
+    [Fact]
+    public void Custom_book_rows_follow_the_vanilla_book_keeps_beside_custom_skill_rows_until_cleared()
+    {
+        var skills = CustomSkillKeeps.Assign(new[] { new CustomSkillInfo("moonslime.Cooking", "Cooking", new[] { 1 }, new int[0]) });
+        var books = CustomBookKeeps.Select(new[]
+        {
+            new KeyValuePair<string, int>("Author.Mod_BookOfTides", CustomBookKeeps.BookCategory),
+            new KeyValuePair<string, int>("Author.Mod_Hat", -95),
+        });
+        int before = UpgradeCatalog.All.Count;
+        try
+        {
+            UpgradeCatalog.SetCustomSkillRows(CustomSkillKeeps.Rows(skills));
+            UpgradeCatalog.SetCustomBookRows(CustomBookKeeps.Rows(books));
+
+            var ids = UpgradeCatalog.All.Select(u => u.Id).ToList();
+            Assert.Equal(before + 2, ids.Count);
+            Assert.Equal("keep_modbook_author_mod-5f-bookoftides", ids[ids.IndexOf(BookKeepTable.Entries[^1].UpgradeId) + 1]);
+            Assert.Equal("keep_modskill_moonslime_cooking_level_1", ids[ids.IndexOf("keep_combat_level_10") + 1]);
+
+            UpgradeDefinition row = UpgradeCatalog.TryGet("keep_modbook_author_mod-5f-bookoftides")!;
+            Assert.Equal(UpgradeCategory.Carryover, row.Category);
+            Assert.Equal(CustomBookKeeps.Cost, row.Cost);
+            Assert.Null(row.PrerequisiteId);
+            // The reach is the vanilla book reach keyed by the item id, the stat the game sets on reading.
+            RunReachRequirement reach = RunReachRequirement.Parse(row.RunReachRequirement)!;
+            Assert.Equal(BookKeepTable.ReachMetric, reach.Metric);
+            Assert.Equal("Author.Mod_BookOfTides", reach.Key);
+
+            // Clearing one group leaves the other in place.
+            UpgradeCatalog.SetCustomSkillRows(System.Array.Empty<UpgradeDefinition>());
+            Assert.NotNull(UpgradeCatalog.TryGet("keep_modbook_author_mod-5f-bookoftides"));
+        }
+        finally
+        {
+            UpgradeCatalog.SetCustomSkillRows(System.Array.Empty<UpgradeDefinition>());
+            UpgradeCatalog.SetCustomBookRows(System.Array.Empty<UpgradeDefinition>());
+        }
+        Assert.Equal(before, UpgradeCatalog.All.Count);
+    }
+
+    [Theory]
+    [InlineData("Author.Mod_BookOfTides", -102, true)]
+    // Not in the book category.
+    [InlineData("Author.Mod_BookOfTides", -103, false)]
+    [InlineData("Author.Mod_Hat", 0, false)]
+    // Vanilla books: their own rows, or not powers.
+    [InlineData("Book_Speed", -102, false)]
+    [InlineData("Book_QueenOfSauce", -102, false)]
+    [InlineData("PurpleBook", -102, false)]
+    [InlineData("SkillBook_2", -102, false)]
+    // An id the reach format cannot carry.
+    [InlineData("Author:Book", -102, false)]
+    [InlineData("", -102, false)]
+    public void IsCustomBook_takes_only_other_mods_power_books(string itemId, int category, bool expected)
+        => Assert.Equal(expected, CustomBookKeeps.IsCustomBook(itemId, category));
+
+    [Fact]
+    public void A_kept_custom_book_is_in_the_baselines_book_stats_only_while_the_book_exists()
+    {
+        var meta = new MetaState();
+        meta.OwnedUpgrades.Add(CustomBookKeeps.KeepId("Author.Mod_BookOfTides"));
+        Assert.Equal(new[] { "Author.Mod_BookOfTides" },
+            CustomBookKeeps.KeptStats(meta, new[] { "Author.Mod_BookOfTides", "Author.Mod_Unowned" }));
+        Assert.Empty(CustomBookKeeps.KeptStats(meta, new string[0]));
+    }
 }

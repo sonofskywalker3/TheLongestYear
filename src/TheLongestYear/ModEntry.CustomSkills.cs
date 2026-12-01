@@ -19,6 +19,27 @@ namespace TheLongestYear
             UpgradeCatalog.SetCustomSkillRows(CustomSkillKeeps.Rows(entries));
         }
     
+        /// <summary>Find the books other mods add in the loaded object data and give each its shrine
+        /// keep row (CustomBookKeeps). Runs on every SaveLoaded; with no such book the rows a previous
+        /// save added are cleared.</summary>
+        private void LoadCustomBookKeeps()
+        {
+            IReadOnlyList<string> books = System.Array.Empty<string>();
+            try
+            {
+                if (Game1.objectData != null)
+                    books = CustomBookKeeps.Select(Game1.objectData.Select(o => new KeyValuePair<string, int>(o.Key, o.Value.Category)));
+            }
+            catch (System.Exception ex)
+            {
+                this.Monitor.Log($"Could not read other mods' books for the shrine keeps: {ex.Message}", LogLevel.Warn);
+            }
+            CustomBookKeeps.SetCurrent(books);
+            UpgradeCatalog.SetCustomBookRows(CustomBookKeeps.Rows(books));
+            if (books.Count > 0)
+                this.Monitor.Log($"Shrine keeps added for {books.Count} book(s) from other mods: {string.Join(", ", books)}.", LogLevel.Trace);
+        }
+
         /// <summary>tly_xp's SpaceCore part: each custom skill's level, XP, its kept level and which of
         /// its professions the player has; with "&lt;skillId&gt; &lt;amount&gt;", adds that XP first (debug).</summary>
         private void LogCustomSkillXp(Farmer p, string[] args)

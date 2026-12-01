@@ -265,13 +265,21 @@ namespace TheLongestYear
                 var sb = new System.Text.StringBuilder("tly_readbook: ");
                 foreach (BookKeep book in BookKeepTable.Entries)
                     sb.Append(book.StatKey).Append('=').Append(p.stats.Get(book.StatKey)).Append(' ');
+                foreach (string modBook in CustomBookKeeps.Current)
+                    sb.Append(modBook).Append('=').Append(p.stats.Get(modBook)).Append(' ');
                 this.Monitor.Log(sb.ToString().TrimEnd(), LogLevel.Info);
                 return;
             }
             string key = args[0];
+            if (CustomBookKeeps.Current.Contains(key))
+            {
+                p.stats.Set(key, 1);
+                this.Monitor.Log($"tly_readbook: {key}=1 (mod book; buy {CustomBookKeeps.KeepId(key)} at the shrine or via tly_buyupgrade).", LogLevel.Info);
+                return;
+            }
             if (!key.StartsWith(BookKeepTable.StatKeyPrefix, System.StringComparison.Ordinal))
             {
-                this.Monitor.Log($"tly_readbook: '{key}' is not a Book_* stat key.", LogLevel.Warn);
+                this.Monitor.Log($"tly_readbook: '{key}' is not a Book_* stat key or a mod book on this save.", LogLevel.Warn);
                 return;
             }
             p.stats.Set(key, 1);
