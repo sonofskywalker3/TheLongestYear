@@ -389,7 +389,9 @@ namespace TheLongestYear
             _boostPurchases.Bought = id =>
             {
                 if (TheLongestYear.Core.PastSeasonBoosts.SeasonOf(id) != null) _pastSeasonSpawns.Refresh(TodayDayOfYear());
+                if (BoostCatalog.Get(id).RingId != null) TheLongestYear.Loop.RingPowerService.Refresh();
             };
+            TheLongestYear.Loop.RingPowerService.Attach(this.Monitor, () => _meta?.Run);
             _planningShrine.AttachBoosts(() => _meta.Run, (id, skill) =>
             {
                 BoostPurchase.Result result = _boostPurchases.TryBuy(id, skill);

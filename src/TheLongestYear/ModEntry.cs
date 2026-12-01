@@ -374,6 +374,14 @@ namespace TheLongestYear
             helper.Events.Player.Warped += TheLongestYear.Loop.WillyRodQuest.OnWarped;
             // Festival memories: the golden pumpkin is seen as it lands in the inventory (no chest patch).
             helper.Events.Player.InventoryChanged += TheLongestYear.Loop.FestivalMemoryRecorder.OnInventoryChanged;
+            // Ring powers: a ring is noted the moment it lands in the inventory, so one sold the same day counts.
+            helper.Events.Player.InventoryChanged += (_, e) =>
+            {
+                if (e.IsLocalPlayer && RunActivation.IsActive && _meta != null)
+                    TheLongestYear.Loop.RingOwnershipRecorder.RecordItems(_meta.State, e.Added, this.Monitor);
+            };
+            // Ring powers in effect follow ring swaps and warps, and move the Glow Ring's light.
+            helper.Events.GameLoop.UpdateTicked += (_, _) => TheLongestYear.Loop.RingPowerService.Tick();
             helper.Events.GameLoop.SaveCreating += this.OnSaveCreating;
             helper.Events.GameLoop.ReturnedToTitle += this.OnReturnedToTitle;
             helper.Events.GameLoop.Saving += this.OnSaving;
@@ -669,6 +677,7 @@ namespace TheLongestYear
         {
             if (!RunActivation.IsActive) return;
             TheLongestYear.Loop.AnimalSpeciesRecorder.Record(_meta.State, this.Monitor);
+            TheLongestYear.Loop.RingOwnershipRecorder.RecordHeld(_meta.State, Game1.player, this.Monitor);
             ReclassifyIfBoardChanged();
             _onboardingMail?.OnDayStarted();
             // Before the run controller (it reads the game's date, see the method), but told about a
@@ -682,6 +691,8 @@ namespace TheLongestYear
             // After the run controller: it syncs Run.Season/DayOfMonth to the new day, and the
             // boosts' "today" (expiry, lucky day, buffs) is read from the run's calendar.
             _boostEffects?.OnDayStarted();
+            // After the prune: the ring powers still running today, none on the morning after a rewind.
+            TheLongestYear.Loop.RingPowerService.Refresh();
             _witness?.OnDayStarted();
             // A darkened slot the player filled again loses its mark (designer, 2026-10-08).
             TheLongestYear.Core.Sabotage.DarkenedSlots.ClearFilled(_meta.Run?.DarkenedSlots, (bundle, slot) =>
