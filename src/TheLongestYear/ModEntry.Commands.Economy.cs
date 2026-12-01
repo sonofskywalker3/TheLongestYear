@@ -446,6 +446,21 @@ namespace TheLongestYear
             this.LogCustomSkillXp(p, args);
         }
 
+        /// <summary>Diagnostics only: the farmer's mod data, where other mods keep per-player state
+        /// (SkillModProgress lists the keys the rewind clears).</summary>
+        private void CmdModData(string command, string[] args)
+        {
+            if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
+            const int MaxValueLength = 120;
+            string prefix = args.Length > 0 ? args[0] : "";
+            var rows = Game1.player.modData.Pairs
+                .Where(kv => kv.Key.StartsWith(prefix, System.StringComparison.OrdinalIgnoreCase))
+                .OrderBy(kv => kv.Key, System.StringComparer.Ordinal).ToList();
+            this.Monitor.Log($"tly_moddata: {rows.Count} farmer mod data key(s)" + (prefix.Length > 0 ? $" starting '{prefix}'" : "") + ".", LogLevel.Info);
+            foreach (var kv in rows)
+                this.Monitor.Log($"tly_moddata: {kv.Key} = {(kv.Value.Length > MaxValueLength ? kv.Value.Substring(0, MaxValueLength) + "..." : kv.Value)}", LogLevel.Info);
+        }
+
         private void CmdHold(string command, string[] args)
         {
             if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }

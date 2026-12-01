@@ -44,6 +44,10 @@ namespace TheLongestYear.Loop
         /// Null when unwired.</summary>
         public System.Action<Farmer> ResetOtherModProgress { get; set; }
 
+        /// <summary>Clears skill mods' progress kept on the farmer (SkillModRewind). Runs after the
+        /// kept skill levels are back. Null when unwired.</summary>
+        public System.Action<Farmer> ResetSkillModProgress { get; set; }
+
         /// <summary>Farmer.activeDialogueEvents key that makes every villager use their
         /// "Introduction" dialogue on first contact (vanilla Farmer ctor, Farmer.cs:2029).</summary>
         private const string IntroductionDialogueKey = "Introduction";
@@ -200,6 +204,10 @@ namespace TheLongestYear.Loop
                 p.experiencePoints[skillIndex] = Farmer.getBaseExperienceForLevel(level);
                 SetSkillLevel(p, skillIndex, level);
             }
+
+            // Skill mods that keep their levels and points on the farmer (Simple Skills Extended 2,
+            // Apex Mastery, Vanilla Plus Professions) rewind with the vanilla skills.
+            ResetSkillModProgress?.Invoke(p);
 
             // Mastery — permanent floor from Keep Mastery. Set the global MasteryExp stat to the
             // threshold for the kept level so MasteryTrackerMenu.getCurrentMasteryLevel() reports it.
