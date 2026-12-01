@@ -41,7 +41,9 @@ namespace TheLongestYear.UI
             // Reserve space for the reroll debug button row below preview rows / cards — only when
             // the button is enabled (Randomizer Rerolls is not Off; off by default).
             int rerollBlock = (_rand.Rerolls != RerollMode.Off) ? RerollButtonHeight + 24 : 0;
-            height = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            FitShortBand(heightWithoutShortBand);
+            height = heightWithoutShortBand + ShortBandHeight();
 
             xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
             yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
@@ -70,7 +72,10 @@ namespace TheLongestYear.UI
 
             int rowX = xPositionOnScreen + PanelPadding;
             int rowWidth = width - (PanelPadding * 2);
-            int rowY = cardsY + CardHeight + PanelPadding;
+            // The bundles still short for the season sit straight under the cards; everything below moves down.
+            LayoutShortBundles(cardsY + CardHeight);
+            int belowCards = cardsY + CardHeight + ShortBandHeight();
+            int rowY = belowCards + PanelPadding;
 
             // Weather is now a non-interactive calendar block (day-number row + icon row), matching
             // the planning-shrine board — not stacked text rows. Reserve its strip, then cart rows
@@ -115,7 +120,7 @@ namespace TheLongestYear.UI
 
             // The focus cards: beside the weather calendar, or in their own band under the cards
             // (after the calendar and any cart rows when those are drawn).
-            LayoutFocusStrip(_weatherSageSlots > 0 || _cartPreviewSlots > 0 ? rowY : cardsY + CardHeight + FocusBandGap);
+            LayoutFocusStrip(_weatherSageSlots > 0 || _cartPreviewSlots > 0 ? rowY : belowCards + FocusBandGap);
 
             // Reroll debug button — centred horizontally, sits in the bottom strip of the
             // panel just above its border. Lets the playtester cycle through theme offers

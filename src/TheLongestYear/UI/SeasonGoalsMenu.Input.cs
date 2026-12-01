@@ -73,7 +73,8 @@ namespace TheLongestYear.UI
             if (LoweredAsk.ForItem(LoweredAsk.WeekSlots(_run), e.Bundle.BundleIndex, itemId, quality, stack) is int full)
                 qty += Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
             string qStr = QualityTags.For(quality);
-            return (probe?.DisplayName ?? itemId) + qty + qStr;
+            return (probe?.DisplayName ?? itemId) + qty + qStr
+                + (IsThisWeeksGoal(e, k) ? "\n" + Strings.Get("menu.goals.week-goal") : "");
         }
 
         public override void receiveLeftClick(int x, int y, bool playSound = true)

@@ -54,6 +54,7 @@ namespace TheLongestYear.UI
             DrawCard(b, _leftCard, _offer.Count > 0 ? (Theme?)_offer[0] : null, _leftBonus, _leftBonusBounds, LeftSlot);
             DrawCard(b, _rightCard, _offer.Count > 1 ? (Theme?)_offer[1] : null, _rightBonus, _rightBonusBounds, RightSlot);
 
+            DrawShortBundles(b);
             DrawWeatherCalendar(b);
             DrawFocusStrip(b);
             for (int i = 0; i < _cartRows.Count; i++)
