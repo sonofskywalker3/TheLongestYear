@@ -37,7 +37,36 @@ namespace TheLongestYear.Donations
 
         /// <summary>Runs the live purchase hooks for an upgrade granted outside this service (a
         /// focus card), so it takes effect the same way a shrine purchase does.</summary>
-        public void NotifyPurchased(string id) => Purchased?.Invoke(id);
+        public void NotifyPurchased(string id)
+        {
+            // A focus card can build on the last shrine purchase (it grants the rungs above it), so
+            // that purchase can no longer be taken back on its own.
+            LastPurchase = null;
+            Purchased?.Invoke(id);
+        }
+
+        /// <summary>The last shrine purchase of this visit, while it can still be undone. The shrine
+        /// forgets it when it opens and when it closes.</summary>
+        public UpgradePurchase.Receipt LastPurchase { get; private set; }
+
+        public void ForgetLastPurchase() => LastPurchase = null;
+
+        public bool CanUndoLastPurchase => UpgradePurchase.CanUndo(_store.State, LastPurchase);
+
+        /// <summary>Take back the last purchase for the JP it cost. Returns the refunded upgrade's id,
+        /// or null when there is nothing to undo. The live purchase hooks run again so anything
+        /// refreshed for the purchase is refreshed without it.</summary>
+        public string UndoLastPurchase()
+        {
+            UpgradePurchase.Receipt receipt = LastPurchase;
+            if (!UpgradePurchase.Undo(_store.State, receipt))
+                return null;
+            LastPurchase = null;
+            Game1.playSound("coin");
+            _monitor.Log($"Undid the purchase of '{receipt.UpgradeId}': refunded {receipt.Paid} JP. JP {_store.State.JunimoPoints}.", LogLevel.Info);
+            Purchased?.Invoke(receipt.UpgradeId);
+            return receipt.UpgradeId;
+        }
 
         /// <summary>Attempt to buy by id. Returns the rule's result so the caller can react.</summary>
         public UpgradePurchase.PurchaseResult TryPurchase(string upgradeId)
@@ -48,7 +77,10 @@ namespace TheLongestYear.Donations
             UpgradePurchase.PurchaseResult result = UpgradePurchase.TryPurchase(_store.State, def, PriceFactor);
             LogResult(upgradeId, def, result, charged);
             if (result == UpgradePurchase.PurchaseResult.Success)
+            {
+                LastPurchase = new UpgradePurchase.Receipt(def.Id, charged);
                 Purchased?.Invoke(def.Id);
+            }
             return result;
         }
 

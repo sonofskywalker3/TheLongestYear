@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace TheLongestYear.Core;
 
 /// <summary>
@@ -55,5 +57,33 @@ public static class UpgradePurchase
         state.JunimoPoints -= cost;
         state.OwnedUpgrades.Add(definition.Id);
         return PurchaseResult.Success;
+    }
+
+    /// <summary>What a purchase took, kept so it can be undone: the upgrade and the JP paid for it
+    /// (the price can move once it is owned, so the refund is what was paid).</summary>
+    public sealed record Receipt(string UpgradeId, long Paid);
+
+    /// <summary>Upgrades handed over the moment they are bought (a Circle of Warding is placed in the
+    /// inventory on the spot), so a refund would leave the item behind.</summary>
+    private const string HandedOverOnPurchasePrefix = "ward_circle_";
+
+    /// <summary>True when <paramref name="receipt"/>'s purchase can be taken back (Nijah, Nexus posts
+    /// 2026-11-20: a mis-click at the shrine; Jeff 2026-12-01): it is still owned, nothing owned was
+    /// bought on top of it, and it was not handed over on the spot.</summary>
+    public static bool CanUndo(MetaState state, Receipt? receipt)
+        => receipt != null
+           && state.HasUpgrade(receipt.UpgradeId)
+           && !receipt.UpgradeId.StartsWith(HandedOverOnPurchasePrefix, System.StringComparison.Ordinal)
+           && !UpgradeCatalog.All.Any(u => u.PrerequisiteId == receipt.UpgradeId && state.HasUpgrade(u.Id));
+
+    /// <summary>Take the purchase back: the upgrade is no longer owned and the JP paid returns.
+    /// False, and nothing changes, when <see cref="CanUndo"/> is false.</summary>
+    public static bool Undo(MetaState state, Receipt? receipt)
+    {
+        if (!CanUndo(state, receipt))
+            return false;
+        state.OwnedUpgrades.Remove(receipt!.UpgradeId);
+        state.JunimoPoints += receipt.Paid;
+        return true;
     }
 }

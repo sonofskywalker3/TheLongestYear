@@ -106,6 +106,7 @@ namespace TheLongestYear.UI
             _purchases = purchases;
             _focus = focus;
             _banishRows = banishRows;
+            _purchases.ForgetLastPurchase();   // an undo belongs to one visit
             RefreshFocusCards();
 
             // #3 diagnostic: dump what the live tool reach sees the instant the spend shrine opens
@@ -205,6 +206,7 @@ namespace TheLongestYear.UI
             };
 
             _affordableToggle = BuildAffordableToggle(listX, listWidth, listY - HeaderBandHeight);
+            _undoButton = BuildUndoButton(listY - HeaderBandHeight);
 
             this.initializeUpperRightCloseButton();
 
@@ -217,6 +219,8 @@ namespace TheLongestYear.UI
             allClickableComponents.Add(_scrollUp);
             allClickableComponents.Add(_scrollDown);
             allClickableComponents.Add(_affordableToggle);
+            allClickableComponents.Add(_undoButton);
+            LinkUndoButton();
             if (upperRightCloseButton != null)
                 allClickableComponents.Add(upperRightCloseButton);
 
@@ -249,6 +253,11 @@ namespace TheLongestYear.UI
                 y = _rowSlots[_debugHoverRow].bounds.Center.Y;
             }
 
+            if (UndoShown && _undoButton.containsPoint(x, y))
+            {
+                _hoverText = UndoHoverText();
+                return;
+            }
             IReadOnlyList<ShrineRow> rows = VisibleRows(out _, out _);
             for (int i = 0; i < rows.Count; i++)
             {
@@ -292,6 +301,7 @@ namespace TheLongestYear.UI
             if (_scrollUp.containsPoint(x, y)) { Scroll(-1); return; }
             if (_scrollDown.containsPoint(x, y)) { Scroll(+1); return; }
             if (_affordableToggle.containsPoint(x, y)) { ToggleAffordableOnly(); return; }
+            if (UndoShown && _undoButton.containsPoint(x, y)) { UndoLastPurchase(); return; }
 
             IReadOnlyList<ShrineRow> rows = VisibleRows(out _, out _);
             for (int i = 0; i < rows.Count; i++)
@@ -339,10 +349,16 @@ namespace TheLongestYear.UI
                 ToggleAffordableOnly();
                 return;
             }
+            if (b == Microsoft.Xna.Framework.Input.Buttons.RightTrigger)
+            {
+                UndoLastPurchase();
+                return;
+            }
             if (b == Microsoft.Xna.Framework.Input.Buttons.A && currentlySnappedComponent != null)
             {
                 int id = currentlySnappedComponent.myID;
                 if (id == AffordableToggleId) { ToggleAffordableOnly(); return; }
+                if (id == UndoButtonId) { UndoLastPurchase(); return; }
                 if (id >= TabIdBase && id < TabIdBase + CategoryCount) { SetActiveCategory((UpgradeCategory)(id - TabIdBase)); return; }
                 if (id == PinnedTabId) { ShowPinnedTab(); return; }
                 if (id == ScrollUpId) { Scroll(-1); return; }
@@ -380,6 +396,7 @@ namespace TheLongestYear.UI
             _pinnedRowsTick = -1;
             ClampScroll();
             RepairRowSnap();
+            LinkUndoButton();
         }
 
         /// <summary>With a controller, a snap left on a row slot that no longer holds a row (the last
@@ -532,6 +549,7 @@ namespace TheLongestYear.UI
                     !_pinnedTab && (UpgradeCategory)i == _activeCategory, TabCount((UpgradeCategory)i));
             TabStrip.DrawTab(b, _pinnedTabButton.bounds, Strings.Get("menu.shrine.tab.pinned"), _pinnedTab, PinnedTabCount());
             DrawHeaderBand(b);
+            DrawUndoButton(b);
 
 
             IReadOnlyList<ShrineRow> rows = VisibleRows(out int total, out int startIndex);

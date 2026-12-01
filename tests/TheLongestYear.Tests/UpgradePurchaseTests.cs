@@ -196,4 +196,37 @@ public class UpgradePurchaseTests
         // Four tools of four tiers, four trash cans, three rods.
         Assert.Equal(named.Length + 4 * 4 + 4 + 3, UpgradeCatalog.All.Count(d => LoanLock.Covers(d.Id)));
     }
+
+    [Fact]
+    public void Undo_takes_the_upgrade_back_for_what_was_paid_not_todays_price()
+    {
+        var state = new MetaState { JunimoPoints = 100 };
+        UpgradeDefinition def = UpgradeCatalog.TryGet("keep_farming_level_1")!;
+        long paid = UpgradePricing.EffectiveCost(def, 1.0, state);
+        Assert.Equal(UpgradePurchase.PurchaseResult.Success, UpgradePurchase.TryPurchase(state, def));
+        var receipt = new UpgradePurchase.Receipt(def.Id, paid);
+
+        Assert.True(UpgradePurchase.Undo(state, receipt));
+        Assert.False(state.HasUpgrade(def.Id));
+        Assert.Equal(100, state.JunimoPoints);
+        // Once undone there is nothing left to undo.
+        Assert.False(UpgradePurchase.Undo(state, receipt));
+        Assert.Equal(100, state.JunimoPoints);
+    }
+
+    [Fact]
+    public void Undo_is_refused_once_something_is_bought_on_top_and_for_an_item_handed_over()
+    {
+        var state = new MetaState { JunimoPoints = 100000 };
+        state.OwnedUpgrades.Add("keep_farming_level_1");
+        state.OwnedUpgrades.Add("keep_farming_level_2");
+        Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_1", 75)));
+        Assert.True(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt("keep_farming_level_2", 150)));
+
+        string circle = UpgradeCatalog.All.First(u => u.Id.StartsWith("ward_circle_")).Id;
+        state.OwnedUpgrades.Add(circle);
+        Assert.False(UpgradePurchase.CanUndo(state, new UpgradePurchase.Receipt(circle, 1)));
+        Assert.False(UpgradePurchase.CanUndo(state, null));
+        Assert.Equal(100000, state.JunimoPoints);
+    }
 }

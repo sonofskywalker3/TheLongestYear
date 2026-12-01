@@ -73,6 +73,8 @@ namespace TheLongestYear.UI
                     ? Strings.Get("narrate.on", new Dictionary<string, string> { ["name"] = name })
                     : Strings.Get("narrate.off", new Dictionary<string, string> { ["name"] = name });
             }
+            if (id == UndoButtonId)
+                return NarrationText.Sentences(Strings.Get("menu.shrine.undo"), UndoHoverText());
             if (id == ScrollUpId) return Strings.Get("narrate.shrine.scroll-up");
             if (id == ScrollDownId) return Strings.Get("narrate.shrine.scroll-down");
             if (focus == upperRightCloseButton) return Strings.Get("narrate.shrine.close");
