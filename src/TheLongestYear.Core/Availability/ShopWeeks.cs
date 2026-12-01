@@ -32,23 +32,35 @@ public sealed class ShopWeeks
     private readonly IReadOnlyDictionary<string, PlaceWeek> _weeks;
     private readonly IReadOnlySet<string> _unplaced;
     private readonly IReadOnlyDictionary<string, PlaceWeek> _shops;
+    private readonly IReadOnlyDictionary<string, IReadOnlyList<string>> _barterOnly;
 
     private ShopWeeks(IReadOnlyDictionary<string, PlaceWeek> weeks, IReadOnlySet<string> unplaced,
-        IReadOnlyDictionary<string, PlaceWeek> shops)
+        IReadOnlyDictionary<string, PlaceWeek> shops, IReadOnlyDictionary<string, IReadOnlyList<string>>? barterOnly = null)
     {
         _weeks = weeks;
         _unplaced = unplaced;
         _shops = shops;
+        _barterOnly = barterOnly ?? new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
     }
 
     /// <summary>The shop weeks and unplaced items as recorded (<see cref="Weeks"/>,
     /// <see cref="UnplacedItems"/>, <see cref="Shops"/>), for an offline rebuild of the availability
     /// inputs (<see cref="Lexicon.AvailabilityInputs"/>). Null unplaced = none; null shops = none.</summary>
     internal static ShopWeeks FromWeeks(IReadOnlyDictionary<string, PlaceWeek> weeks, IEnumerable<string>? unplaced = null,
-        IReadOnlyDictionary<string, PlaceWeek>? shops = null)
+        IReadOnlyDictionary<string, PlaceWeek>? shops = null,
+        IReadOnlyDictionary<string, IReadOnlyList<string>>? barterOnly = null)
         => new(new Dictionary<string, PlaceWeek>(weeks ?? throw new ArgumentNullException(nameof(weeks)), StringComparer.Ordinal),
             new HashSet<string>(unplaced ?? Array.Empty<string>(), StringComparer.Ordinal),
-            new Dictionary<string, PlaceWeek>(shops ?? new Dictionary<string, PlaceWeek>(), StringComparer.Ordinal));
+            new Dictionary<string, PlaceWeek>(shops ?? new Dictionary<string, PlaceWeek>(), StringComparer.Ordinal),
+            barterOnly == null ? null : new Dictionary<string, IReadOnlyList<string>>(barterOnly, StringComparer.Ordinal));
+
+    /// <summary>Items (normalized ids) a walkable shop hands over only in trade for another item
+    /// (ShopItemData.TradeItemId), with the items asked for, sorted: no placed shop, festival stall or
+    /// the cart sells them for money. They keep their <see cref="Weeks"/> entry, the week the shop
+    /// opens; whether the trade can be made is for the rule that reads this to decide, since only it
+    /// can date the item asked for. Sunberry Village's Lunar Bean seed costs one Moonberry, which
+    /// every year-1 route leaves to luck (mod-support work, 2026-12-01).</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<string>> BarterOnly => _barterOnly;
 
     /// <summary>Every item some walkable shop sells, with its earliest weeks. For the log and tests.</summary>
     public IReadOnlyDictionary<string, PlaceWeek> Weeks => _weeks;
@@ -96,6 +108,8 @@ public sealed class ShopWeeks
         var weeks = new Dictionary<string, PlaceWeek>(StringComparer.Ordinal);
         var unplaced = new HashSet<string>(StringComparer.Ordinal);
         var soldUndated = new HashSet<string>(StringComparer.Ordinal);
+        var soldForMoney = new HashSet<string>(StringComparer.Ordinal);
+        var trades = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);
         foreach (RawShopListing listing in listings)
         {
             if (listing == null || listing.IsRecipe || listing.LockedAfterYearOne || string.IsNullOrEmpty(listing.ItemId)) continue;
@@ -116,20 +130,34 @@ public sealed class ShopWeeks
             }
             // A year-1 source with no week of its own: a festival stall, the cart, or a random pick
             // (luck, even at a dated shop). It proves the item is not sold only outside year 1.
+            bool barter = !string.IsNullOrEmpty(listing.TradeItemId);
             if (!placed || listing.RandomPick)
             {
                 soldUndated.Add(id);
+                // A stall or the cart selling it for money is a way round the trade; a random pick is luck.
+                if (!barter && !listing.RandomPick) soldForMoney.Add(id);
                 continue;
             }
             weeks[id] = weeks.TryGetValue(id, out PlaceWeek? known) ? known.EarlierOf(week!) : week!;
+            if (!barter) soldForMoney.Add(id);
+            else
+            {
+                if (!trades.TryGetValue(id, out SortedSet<string>? asked))
+                    trades[id] = asked = new SortedSet<string>(StringComparer.Ordinal);
+                asked.Add(BundleParsing.NormalizeItemId(listing.TradeItemId!));
+            }
         }
         unplaced.ExceptWith(weeks.Keys);
         unplaced.ExceptWith(soldUndated);
+        var barterOnly = new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal);
+        foreach (KeyValuePair<string, SortedSet<string>> trade in trades)
+            if (!soldForMoney.Contains(trade.Key))
+                barterOnly[trade.Key] = new List<string>(trade.Value);
         var shops = new Dictionary<string, PlaceWeek>(StringComparer.Ordinal);
         foreach (KeyValuePair<string, PlaceWeek> shop in shopWeek)
             if ((flaggedShops == null || !flaggedShops.Contains(shop.Key)) && (festivalShops == null || !festivalShops.Contains(shop.Key)))
                 shops[shop.Key] = shop.Value;
-        return new ShopWeeks(weeks, unplaced, shops);
+        return new ShopWeeks(weeks, unplaced, shops, barterOnly);
     }
 
     /// <summary>The Traveling Cart's shop id. The cart stands in the Forest from year 1, but on two

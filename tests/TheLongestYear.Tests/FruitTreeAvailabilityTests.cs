@@ -282,6 +282,25 @@ public class CropSeedShopWeekTests
         Assert.Equal(1, CropForageAvailability.DeriveCrop(GoldCarrot, GoldCarrotCrop)!.EarliestWeek);
     }
 
+    /// <summary>Sunberry Village's Lunar Bean: the seed is handed over only for a Moonberry, which is
+    /// luck all year. A seed traded for something with a week, or also sold for money, is still a seed.</summary>
+    [Theory]
+    [InlineData(null, false, null)]   // the item asked for has no week: no seed, so no crop week
+    [InlineData(3, false, 1)]         // the item asked for is dated: the crop keeps its own week
+    [InlineData(null, true, 1)]       // also sold for money at a festival stall
+    public void A_Seed_Only_Traded_For_An_Undated_Item_Leaves_The_Crop_Unplaced(int? tradeWeek, bool alsoSold, int? expected)
+    {
+        var listings = new List<RawShopListing> { new(GoldCarrotSeed, "SeedShop", TradeItemId: "(O)Moonberry") };
+        if (alsoSold) listings.Add(new RawShopListing(GoldCarrotSeed, "Festival_EggFestival_Pierre"));
+        ShopWeeks shops = Shops(listings.ToArray());
+
+        ItemEffort crop = CropForageAvailability.DeriveCrop(GoldCarrot, GoldCarrotCrop, WeekMode.Pacing, shops,
+            id => id == "(O)Moonberry" ? tradeWeek : 1)!;
+
+        Assert.Equal(expected, crop.EarliestWeek);
+        Assert.Equal(!alsoSold, shops.BarterOnly.ContainsKey(GoldCarrotSeed));
+    }
+
     [Fact]
     public void A_Spring_Crop_Whose_Seed_Arrives_After_Spring_Is_Not_Placed()
     {
