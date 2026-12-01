@@ -289,8 +289,17 @@ public class CropSeedShopWeekTests
     [InlineData(3, false, 1)]         // the item asked for is dated: the crop keeps its own week
     [InlineData(null, true, 1)]       // also sold for money at a festival stall
     public void A_Seed_Only_Traded_For_An_Undated_Item_Leaves_The_Crop_Unplaced(int? tradeWeek, bool alsoSold, int? expected)
+        => AssertTradedSeed("SeedShop", tradeWeek, alsoSold, expected);
+
+    /// <summary>A trade at a festival stall is still a trade: the stall gives no week, and the seed is
+    /// no seed unless what it asks for has one.</summary>
+    [Fact]
+    public void A_Seed_Only_Traded_At_A_Festival_Stall_Follows_The_Same_Rule()
+        => AssertTradedSeed("Festival_EggFestival_Pierre", null, false, null);
+
+    private static void AssertTradedSeed(string shop, int? tradeWeek, bool alsoSold, int? expected)
     {
-        var listings = new List<RawShopListing> { new(GoldCarrotSeed, "SeedShop", TradeItemId: "(O)Moonberry") };
+        var listings = new List<RawShopListing> { new(GoldCarrotSeed, shop, TradeItemId: "(O)Moonberry") };
         if (alsoSold) listings.Add(new RawShopListing(GoldCarrotSeed, "Festival_EggFestival_Pierre"));
         ShopWeeks shops = Shops(listings.ToArray());
 

@@ -131,21 +131,24 @@ public sealed class ShopWeeks
             // A year-1 source with no week of its own: a festival stall, the cart, or a random pick
             // (luck, even at a dated shop). It proves the item is not sold only outside year 1.
             bool barter = !string.IsNullOrEmpty(listing.TradeItemId);
+            // A trade is a trade at a stall, the cart or a dated shop alike; selling it for money
+            // anywhere is a way round it. A random pick is luck either way.
+            if (!listing.RandomPick)
+            {
+                if (!barter) soldForMoney.Add(id);
+                else
+                {
+                    if (!trades.TryGetValue(id, out SortedSet<string>? asked))
+                        trades[id] = asked = new SortedSet<string>(StringComparer.Ordinal);
+                    asked.Add(BundleParsing.NormalizeItemId(listing.TradeItemId!));
+                }
+            }
             if (!placed || listing.RandomPick)
             {
                 soldUndated.Add(id);
-                // A stall or the cart selling it for money is a way round the trade; a random pick is luck.
-                if (!barter && !listing.RandomPick) soldForMoney.Add(id);
                 continue;
             }
             weeks[id] = weeks.TryGetValue(id, out PlaceWeek? known) ? known.EarlierOf(week!) : week!;
-            if (!barter) soldForMoney.Add(id);
-            else
-            {
-                if (!trades.TryGetValue(id, out SortedSet<string>? asked))
-                    trades[id] = asked = new SortedSet<string>(StringComparer.Ordinal);
-                asked.Add(BundleParsing.NormalizeItemId(listing.TradeItemId!));
-            }
         }
         unplaced.ExceptWith(weeks.Keys);
         unplaced.ExceptWith(soldUndated);
