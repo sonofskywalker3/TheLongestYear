@@ -57,6 +57,8 @@ namespace TheLongestYear.Loop
             _monitor.Log(
                 "A day-28 menu (hold choice or Junimo Shrine) was replaced before it closed normally; running its continuation now " +
                 "(banked JP is untouched; spend it next time the shrine opens).", LogLevel.Warn);
+            // A shrine replaced without closing never ended its visit; what it bought must still take effect.
+            _launcher?.EndShrineVisit();
             watch.onContinue();
         }
 

@@ -107,6 +107,10 @@ namespace TheLongestYear.UI
         /// <param name="focusRows">Show the "your focus" rows. Only the rewind shrine (the loop is
         /// ending) does: a keep-only buy at the win shrine, before "Keep playing", would hand nothing
         /// over for the rest of the run.</param>
+        /// <summary>The shrine is gone, however it went: what the visit bought takes effect
+        /// (<see cref="UpgradePurchaseService.EndVisit"/>; nothing happens when it already ran).</summary>
+        public void EndShrineVisit() => _purchases.EndVisit();
+
         public void OpenShrineShop(bool focusRows = false)
         {
             if (!CanOpen())

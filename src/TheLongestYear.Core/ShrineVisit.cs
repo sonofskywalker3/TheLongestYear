@@ -21,17 +21,24 @@ public sealed class ShrineVisit
     {
         _jp = state.JunimoPoints;
         _owned = state.OwnedUpgrades.ToList();
-        _banishes = state.PendingBanishes.ToList();
+        // Copies, not the live records: taking one banish back reprices the ones left in place.
+        _banishes = state.PendingBanishes.Select(Copy).ToList();
         _hands = (hands ?? Enumerable.Empty<FocusHand>()).Select(h => (h, h.Bought, h.BoughtUpgradeId)).ToList();
     }
 
     public static ShrineVisit Begin(MetaState state, IEnumerable<FocusHand> hands) => new(state, hands);
 
+    private static BanishPick Copy(BanishPick pick)
+        => new() { Kind = pick.Kind, Key = pick.Key, Label = pick.Label, Paid = pick.Paid };
+
+    private static bool Same(BanishPick a, BanishPick b)
+        => a.SameTarget(b) && a.Paid == b.Paid;
+
     /// <summary>True once the visit has bought anything: an upgrade, a focus card or a banish.</summary>
     public bool HasPurchases(MetaState state)
         => state.OwnedUpgrades.Count != _owned.Count
            || state.PendingBanishes.Count != _banishes.Count
-           || !state.PendingBanishes.SequenceEqual(_banishes)
+           || state.PendingBanishes.Where((pick, i) => !Same(pick, _banishes[i])).Any()
            || _hands.Any(h => h.Hand.Bought != h.Bought);
 
     /// <summary>The upgrades bought this visit that are still owned.</summary>
@@ -52,7 +59,7 @@ public sealed class ShrineVisit
         state.OwnedUpgrades.Clear();
         state.OwnedUpgrades.AddRange(_owned);
         state.PendingBanishes.Clear();
-        state.PendingBanishes.AddRange(_banishes);
+        state.PendingBanishes.AddRange(_banishes.Select(Copy));
         foreach ((FocusHand hand, bool bought, string? boughtId) in _hands)
         {
             hand.Bought = bought;

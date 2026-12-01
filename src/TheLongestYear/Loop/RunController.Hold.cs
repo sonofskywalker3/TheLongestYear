@@ -237,6 +237,7 @@ namespace TheLongestYear.Loop
                 shrine.exitFunction = () =>
                 {
                     _menuWatch = null;
+                    _launcher?.EndShrineVisit();
                     onContinue();
                 };
                 return;
