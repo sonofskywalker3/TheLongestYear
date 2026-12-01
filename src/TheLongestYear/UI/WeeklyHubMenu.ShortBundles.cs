@@ -10,14 +10,17 @@ using CoreSeason = TheLongestYear.Core.Season;
 namespace TheLongestYear.UI
 {
     /// <summary>
-    /// The bundles still short for this season, in one row under the cards (Celjhyn, Nexus posts
-    /// 2026-11-22: easy to get deep into a week without checking which bundles the season needs;
-    /// Jeff's design, 2026-11-24): one icon per bundle that the season's gate still needs something
-    /// from, the Vault included, and hovering an icon lists what it still needs. The same check the
-    /// Bundle Log and the gate use (<see cref="BundleRequirement.MissingForSeason"/>,
-    /// <see cref="VaultRules"/>), read once when the screen opens. Icons past the row's end are
-    /// counted in a "+N more" note; the Bundle Log has them all. Not shown on the day-28 screen, which
-    /// picks for the month after, nor when the row would push the screen off a small display.
+    /// The bundles you can work on this week, in one row under the cards (Celjhyn, Nexus posts
+    /// 2026-11-22: easy to get deep into a week without checking which bundles the season needs).
+    /// One icon per bundle that the season's gate still needs something from AND that has an open
+    /// line whose item can be had this week, the Vault included while its gate is unmet; hovering an
+    /// icon names the bundle, what the gate still needs, and those lines. Jeff, 2026-12-01, on the
+    /// first version that listed every bundle still short (28 in Spring): "focus on ones that are
+    /// week appropriate". The same gate check the Bundle Log uses
+    /// (<see cref="BundleRequirement.MissingForSeason"/>, <see cref="VaultRules"/>), read once when
+    /// the screen opens. Icons past the row's end are counted in a "+N more" note; the Bundle Log
+    /// button opens them all. Not shown on the day-28 screen, which picks for the month after, nor
+    /// when the row would push the screen off a small display.
     /// </summary>
     internal sealed partial class WeeklyHubMenu
     {
@@ -34,6 +37,7 @@ namespace TheLongestYear.UI
         /// <summary>The gold coin in Cursors, as the Bundle Log's Vault row draws it.</summary>
         private static readonly Rectangle ShortCoinSource = new Rectangle(280, 410, 16, 16);
 
+        /// <summary>One bundle icon: its sprite (null = the Vault's coin) and its hover text.</summary>
         private sealed record ShortBundle(Rectangle? NoteSource, string Hover);
 
         private readonly List<ShortBundle> _shortBundles = new List<ShortBundle>();
@@ -59,29 +63,8 @@ namespace TheLongestYear.UI
                 return;
             try
             {
-                CoreSeason season = _run.Season;
-                SlotLedger donated = _run.DonatedLedger();
-                IReadOnlyDictionary<string, string> board = Game1.netWorldState?.Value?.BundleData;
-
-                int vaultCount = TheLongestYear.Integration.VaultBundleMap.Count();
-                if (!VaultRules.IsVaultGateSatisfied(season, _run, vaultCount))
-                {
-                    int owed = Math.Max(1, VaultRules.RequiredPaid(season, vaultCount) - VaultRules.PaidCount(_run));
-                    _shortBundles.Add(new ShortBundle(null,
-                        Strings.Get("menu.goals.bus-repair") + "\n" + NeedsLine(season, owed) + "\n" + Strings.Get("menu.goals.vault-hover-unmet")));
-                }
-
-                foreach (BundleRequirement bundle in _runController.Requirements
-                    .OrderBy(r => r.Theme).ThenBy(r => r.Name, StringComparer.Ordinal))
-                {
-                    (int count, IReadOnlyList<string> _) = bundle.MissingForSeason(season, donated);
-                    if (count <= 0) continue;
-                    _shortBundles.Add(new ShortBundle(NoteSourceFor(board, bundle.BundleIndex),
-                        bundle.Name + "\n" + NeedsLine(season, count) + "\n" + OpenLineNames(bundle, donated)));
-                }
-                if (_shortBundles.Count > 0)
-                    _junimoNoteTexture ??= Game1.content.Load<Texture2D>(JunimoNoteTexture);
-                _monitor.Log($"Planning hub: {_shortBundles.Count} bundle(s) still short this season: " +
+                _shortBundles.AddRange(ShortBundleIcons((_, slot) => CanHaveThisWeek(slot.ItemId), vault: true));
+                _monitor.Log($"Planning hub: {_shortBundles.Count} bundle(s) can be worked on this week: " +
                     string.Join(" | ", _shortBundles.Select(s => s.Hover.Replace("\n", " / "))), StardewModdingAPI.LogLevel.Trace);
             }
             catch (Exception ex)
@@ -91,6 +74,45 @@ namespace TheLongestYear.UI
                 _shortBundles.Clear();
             }
         }
+
+        /// <summary>The bundles the season's gate still needs something from that have an open line
+        /// <paramref name="line"/> accepts, one icon each, in the Bundle Log's order; the hover lists
+        /// those lines. With <paramref name="vault"/>, the Vault comes first while its gate is unmet.</summary>
+        private List<ShortBundle> ShortBundleIcons(Func<BundleRequirement, BundleSlot, bool> line, bool vault)
+        {
+            var icons = new List<ShortBundle>();
+            CoreSeason season = _run.Season;
+            SlotLedger donated = _run.DonatedLedger();
+            IReadOnlyDictionary<string, string> board = Game1.netWorldState?.Value?.BundleData;
+
+            int vaultCount = TheLongestYear.Integration.VaultBundleMap.Count();
+            if (vault && !VaultRules.IsVaultGateSatisfied(season, _run, vaultCount))
+            {
+                int owed = Math.Max(1, VaultRules.RequiredPaid(season, vaultCount) - VaultRules.PaidCount(_run));
+                icons.Add(new ShortBundle(null,
+                    Strings.Get("menu.goals.bus-repair") + "\n" + NeedsLine(season, owed) + "\n" + Strings.Get("menu.goals.vault-hover-unmet")));
+            }
+
+            foreach (BundleRequirement bundle in _runController.Requirements
+                .OrderBy(r => r.Theme).ThenBy(r => r.Name, StringComparer.Ordinal))
+            {
+                (int count, IReadOnlyList<string> _) = bundle.MissingForSeason(season, donated);
+                if (count <= 0) continue;
+                var open = bundle.Slots
+                    .Where(slot => !donated.IsFilled(bundle.BundleIndex, slot.IngredientIndex) && line(bundle, slot))
+                    .ToList();
+                if (open.Count == 0) continue;
+                icons.Add(new ShortBundle(NoteSourceFor(board, bundle.BundleIndex),
+                    bundle.Name + "\n" + NeedsLine(season, count) + "\n" + LineNames(bundle, open)));
+            }
+            if (icons.Count > 0)
+                _junimoNoteTexture ??= Game1.content.Load<Texture2D>(JunimoNoteTexture);
+            return icons;
+        }
+
+        /// <summary>True when the item can be had in the week the screen opens (the same test the
+        /// week's goals are drawn under).</summary>
+        private bool CanHaveThisWeek(string itemId) => _runController.IsObtainableInWeek(itemId, _run.WeekOfYear);
 
         /// <summary>"needs N before Summer 1", the Bundle Log's own badge.</summary>
         private static string NeedsLine(CoreSeason season, int count)
@@ -102,14 +124,13 @@ namespace TheLongestYear.UI
                     ["season"] = SeasonGoalsMenu.SeasonName((CoreSeason)((int)season + 1)),
                 });
 
-        /// <summary>The names of the bundle's lines nobody has filled, each the exact item the board
-        /// asks (a flavored line names its fruit or fish, as the cards do), each name once.</summary>
-        private string OpenLineNames(BundleRequirement bundle, SlotLedger donated)
+        /// <summary>The names of <paramref name="lines"/>, each the exact item the board asks (a
+        /// flavored line names its fruit or fish, as the cards do), each name once.</summary>
+        private string LineNames(BundleRequirement bundle, IEnumerable<BundleSlot> lines)
         {
             var names = new List<string>();
-            foreach (BundleSlot slot in bundle.Slots)
+            foreach (BundleSlot slot in lines)
             {
-                if (donated.IsFilled(bundle.BundleIndex, slot.IngredientIndex)) continue;
                 string name = slot.ItemId;
                 try
                 {

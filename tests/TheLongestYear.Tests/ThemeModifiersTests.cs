@@ -72,4 +72,29 @@ public class ThemeModifiersTests
     [Fact]
     public void DisplayNameFor_falls_through_to_raw_id_when_unknown()
         => Assert.Equal("not-a-real-id", ThemeModifiers.DisplayNameFor("not-a-real-id"));
+
+    /// <summary>Every theme's bonus and drawback names the lines it bears on, so a card's Easier and
+    /// Harder rows are never blank by accident; weak cooked food alone bears on nothing.</summary>
+    [Fact]
+    public void Every_bonus_and_drawback_bears_on_some_lines_but_weak_food()
+    {
+        foreach (Theme theme in System.Enum.GetValues<Theme>())
+        {
+            (string bonus, string drawback) = ThemeModifiers.For(theme);
+            Assert.True(ModifierReach.For(bonus).Themes.Count > 0, bonus);
+            ModifierReach hurt = ModifierReach.For(drawback);
+            Assert.Equal(drawback != "cooked_food_weak", hurt.Themes.Count > 0 || hurt.Vault);
+        }
+    }
+
+    [Theory]
+    [InlineData("mines_closed", new[] { Theme.Mining, Theme.Spelunking }, false)]
+    [InlineData("all_sell_prices_down", new Theme[0], true)]
+    [InlineData("forage_yield_up", new[] { Theme.Foraging }, false)]
+    public void A_modifier_reaches_the_themes_whose_lines_it_changes(string id, Theme[] themes, bool vault)
+    {
+        ModifierReach reach = ModifierReach.For(id);
+        Assert.Equal(themes, reach.Themes);
+        Assert.Equal(vault, reach.Vault);
+    }
 }

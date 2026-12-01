@@ -156,9 +156,11 @@ namespace TheLongestYear.UI
             RunState run, IReadOnlyList<Theme> offer,
             CoreSeason? offerSeason = null, bool isPreSelectForNextMonth = false,
             int weatherSageSlots = 0, int cartPreviewSlots = 0,
-            System.Func<long> getJp = null, System.Action<long> spendJp = null)
+            System.Func<long> getJp = null, System.Action<long> spendJp = null,
+            System.Func<IClickableMenu> openBundleLog = null)
             : base(0, 0, 0, 0, showUpperRightCloseButton: false)
         {
+            _openBundleLog = openBundleLog;
             _getJp = getJp;
             _spendJp = spendJp;
             _monitor = monitor;
@@ -266,6 +268,7 @@ namespace TheLongestYear.UI
             {
                 if (currentlySnappedComponent == _leftCard && _offer.Count > 0) { ConfirmSelection(_offer[0], LeftSlot); return; }
                 if (currentlySnappedComponent == _rightCard && _offer.Count > 1) { ConfirmSelection(_offer[1], RightSlot); return; }
+                if (currentlySnappedComponent == _logButton) { OpenBundleLog(); return; }
             }
             if (btn == Microsoft.Xna.Framework.Input.Buttons.B && !_themePicked) return;
 
@@ -330,6 +333,7 @@ namespace TheLongestYear.UI
                 // taken from the left list as shown (stored once picked, else the preview).
                 ownedByOtherCard: _double ? ShownGoalsFor(_offer[0], null) : null);
             ResolveCardDrawbacks();
+            LoadCardReach();
         }
 
         /// <summary>Each card's drawback, drawn against the goals the card previews (and both cards'
