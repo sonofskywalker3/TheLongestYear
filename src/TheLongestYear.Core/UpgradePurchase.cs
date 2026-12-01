@@ -1,3 +1,5 @@
+using System.Linq;
+
 namespace TheLongestYear.Core;
 
 /// <summary>

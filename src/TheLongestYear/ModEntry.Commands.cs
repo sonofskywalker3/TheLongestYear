@@ -103,6 +103,7 @@ namespace TheLongestYear
             yield return new DebugCommand("tly_flavors", "Diagnostics: for every flavored bundle slot on the live board (Dried Fruit, Dried Mushrooms, Smoked Fish), show which fruit/mushroom/fish it names and how it reads. Read-only.", this.CmdFlavors);
             yield return new DebugCommand("tly_bundlesource", "Diagnostics: show or set the loaded save's bundle source / vanilla type in memory (persists on the next save). Usage: tly_bundlesource [Engine|Vanilla] [Default|Remixed] — also sets the save's chosen source so the next reset honours it.", this.CmdBundleSource);
             yield return new DebugCommand("tly_jpbudget", "Diagnostics only: log the maximum JP the CURRENT loop's board can pay out, per season + total (earliest-obtainable-season model) and a hoard-for-Winter ceiling. Baseline economy, no jp_boost. Usage: tly_jpbudget [verbose]", this.CmdJpBudget);
+            yield return new DebugCommand("tly_pin", "Debug: pin or unpin an upgrade's chain in the shrine. Usage: tly_pin <upgradeId>", this.CmdPin);
             yield return new DebugCommand("tly_openshop", "Open the Junimo Shrine upgrade shop (debug).", this.CmdOpenShop);
             yield return new DebugCommand("tly_listupgrades", "List the upgrade catalog grouped by category.", this.CmdListUpgrades);
             yield return new DebugCommand("tly_dumpevents", "Audit Data/Events for furnace/cave/early-scene ids (debug — logs candidates so the event-gating tables use real ids, not guesses).", this.CmdDumpEvents);

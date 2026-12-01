@@ -196,4 +196,58 @@ public class UpgradePurchaseTests
         // Four tools of four tiers, four trash cans, three rods.
         Assert.Equal(named.Length + 4 * 4 + 4 + 3, UpgradeCatalog.All.Count(d => LoanLock.Covers(d.Id)));
     }
+
+    [Fact]
+    public void Undo_all_puts_back_the_jp_upgrades_banishes_and_focus_cards_of_a_shrine_visit()
+    {
+        var state = new MetaState { JunimoPoints = 5000 };
+        state.OwnedUpgrades.Add("keep_farming_level_1");
+        var kept = new BanishPick { Key = "Spring Crops", Label = "Spring Crops", Paid = 100 };
+        state.PendingBanishes.Add(kept);
+        var hand = new TheLongestYear.Core.FocusHand { Chosen = "watering_can" };
+        ShrineVisit visit = ShrineVisit.Begin(state, new[] { hand });
+        Assert.False(visit.HasPurchases(state));
+
+        // A visit: the next tier, a focus card and a banish.
+        Assert.Equal(UpgradePurchase.PurchaseResult.Success,
+            UpgradePurchase.TryPurchase(state, UpgradeCatalog.TryGet("keep_farming_level_2")));
+        state.OwnedUpgrades.Add("keep_watering_can_1");
+        state.JunimoPoints -= 300;
+        hand.Bought = true;
+        hand.BoughtUpgradeId = "keep_watering_can_1";
+        state.PendingBanishes.Add(new BanishPick { Key = "(O)24", Label = "Parsnip", Paid = 200 });
+        state.JunimoPoints -= 200;
+
+        Assert.True(visit.HasPurchases(state));
+        Assert.Equal(new[] { "keep_farming_level_2", "keep_watering_can_1" }, visit.Bought(state));
+        long owed = visit.RefundNow(state);
+
+        Assert.Equal(owed, visit.UndoAll(state));
+        Assert.Equal(5000, state.JunimoPoints);
+        Assert.Equal(new[] { "keep_farming_level_1" }, state.OwnedUpgrades);
+        Assert.True(state.PendingBanishes.Single().SameTarget(kept));
+        Assert.False(hand.Bought);
+        Assert.Null(hand.BoughtUpgradeId);
+        Assert.False(visit.HasPurchases(state));
+    }
+
+    [Fact]
+    public void Undo_all_gives_a_banish_back_at_the_price_it_was_bought_for()
+    {
+        // Taking one banish back reprices the ones left; undo must not keep the new price.
+        var state = new MetaState { JunimoPoints = 1000 };
+        state.PendingBanishes.Add(new BanishPick { Key = "a", Label = "a", Paid = 100 });
+        state.PendingBanishes.Add(new BanishPick { Key = "b", Label = "b", Paid = 200 });
+        ShrineVisit visit = ShrineVisit.Begin(state, null);
+
+        state.PendingBanishes.RemoveAt(0);
+        state.PendingBanishes[0].Paid = 100;
+        state.JunimoPoints += 200;
+        Assert.True(visit.HasPurchases(state));
+
+        visit.UndoAll(state);
+        Assert.Equal(1000, state.JunimoPoints);
+        Assert.Equal(new long[] { 100, 200 }, state.PendingBanishes.Select(p => p.Paid));
+        Assert.False(visit.HasPurchases(state));
+    }
 }

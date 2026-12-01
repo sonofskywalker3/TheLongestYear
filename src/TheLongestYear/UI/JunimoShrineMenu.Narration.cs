@@ -33,9 +33,15 @@ namespace TheLongestYear.UI
                 var category = (UpgradeCategory)(id - TabIdBase);
                 string name = ThemeDisplay.CategoryName(category);
                 string count = TabCount(category);
-                return category == _activeCategory
+                return category == _activeCategory && !_pinnedTab
                     ? Strings.Get("narrate.shrine.tab-open", new Dictionary<string, string> { ["name"] = name, ["count"] = count })
                     : Strings.Get("narrate.shrine.tab", new Dictionary<string, string> { ["name"] = name, ["count"] = count });
+            }
+
+            if (id == PinnedTabId)
+            {
+                var tokens = new Dictionary<string, string> { ["name"] = Strings.Get("menu.shrine.tab.pinned"), ["count"] = PinnedTabCount() };
+                return _pinnedTab ? Strings.Get("narrate.shrine.tab-open", tokens) : Strings.Get("narrate.shrine.tab", tokens);
             }
 
             if (id >= RowIdBase && id < RowIdBase + _rowsPerPage)
@@ -67,6 +73,8 @@ namespace TheLongestYear.UI
                     ? Strings.Get("narrate.on", new Dictionary<string, string> { ["name"] = name })
                     : Strings.Get("narrate.off", new Dictionary<string, string> { ["name"] = name });
             }
+            if (id == UndoButtonId)
+                return NarrationText.Sentences(Strings.Get("menu.shrine.undo"), UndoHoverText());
             if (id == ScrollUpId) return Strings.Get("narrate.shrine.scroll-up");
             if (id == ScrollDownId) return Strings.Get("narrate.shrine.scroll-down");
             if (focus == upperRightCloseButton) return Strings.Get("narrate.shrine.close");
@@ -76,9 +84,6 @@ namespace TheLongestYear.UI
         private string JpLine()
             => Strings.Get("menu.shrine.jp", new Dictionary<string, string> { ["jp"] = _store.State.JunimoPoints.ToString() });
 
-        private string EmptyTabText()
-            => !_affordableOnly && ThemeDisplay.ShowsEmptyNote(_activeCategory, 0)
-                ? Strings.Get("menu.shrine.gifts.empty")
-                : Strings.Get("narrate.shrine.empty");
+        private string EmptyTabText() => EmptyNote() ?? Strings.Get("narrate.shrine.empty");
     }
 }

@@ -447,17 +447,28 @@ namespace TheLongestYear
                 $"row-0 in the list {page.getComponentWithID(SeasonGoalsMenu.FirstRowId) != null}, tab x {tab.bounds.X}.", LogLevel.Info);
         }
 
+        /// <summary>Debug: pin or unpin an upgrade's chain, the same toggle Y and right-click make.</summary>
+        private void CmdPin(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || args.Length < 1) { this.Monitor.Log("Usage: tly_pin <upgradeId> (load a save first).", LogLevel.Warn); return; }
+            bool pinned = TheLongestYear.Core.PinnedKeeps.Toggle(_meta.State, args[0]);
+            this.Monitor.Log($"tly_pin: {TheLongestYear.Core.PinnedKeeps.ChainRoot(args[0])} is now {(pinned ? "pinned" : "unpinned")}.", LogLevel.Info);
+        }
+
         private void CmdOpenShop(string command, string[] args)
         {
             if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
             // Debug: focus rows shown so they can be checked; a buy here is keep only, as at a rewind.
             _launcher?.OpenShrineShop(focusRows: true);
-            // Debug: tly_openshop <tab> [hoverRow] [scroll] shows a tab (for headless screenshots).
-            if (args.Length >= 1 && Game1.activeClickableMenu is TheLongestYear.UI.JunimoShrineMenu shop
-                && System.Enum.TryParse(args[0], ignoreCase: true, out TheLongestYear.Core.UpgradeCategory tab))
-                shop.DebugShow(tab,
-                    args.Length >= 2 && int.TryParse(args[1], out int hover) ? hover : -1,
-                    args.Length >= 3 && int.TryParse(args[2], out int scroll) ? scroll : 0);
+            // Debug: tly_openshop <tab|pinned> [hoverRow] [scroll] shows a tab (for headless screenshots).
+            if (args.Length < 1 || Game1.activeClickableMenu is not TheLongestYear.UI.JunimoShrineMenu shop)
+                return;
+            int hover = args.Length >= 2 && int.TryParse(args[1], out int h) ? h : -1;
+            int scroll = args.Length >= 3 && int.TryParse(args[2], out int s) ? s : 0;
+            if (string.Equals(args[0], "pinned", System.StringComparison.OrdinalIgnoreCase))
+                shop.DebugShowPinned(hover, scroll);
+            else if (System.Enum.TryParse(args[0], ignoreCase: true, out TheLongestYear.Core.UpgradeCategory tab))
+                shop.DebugShow(tab, hover, scroll);
         }
     }
 }

@@ -33,6 +33,86 @@ namespace TheLongestYear.UI
         private ClickableComponent _affordableToggle;
         private bool _affordableOnly;
 
+        // Undo all (Nijah, Nexus posts 2026-11-20; Jeff 2026-11-24): at the rewind shrine, everything
+        // bought this visit (upgrades, focus cards, banishes) can be taken back until the shrine closes.
+        // A button left of the toggle, shown only while there is something to undo. Mouse: click it.
+        // Controller: right trigger, or A on it. The win shrine has none: purchases there act at once.
+        private const int UndoButtonId = 7903;
+        private const int UndoButtonPadding = 12;
+        private ClickableComponent _undoButton;
+        private int _lastUndoTick = -1;
+
+        private bool UndoShown => _undoButton != null && _purchases.CanUndoAll;
+
+        private ClickableComponent BuildUndoButton(int bandY)
+        {
+            int width = (int)Game1.smallFont.MeasureString(Strings.Get("menu.shrine.undo")).X + UndoButtonPadding * 2;
+            Rectangle toggle = _affordableToggle.bounds;
+            return new ClickableComponent(
+                new Rectangle(toggle.X - BandGap - width, bandY + (HeaderBandHeight - TabHeight) / 2, width, TabHeight),
+                "undo-purchase")
+            {
+                myID = UndoButtonId,
+                downNeighborID = RowIdBase,
+                leftNeighborID = TabIdBase,
+                rightNeighborID = AffordableToggleId,
+                upNeighborID = -1,
+            };
+        }
+
+        /// <summary>The toggle's left neighbour is the button only while it is shown, and the button is
+        /// hidden from the game's own navigation otherwise, so a controller never lands on a button
+        /// that is not there. (The tabs' right neighbour and the toggle's left one are immutable, or
+        /// the game would rewrite them to wherever the snap last came from.)</summary>
+        private void LinkUndoButton()
+        {
+            if (_affordableToggle == null || _undoButton == null)
+                return;
+            bool shown = UndoShown;
+            _undoButton.visible = shown;
+            _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabIdBase;
+            _affordableToggle.leftNeighborImmutable = true;
+        }
+
+        private string UndoHoverText()
+            => Strings.Get("menu.shrine.undo.hover", new Dictionary<string, string> { ["jp"] = _purchases.UndoAllRefund.ToString() });
+
+        private void UndoAll()
+        {
+            if (Game1.ticks == _lastUndoTick || !UndoShown)
+                return;
+            _lastUndoTick = Game1.ticks;
+            bool onButton = currentlySnappedComponent == _undoButton;
+            if (_purchases.UndoAll() < 0)
+                return;
+            // A on the button also reaches the menu as a click this tick, at the cursor's new place:
+            // the toggle, which must not flip for it.
+            _lastFilterToggleTick = Game1.ticks;
+            RefreshFocusCards();
+            _pinnedRowsTick = -1;
+            ClampScroll();
+            LinkUndoButton();
+            RepairRowSnap();
+            if (onButton && Game1.options.snappyMenus && Game1.options.gamepadControls)
+            {
+                // The button is gone: the toggle beside it takes the focus.
+                currentlySnappedComponent = _affordableToggle;
+                snapCursorToCurrentSnappedComponent();
+            }
+        }
+
+        private void DrawUndoButton(SpriteBatch b)
+        {
+            if (!UndoShown) return;
+            Rectangle box = _undoButton.bounds;
+            IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
+                box.X, box.Y, box.Width, box.Height, Color.White, 1f, false);
+            string label = Strings.Get("menu.shrine.undo");
+            Utility.drawTextWithShadow(b, label, Game1.smallFont,
+                new Vector2(box.X + UndoButtonPadding, TextInk.CentredY(Game1.smallFont, label, box.Y, box.Height)),
+                Game1.textColor);
+        }
+
         /// <summary>Game tick of the last toggle: A on the toggle reaches the menu twice in one tick
         /// (the gamepad press and a synthesized click), which would flip it back.</summary>
         private int _lastFilterToggleTick = -1;
@@ -148,7 +228,7 @@ namespace TheLongestYear.UI
             if (lines.Count == 0) return;
             int left = _rowSlots[0].bounds.X;
             int bandTop = _rowSlots[0].bounds.Y - HeaderBandHeight;
-            float room = toggle.X - BandGap - left;
+            float room = (UndoShown ? _undoButton.bounds.X : toggle.X) - BandGap - left;
             string text = Wrap(lines, room);
             float height = Game1.smallFont.MeasureString(text).Y;
             float scale = 1f;
