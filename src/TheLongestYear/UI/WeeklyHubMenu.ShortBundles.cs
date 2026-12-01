@@ -10,19 +10,23 @@ using CoreSeason = TheLongestYear.Core.Season;
 namespace TheLongestYear.UI
 {
     /// <summary>
-    /// The bundles still short for this season, under the cards (Celjhyn, Nexus posts 2026-11-22: easy
-    /// to get deep into a week without checking which bundles the season needs; Jeff's design,
-    /// 2026-11-24): one icon per bundle that the season's gate still needs something from, the Vault
-    /// included, and hovering an icon lists what it still needs. The same check the Bundle Log and the
-    /// gate use (<see cref="BundleRequirement.MissingForSeason"/>, <see cref="VaultRules"/>), read once
-    /// when the screen opens. Not shown on the day-28 screen, which picks for the month after.
+    /// The bundles still short for this season, in one row under the cards (Celjhyn, Nexus posts
+    /// 2026-11-22: easy to get deep into a week without checking which bundles the season needs;
+    /// Jeff's design, 2026-11-24): one icon per bundle that the season's gate still needs something
+    /// from, the Vault included, and hovering an icon lists what it still needs. The same check the
+    /// Bundle Log and the gate use (<see cref="BundleRequirement.MissingForSeason"/>,
+    /// <see cref="VaultRules"/>), read once when the screen opens. Icons past the row's end are
+    /// counted in a "+N more" note; the Bundle Log has them all. Not shown on the day-28 screen, which
+    /// picks for the month after, nor when the row would push the screen off a small display.
     /// </summary>
     internal sealed partial class WeeklyHubMenu
     {
-        private const int ShortIconSize = 40;
-        private const int ShortIconGap = 8;
-        private const int ShortLabelHeight = 28;
-        private const int ShortBandGap = 12;
+        private const int ShortIconSize = 32;
+        private const int ShortIconGap = 6;
+        private const int ShortBandGap = 8;
+        private const int ShortLabelGap = 12;
+        /// <summary>Space the whole screen keeps clear of the display's edge before the row is dropped.</summary>
+        private const int ShortViewportMargin = 16;
         /// <summary>The names listed in a hover before "+N more".</summary>
         private const int ShortHoverNames = 8;
 
@@ -36,17 +40,17 @@ namespace TheLongestYear.UI
         private readonly List<Rectangle> _shortBounds = new List<Rectangle>();
         private Texture2D _junimoNoteTexture;
         private int _shortBandY = -1;
+        private bool _shortHidden;
+        private string _shortMore = "";
 
-        /// <summary>Height the band takes under the cards; 0 when every bundle is on track.</summary>
-        private int ShortBandHeight() => _shortBundles.Count == 0 ? 0
-            : ShortBandGap + ShortLabelHeight + ShortRows() * ShortIconSize + (ShortRows() - 1) * ShortIconGap;
+        /// <summary>Height the row takes under the cards; 0 with nothing short or no room for it.</summary>
+        private int ShortBandHeight() => _shortBundles.Count == 0 || _shortHidden ? 0 : ShortBandGap + ShortIconSize;
 
-        /// <summary>Icons a row holds: the panel is always two cards wide.</summary>
-        private static int ShortIconsPerRow()
-            => Math.Max(1, (CardWidth * 2 + CardSpacing + ShortIconGap) / (ShortIconSize + ShortIconGap));
-
-        /// <summary>Early in a season most bundles are still short, so the icons wrap.</summary>
-        private int ShortRows() => (_shortBundles.Count + ShortIconsPerRow() - 1) / ShortIconsPerRow();
+        /// <summary>Decide whether the row fits: <paramref name="heightWithoutIt"/> is the screen's
+        /// height with no row. A screen that would not fit the display leaves it out.</summary>
+        private void FitShortBand(int heightWithoutIt)
+            => _shortHidden = _shortBundles.Count > 0
+               && heightWithoutIt + ShortBandGap + ShortIconSize > Game1.uiViewport.Height - ShortViewportMargin;
 
         private void LoadShortBundles()
         {
@@ -70,10 +74,10 @@ namespace TheLongestYear.UI
                 foreach (BundleRequirement bundle in _runController.Requirements
                     .OrderBy(r => r.Theme).ThenBy(r => r.Name, StringComparer.Ordinal))
                 {
-                    (int count, IReadOnlyList<string> ids) = bundle.MissingForSeason(season, donated);
+                    (int count, IReadOnlyList<string> _) = bundle.MissingForSeason(season, donated);
                     if (count <= 0) continue;
                     _shortBundles.Add(new ShortBundle(NoteSourceFor(board, bundle.BundleIndex),
-                        bundle.Name + "\n" + NeedsLine(season, count) + "\n" + ItemNames(ids)));
+                        bundle.Name + "\n" + NeedsLine(season, count) + "\n" + OpenLineNames(bundle, donated)));
                 }
                 if (_shortBundles.Count > 0)
                     _junimoNoteTexture ??= Game1.content.Load<Texture2D>(JunimoNoteTexture);
@@ -83,7 +87,7 @@ namespace TheLongestYear.UI
             catch (Exception ex)
             {
                 TheLongestYear.Loop.PatchLog.TraceOnce("hub-short-bundles",
-                    $"Planning hub: the bundles still short could not be read ({ex.GetType().Name}: {ex.Message}); the band is left out.");
+                    $"Planning hub: the bundles still short could not be read ({ex.GetType().Name}: {ex.Message}); the row is left out.");
                 _shortBundles.Clear();
             }
         }
@@ -98,19 +102,30 @@ namespace TheLongestYear.UI
                     ["season"] = SeasonGoalsMenu.SeasonName((CoreSeason)((int)season + 1)),
                 });
 
-        private static string ItemNames(IReadOnlyList<string> ids)
+        /// <summary>The names of the bundle's lines nobody has filled, each the exact item the board
+        /// asks (a flavored line names its fruit or fish, as the cards do), each name once.</summary>
+        private string OpenLineNames(BundleRequirement bundle, SlotLedger donated)
         {
             var names = new List<string>();
-            foreach (string id in ids.Distinct().Take(ShortHoverNames))
+            foreach (BundleSlot slot in bundle.Slots)
             {
-                string name = id;
-                try { name = ItemRegistry.GetDataOrErrorItem(id).DisplayName; }
-                catch (Exception) { /* an id the registry cannot read shows as written */ }
-                names.Add(name);
+                if (donated.IsFilled(bundle.BundleIndex, slot.IngredientIndex)) continue;
+                string name = slot.ItemId;
+                try
+                {
+                    Item exact = TheLongestYear.Loop.SabotageService.CreateExact(
+                        slot.ItemId, _runController.BoardFlavorOf(bundle.BundleIndex, slot.IngredientIndex));
+                    name = exact?.DisplayName ?? ItemRegistry.GetDataOrErrorItem(slot.ItemId).DisplayName;
+                }
+                catch (Exception) { /* an id that cannot be read shows as written */ }
+                if (!names.Contains(name)) names.Add(name);
             }
-            int hidden = ids.Distinct().Count() - names.Count;
+            int hidden = names.Count - ShortHoverNames;
             if (hidden > 0)
+            {
+                names.RemoveRange(ShortHoverNames, hidden);
                 names.Add(Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = hidden.ToString() }));
+            }
             return string.Join(", ", names);
         }
 
@@ -132,27 +147,39 @@ namespace TheLongestYear.UI
             return new Rectangle(0, 244, 16, 16);
         }
 
+        private string ShortLabel()
+            => Strings.Get("menu.hub.short-bundles", new Dictionary<string, string> { ["count"] = _shortBundles.Count.ToString() });
+
         private void LayoutShortBundles(int bandTop)
         {
             _shortBounds.Clear();
             _shortBandY = -1;
-            if (_shortBundles.Count == 0) return;
+            _shortMore = "";
+            if (ShortBandHeight() == 0) return;
             _shortBandY = bandTop + ShortBandGap;
-            int left = xPositionOnScreen + PanelPadding;
-            int perRow = ShortIconsPerRow();
-            for (int i = 0; i < _shortBundles.Count; i++)
-                _shortBounds.Add(new Rectangle(
-                    left + (i % perRow) * (ShortIconSize + ShortIconGap),
-                    _shortBandY + ShortLabelHeight + (i / perRow) * (ShortIconSize + ShortIconGap),
-                    ShortIconSize, ShortIconSize));
+            int left = xPositionOnScreen + PanelPadding + (int)Game1.smallFont.MeasureString(ShortLabel()).X + ShortLabelGap;
+            int room = xPositionOnScreen + width - PanelPadding - left;
+            int fit = Math.Max(1, (room + ShortIconGap) / (ShortIconSize + ShortIconGap));
+            int shown = _shortBundles.Count;
+            if (shown > fit)
+            {
+                // Leave the end of the row for the "+N more" note.
+                string widest = Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = _shortBundles.Count.ToString() });
+                int noteRoom = (int)Game1.smallFont.MeasureString(widest).X + ShortIconGap;
+                shown = Math.Max(1, (room - noteRoom + ShortIconGap) / (ShortIconSize + ShortIconGap));
+                _shortMore = Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = (_shortBundles.Count - shown).ToString() });
+            }
+            for (int i = 0; i < shown; i++)
+                _shortBounds.Add(new Rectangle(left + i * (ShortIconSize + ShortIconGap), _shortBandY, ShortIconSize, ShortIconSize));
         }
 
         private void DrawShortBundles(SpriteBatch b)
         {
             if (_shortBandY < 0) return;
-            Utility.drawTextWithShadow(b,
-                Strings.Get("menu.hub.short-bundles", new Dictionary<string, string> { ["count"] = _shortBundles.Count.ToString() }),
-                Game1.smallFont, new Vector2(xPositionOnScreen + PanelPadding, _shortBandY), Game1.textColor);
+            string label = ShortLabel();
+            Utility.drawTextWithShadow(b, label, Game1.smallFont,
+                new Vector2(xPositionOnScreen + PanelPadding, TextInk.CentredY(Game1.smallFont, label, _shortBandY, ShortIconSize)),
+                Game1.textColor);
             for (int i = 0; i < _shortBounds.Count; i++)
             {
                 ShortBundle bundle = _shortBundles[i];
@@ -161,6 +188,10 @@ namespace TheLongestYear.UI
                 else
                     b.Draw(Game1.mouseCursors, _shortBounds[i], ShortCoinSource, Color.White);
             }
+            if (_shortMore.Length > 0 && _shortBounds.Count > 0)
+                Utility.drawTextWithShadow(b, _shortMore, Game1.smallFont,
+                    new Vector2(_shortBounds[^1].Right + ShortIconGap, TextInk.CentredY(Game1.smallFont, _shortMore, _shortBandY, ShortIconSize)),
+                    Game1.textColor);
         }
 
         private string ShortBundleHover(int x, int y)

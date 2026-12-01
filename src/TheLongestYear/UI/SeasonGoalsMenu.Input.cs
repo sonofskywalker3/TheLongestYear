@@ -74,7 +74,7 @@ namespace TheLongestYear.UI
                 qty += Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
             string qStr = QualityTags.For(quality);
             return (probe?.DisplayName ?? itemId) + qty + qStr
-                + (IsThisWeeksGoal(e.Bundle, itemId) ? "\n" + Strings.Get("menu.goals.week-goal") : "");
+                + (IsThisWeeksGoal(e, k) ? "\n" + Strings.Get("menu.goals.week-goal") : "");
         }
 
         public override void receiveLeftClick(int x, int y, bool playSound = true)

@@ -41,7 +41,9 @@ namespace TheLongestYear.UI
             // Reserve space for the reroll debug button row below preview rows / cards — only when
             // the button is enabled (Randomizer Rerolls is not Off; off by default).
             int rerollBlock = (_rand.Rerolls != RerollMode.Off) ? RerollButtonHeight + 24 : 0;
-            height = titleBlock + CardHeight + ShortBandHeight() + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            FitShortBand(heightWithoutShortBand);
+            height = heightWithoutShortBand + ShortBandHeight();
 
             xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
             yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
