@@ -222,7 +222,7 @@ public sealed record RawLocationLink(string From, string To, bool NpcOnly = fals
 /// is the line's own Condition text, read only to match a layer's daily pick
 /// (<see cref="Availability.RandomShopPicks"/>).</summary>
 public sealed record RawShopListing(string ItemId, string ShopId, bool IsRecipe = false, bool LockedAfterYearOne = false,
-    bool RandomPick = false, string? Condition = null);
+    bool RandomPick = false, string? Condition = null, string? TradeItemId = null);
 
 /// <summary>Where a shop can actually be opened. A shop with no known placement leaves everything
 /// it sells allowed, per the conservative rule.</summary>

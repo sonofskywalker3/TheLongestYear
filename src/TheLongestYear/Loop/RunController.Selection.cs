@@ -15,7 +15,9 @@ namespace TheLongestYear.Loop
         /// <summary>Select one of this week's offered themes (driven by the UI; debug command + UI).</summary>
         /// <param name="slot">The hub card position the pick came from (0 left, 1 right); it sets
         /// this week's goal multiplier. -1 (console and debug picks) pays 1x.</param>
-        public void SelectByName(string themeName, bool skipOfferCheck = false, int slot = -1)
+        /// <param name="mergedWith">The second theme whose lines the hub's single card carried
+        /// (<see cref="DistinctOffer"/>). A pick checked against the offer reads it from there.</param>
+        public void SelectByName(string themeName, bool skipOfferCheck = false, int slot = -1, Theme? mergedWith = null)
         {
             if (!Enum.TryParse(themeName, ignoreCase: true, out Theme theme))
             {
@@ -30,17 +32,20 @@ namespace TheLongestYear.Loop
             // lose by skipping is "the theme was in this week's official offer" — by design.
             if (!skipOfferCheck)
             {
-                var offer = OfferFor(Run.WeekOfYear, Run.Season, Run.SelectedThemesThisMonth);
+                WeekOffer plan = OfferPlanFor(Run.WeekOfYear, Run.Season, Run.SelectedThemesThisMonth);
+                IReadOnlyList<Theme> offer = plan.Cards;
                 if (!offer.Contains(theme))
                 {
                     _monitor.Log($"{theme} is not offered this week. Offer: {string.Join(", ", offer)}.", LogLevel.Warn);
                     return;
                 }
+                mergedWith = plan.MergedWith;
             }
 
             // A re-pick or re-roll replaces the goal lines, so the old ones go back to full first.
             RevertWeekDiscount("re-pick");
             Run.Select(theme);
+            Run.MergedGoalTheme = mergedWith == theme ? null : mergedWith;
             RandomizerSettings rand = RandomizerForWeekPeek(Run.WeekOfYear);
             Run.CurrentGoalMultiplier = slot < 0 ? 1.0 : CardMultiplier.ForCard(Run.Seed, Run.WeekOfYear, theme, slot, rand);
             CommitSelection();
@@ -50,6 +55,10 @@ namespace TheLongestYear.Loop
         /// ModEntry from the generation's item pools (<see cref="ItemSourceIndex.From"/>). The
         /// default places nothing, so a drawback is never redrawn when the pools are unknown.</summary>
         public Func<string, ItemSourceProfile> GoalSourceOf { get; set; } = _ => ItemSourceProfile.Open;
+
+        /// <summary>True when a walkable shop sells the item by that week (the engine pools' shop
+        /// weeks). Set by ModEntry; the weekly screen leaves such items off its "look for" rows.</summary>
+        public Func<string, int, bool> SoldInShopBy { get; set; } = (_, _) => false;
 
         /// <summary>The drawback a card gets for its goal lines: the seeded draw, redrawn when it
         /// would hard-block one of <paramref name="goals"/> (<see cref="RandomPairing"/>). The hub
@@ -135,6 +144,8 @@ namespace TheLongestYear.Loop
                 $"Selected {theme} (bonus {bonus}, liability {liability}, goal JP {CardMultiplier.Format(Run.CurrentGoalMultiplier)}). " +
                 $"Goal slots this week: [{string.Join(", ", Run.CurrentWeekBonusSlots.Select(s => $"{s.ItemId}@{s.BundleName}#{s.IngredientIndex}"))}].",
                 LogLevel.Info);
+            if (Run.MergedGoalTheme is Theme merged)
+                _monitor.Log($"One-card week: {theme}'s goals include {merged}'s lines (the two cards asked mostly the same).", LogLevel.Info);
             if (Run.SecondSelection is Theme also)
                 _monitor.Log(
                     $"Double week: also selected {also} (bonus {ActiveEffectsProvider.SecondBonusId}, liability {liability2}, " +
@@ -161,7 +172,10 @@ namespace TheLongestYear.Loop
             Run.CurrentWeekBonusSlots.Clear();
             Run.CurrentWeekBonusItems.Clear();
             if (!Run.CurrentSelection.HasValue) return;
-            var sample = SampleSlotsForTheme(Run.CurrentSelection.Value, Run.Season, Run.WeekOfYear);
+            // The one-card week (DistinctOffer): the card carries the second theme's lines too.
+            // Never on a double week, which takes two cards.
+            var sample = SampleSlotsForCard(
+                Run.CurrentSelection.Value, Run.SecondSelection.HasValue ? null : Run.MergedGoalTheme, Run.Season, Run.WeekOfYear);
             Run.CurrentWeekBonusSlots.AddRange(sample);
             // Double week: the second card's list, without any line the first card already owns.
             (Run.SecondWeekBonusSlots ??= new System.Collections.Generic.List<BonusSlot>()).Clear();
@@ -229,9 +243,11 @@ namespace TheLongestYear.Loop
         /// <summary>Day-28 Sunday-night flow: store the player's pick for week 1 of next month.</summary>
         /// <param name="slot">The hub card position (0 left, 1 right); -1 pays 1x. The multiplier is
         /// stored now with the live settings the day-28 hub showed, and applied by BeginNewMonth.</param>
-        public void PreSelectForNextMonth(Theme theme, int slot = -1)
+        /// <param name="mergedWith">The second theme whose lines the hub's single card carried, or null.</param>
+        public void PreSelectForNextMonth(Theme theme, int slot = -1, Theme? mergedWith = null)
         {
             Run.NextMonthSelection = theme;
+            Run.NextMonthMergedGoalTheme = mergedWith == theme ? null : mergedWith;
             Run.NextMonthGoalMultiplier = slot < 0
                 ? 1.0
                 : CardMultiplier.ForCard(Run.Seed, Run.WeekOfYear + 1, theme, slot, _config.Randomizer ?? new RandomizerSettings());

@@ -78,4 +78,24 @@ public class BoostPricingTests
         Assert.Equal(BoostPurchase.Result.NotAvailable,
             BoostPurchase.TryBuy(meta, run, BoostId.ElevatorPass, new BoostContext(1, false, Levels(), 0)));
     }
+
+    [Theory]
+    [InlineData(150, 0, 150)] [InlineData(150, 1, 188)] [InlineData(150, 2, 225)] [InlineData(400, 3, 700)]
+    public void Ring_power_price_table(long baseCost, int bought, long expected)
+        => Assert.Equal(expected, RingPowers.Cost(baseCost, bought));
+
+    [Fact]
+    public void Each_ring_power_bought_raises_the_rest_and_nothing_else()
+    {
+        var meta = new MetaState { JunimoPoints = 1000, CompletedResets = 1 };
+        meta.RingsFirstOwnedLoop["534"] = 0;
+        meta.RingsFirstOwnedLoop["529"] = 0;
+        var run = new RunState(); var ctx = BoostContext.Simple(5);
+        BoostPurchase.TryBuy(meta, run, BoostId.ResidualFury, ctx);
+        Assert.Equal(850, meta.JunimoPoints);
+        Assert.Equal(188, BoostPricing.CostOf(BoostCatalog.Get(BoostId.ResidualForce), run, ctx));
+        Assert.Equal(50, BoostPricing.CostOf(BoostCatalog.Get(BoostId.Overgrowth), run, ctx));
+        BoostPurchase.TryBuy(meta, run, BoostId.ResidualForce, ctx);
+        Assert.Equal(850 - 188, meta.JunimoPoints);
+    }
 }

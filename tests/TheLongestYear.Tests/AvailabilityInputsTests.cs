@@ -38,6 +38,23 @@ public class AvailabilityInputsUnplacedShopItemsTests
         Assert.NotEqual(with.Hash(), without.Hash());
     }
 
+    /// <summary>Only a crop's seed is kept, so a game whose traded goods are not seeds (vanilla's
+    /// Desert Trader) hashes as it did before the trades were read.</summary>
+    [Fact]
+    public void Only_Traded_Crop_Seeds_Are_Kept_And_Restored()
+    {
+        ShopWeeks shops = Shops(
+            new RawShopListing("(O)Seed", "TownShop", TradeItemId: "(O)Berry"),
+            new RawShopListing("(O)Bomb", "TownShop", TradeItemId: "(O)Gem"));
+        var crops = new EffortData { Crops = new[] { new RawCropGrowth("(O)Crop", 6, false, false, new[] { Season.Spring }, "(O)Seed") } };
+
+        AvailabilityInputs inputs = AvailabilityInputs.From(new ItemPools { ShopWeeks = shops }, crops, null, null, null, false);
+
+        Assert.Equal(new[] { "(O)Seed" }, inputs.BarteredSeeds!.Keys);
+        Assert.Equal(new[] { "(O)Berry" }, inputs.Pools().ShopWeeks!.BarterOnly["(O)Seed"]);
+        Assert.Null(InputsFor(shops).BarteredSeeds);
+    }
+
     [Fact]
     public void Pools_Restores_The_Unplaced_Items()
     {

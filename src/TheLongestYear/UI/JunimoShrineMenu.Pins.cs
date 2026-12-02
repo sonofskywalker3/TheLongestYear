@@ -18,6 +18,71 @@ namespace TheLongestYear.UI
 
         private readonly KeepPinInput _pins = new();
 
+        /// <summary>The Pinned tab is open (Nijah, Nexus posts 2026-11-20; Jeff 2026-12-01): only the
+        /// pinned upgrades that can be bought or are waiting on room, from every category, so the rest
+        /// do not distract at the rewind. The category tab opened last is remembered underneath.</summary>
+        private bool _pinnedTab;
+        private ClickableTextureComponent _pinnedTabButton;
+
+        private ClickableTextureComponent BuildPinnedTab(int index)
+            => new ClickableTextureComponent(
+                name: "tab-pinned",
+                bounds: new Rectangle(xPositionOnScreen + PanelPadding,
+                    yPositionOnScreen + 80 + (index * (TabHeight + TabSpacing)), TabWidth, TabHeight),
+                label: null,
+                hoverText: Strings.Get("menu.shrine.tab.pinned"),
+                texture: Game1.mouseCursors,
+                sourceRect: new Rectangle(16, 368, 16, 16),
+                scale: 1f)
+            {
+                myID = PinnedTabId,
+                upNeighborID = TabIdBase + index - 1,
+                downNeighborID = -1,
+                rightNeighborID = RowIdBase,
+                rightNeighborImmutable = true,
+            };
+
+        private void ShowPinnedTab()
+        {
+            _pinnedTab = true;
+            _scrollIndex = 0;
+            Game1.playSound("smallSelect");
+        }
+
+        /// <summary>Every category's pinned rows, in tab order. Rows already owned and banish rows are
+        /// left to their own tabs: this tab is what is left to buy.</summary>
+        private List<ShrineRow> PinnedRows()
+        {
+            // Drawing asks up to three times a frame (tab count, list, empty note); one walk of the
+            // catalog per tick serves them all. A purchase or a pin toggle drops it at once.
+            if (_pinnedRowsTick == Game1.ticks && _pinnedRowsCache != null)
+                return _pinnedRowsCache;
+            var rows = new List<ShrineRow>();
+            foreach (UpgradeCategory category in (UpgradeCategory[])System.Enum.GetValues(typeof(UpgradeCategory)))
+                foreach (ShrineRow row in CategoryRows(category, everyRow: false))
+                    if (IsPinned(row))
+                        rows.Add(row);
+            _pinnedRowsTick = Game1.ticks;
+            _pinnedRowsCache = rows;
+            return rows;
+        }
+
+        private int _pinnedRowsTick = -1;
+        private List<ShrineRow> _pinnedRowsCache;
+
+        /// <summary>The number on the Pinned tab: pinned upgrades left to buy.</summary>
+        private string PinnedTabCount() => PinnedRows().Count.ToString();
+
+        /// <summary>The note an empty list shows, or null for none: how to pin on the Pinned tab, the
+        /// Gifts tab's own note, and nothing while "Affordable only" may be what emptied the list.</summary>
+        private string EmptyNote()
+        {
+            if (_pinnedTab)
+                return PinnedRows().Count == 0 ? Strings.Get("menu.shrine.pinned.empty") : null;
+            return !_affordableOnly && ThemeDisplay.ShowsEmptyNote(_activeCategory, 0)
+                ? Strings.Get("menu.shrine.gifts.empty") : null;
+        }
+
         private IReadOnlyList<ShrineRow> PinnedFirst(List<ShrineRow> rows)
             => PinnedKeeps.PinnedFirst(rows, r => r.Def?.Id, _store.State);
 
@@ -50,6 +115,7 @@ namespace TheLongestYear.UI
         {
             if (row.Def == null || !_pins.TryToggle(_store.State, row.Def.Id))
                 return;
+            _pinnedRowsTick = -1;
             _monitor.Log($"Upgrade menu: {(IsPinned(row) ? "pinned" : "unpinned")} '{PinnedKeeps.ChainRoot(row.Def.Id)}'.", LogLevel.Trace);
             FollowRow(row.Def.Id, moveSnap);
         }
@@ -62,7 +128,18 @@ namespace TheLongestYear.UI
             int index = -1;
             for (int i = 0; i < all.Count; i++)
                 if (all[i].Def?.Id == upgradeId) { index = i; break; }
-            if (index < 0) return;
+            if (index < 0)
+            {
+                // Unpinned on the Pinned tab: the row is gone. Keep the list in range, and on a
+                // controller stay on a row that still exists, or go back to the tab when none does.
+                ClampScroll();
+                if (!moveSnap) return;
+                int slot = (currentlySnappedComponent?.myID ?? RowIdBase) - RowIdBase;
+                int last = System.Math.Min(_rowsPerPage, all.Count - _scrollIndex) - 1;
+                currentlySnappedComponent = last < 0 ? _pinnedTabButton : getComponentWithID(RowIdBase + System.Math.Min(slot, last));
+                snapCursorToCurrentSnappedComponent();
+                return;
+            }
             if (index < _scrollIndex) _scrollIndex = index;
             else if (index >= _scrollIndex + _rowsPerPage) _scrollIndex = index - _rowsPerPage + 1;
             ClampScroll();

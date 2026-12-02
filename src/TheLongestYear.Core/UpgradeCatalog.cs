@@ -25,7 +25,8 @@ public static class UpgradeCatalog
 
     public static IReadOnlyList<UpgradeDefinition> All => _all;
 
-    /// <summary>Bumped whenever the row set changes (<see cref="SetCustomSkillRows"/>). Caches built
+    /// <summary>Bumped whenever the row set changes (<see cref="SetCustomSkillRows"/>,
+    /// <see cref="SetCustomBookRows"/>). Caches built
     /// from <see cref="All"/> (KeepLadder, KeepSuggestions) rebuild when it moves.</summary>
     public static int Version { get; private set; }
 
@@ -38,21 +39,58 @@ public static class UpgradeCatalog
     /// dropped (it cannot, given the keep_modskill_ prefix, but the catalog must stay unique).</summary>
     public static void SetCustomSkillRows(IEnumerable<UpgradeDefinition> rows)
     {
+        _customSkillRows = Unique(rows);
+        Rebuild();
+    }
+
+    /// <summary>The last vanilla book keep; rows for other mods' books follow it in catalog order.</summary>
+    private static readonly string LastVanillaBookKeepId = BookKeepTable.Entries[^1].UpgradeId;
+
+    /// <summary>Replace the rows for books other mods add (<see cref="CustomBookKeeps"/>) with
+    /// <paramref name="rows"/>, placed straight after the vanilla book keeps. Called on every save load
+    /// from the loaded object data; empty removes them.</summary>
+    public static void SetCustomBookRows(IEnumerable<UpgradeDefinition> rows)
+    {
+        _customBookRows = Unique(rows);
+        Rebuild();
+    }
+
+    private static IReadOnlyList<UpgradeDefinition> _customSkillRows = Array.Empty<UpgradeDefinition>();
+    private static IReadOnlyList<UpgradeDefinition> _customBookRows = Array.Empty<UpgradeDefinition>();
+
+    /// <summary>Rows with ids no built-in row has, each id once.</summary>
+    private static IReadOnlyList<UpgradeDefinition> Unique(IEnumerable<UpgradeDefinition> rows)
+    {
         var builtInIds = new HashSet<string>(_builtIn.Select(u => u.Id), StringComparer.Ordinal);
         var extra = new List<UpgradeDefinition>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (UpgradeDefinition row in rows ?? Array.Empty<UpgradeDefinition>())
             if (!builtInIds.Contains(row.Id) && seen.Add(row.Id))
                 extra.Add(row);
-        if (extra.Count == 0 && ReferenceEquals(_all, _builtIn))
-            return;
+        return extra;
+    }
 
-        var all = new List<UpgradeDefinition>(_builtIn.Count + extra.Count);
-        int splice = 1 + _builtIn.ToList().FindIndex(u => u.Id == LastVanillaSkillKeepId);
-        all.AddRange(_builtIn.Take(splice));
-        all.AddRange(extra);
-        all.AddRange(_builtIn.Skip(splice));
-        IReadOnlyList<UpgradeDefinition> next = extra.Count == 0 ? _builtIn : all;
+    private static void Rebuild()
+    {
+        IReadOnlyList<UpgradeDefinition> next = _builtIn;
+        if (_customSkillRows.Count == 0 && _customBookRows.Count == 0)
+        {
+            if (ReferenceEquals(_all, _builtIn))
+                return;
+        }
+        else
+        {
+            // An id is taken once across both groups, so the lookup below can always be built.
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var all = new List<UpgradeDefinition>(_builtIn.Count + _customSkillRows.Count + _customBookRows.Count);
+            foreach (UpgradeDefinition row in _builtIn)
+            {
+                all.Add(row);
+                if (row.Id == LastVanillaSkillKeepId) all.AddRange(_customSkillRows.Where(r => seen.Add(r.Id)));
+                else if (row.Id == LastVanillaBookKeepId) all.AddRange(_customBookRows.Where(r => seen.Add(r.Id)));
+            }
+            next = all;
+        }
         _byId = next.ToDictionary(u => u.Id);
         _all = next;
         Version++;

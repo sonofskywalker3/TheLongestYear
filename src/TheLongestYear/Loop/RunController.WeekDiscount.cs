@@ -21,9 +21,11 @@ namespace TheLongestYear.Loop
         /// <summary>The goals the planning hub shows for a theme, with the discount the pick would
         /// give already taken off (Jeff, 2026-09-29), so the player sees the benefit when choosing.
         /// Display only; the board changes when the theme is picked.</summary>
-        public IReadOnlyList<BonusSlot> PreviewSlotsForTheme(Theme theme, TheLongestYear.Core.Season season, int weekOfYear)
+        /// <param name="mergedWith">The second theme of a one-card week (DistinctOffer), or null.</param>
+        public IReadOnlyList<BonusSlot> PreviewSlotsForTheme(
+            Theme theme, TheLongestYear.Core.Season season, int weekOfYear, Theme? mergedWith = null)
             => WeeklyGoalDiscount.Preview(
-                SampleSlotsForTheme(theme, season, weekOfYear),
+                SampleSlotsForCard(theme, mergedWith, season, weekOfYear),
                 AllWeekGoalSlots(),
                 _store.State.BoardDifficulty(_config).EffectiveWeeklyGoalStackDiscount());
 

@@ -135,4 +135,35 @@ public class RerollCycleTests
             Assert.Equal(changed, RerollCycle.CanChange(pool, current));
         }
     }
+
+    [Fact]
+    public void A_pair_that_is_too_alike_is_never_rerolled_to()
+    {
+        static bool TooAlike(Theme a, Theme b)
+            => (a == Theme.Mining && b == Theme.Spelunking) || (a == Theme.Spelunking && b == Theme.Mining);
+        var pool = new[] { Theme.Mining, Theme.Spelunking, Theme.Artisan };
+        for (int seed = 1; seed <= 50; seed++)
+        {
+            var rng = new Random(seed);
+            var seen = new List<string>();
+            IReadOnlyList<Theme> current = new[] { Theme.Mining, Theme.Artisan };
+            for (int i = 0; i < 6; i++)
+            {
+                current = RerollCycle.Next(pool, seen, current, rng, tooAlike: TooAlike);
+                Assert.Contains(Theme.Artisan, current);
+            }
+        }
+    }
+
+    [Fact]
+    public void When_every_pair_is_too_alike_the_offer_on_screen_stays()
+    {
+        var pool = new[] { Theme.Mining, Theme.Spelunking };
+        var onScreen = new[] { Theme.Mining };
+
+        var next = RerollCycle.Next(pool, new List<string>(), onScreen, new Random(1), tooAlike: (_, _) => true);
+
+        Assert.Equal(onScreen, next);
+        Assert.False(RerollCycle.CanChange(pool, onScreen, tooAlike: (_, _) => true));
+    }
 }

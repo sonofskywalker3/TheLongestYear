@@ -152,6 +152,8 @@ public static class RunBaselineBuilder
         foreach (BookKeep book in BookKeepTable.Entries)
             if (meta.HasUpgrade(book.UpgradeId))
                 keptBooks.Add(book.StatKey);
+        // Books other mods add: the stat is the item id (CustomBookKeeps).
+        keptBooks.AddRange(CustomBookKeeps.KeptStats(meta, CustomBookKeeps.Current));
 
         // Kept crafting recipes granted directly (outside the craftbook banking system):
         // Garden Pot recipe is available from day 1 of every loop once bought.

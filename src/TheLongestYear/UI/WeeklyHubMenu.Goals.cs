@@ -16,12 +16,28 @@ namespace TheLongestYear.UI
 
         private List<bool> FavouredFor(int slot) => slot == LeftSlot ? _leftFavoured : _rightFavoured;
 
+        /// <summary>Per icon, the bundle its goal line belongs to (Celjhyn, Nexus posts 2026-11-22; Jeff
+        /// 2026-11-24). Parallel to _leftBonus / _rightBonus; the hover names it, as the quest log does.</summary>
+        private readonly List<string> _leftBundles = new List<string>();
+        private readonly List<string> _rightBundles = new List<string>();
+
+        private List<string> BundlesFor(List<Item> items) => ReferenceEquals(items, _leftBonus) ? _leftBundles : _rightBundles;
+
+        private static string WithBundleLine(string hover, List<string> bundles, int index)
+            => index < bundles.Count && !string.IsNullOrEmpty(bundles[index])
+                ? hover + "\n" + Strings.Get("goal.bundle-line", new Dictionary<string, string> { ["bundle"] = bundles[index] })
+                : hover;
+
         /// <summary>The goals a card shows: the stored list when its theme is already picked this
         /// week (a fresh sample could land on a different favoured line once lines are donated),
         /// otherwise the preview sample.</summary>
         private IReadOnlyList<BonusSlot> ShownGoalsFor(Theme theme, IReadOnlyList<BonusSlot> ownedByOtherCard)
         {
-            if (!_isPreSelectForNextMonth && FavouredGoal.StoredListFor(_run, theme) is IReadOnlyList<BonusSlot> stored)
+            // A one-card week's list holds a second theme's lines, which a list stored for the
+            // theme alone (an earlier week's pick of it) does not: preview that card afresh.
+            bool storedLacksMergedLines = MergedWithFor(theme) is Theme merged && _run.MergedGoalTheme != merged;
+            if (!_isPreSelectForNextMonth && !storedLacksMergedLines
+                && FavouredGoal.StoredListFor(_run, theme) is IReadOnlyList<BonusSlot> stored)
                 return stored;
 
             IReadOnlyList<BonusSlot> sample = PreviewFor(theme);
@@ -35,9 +51,11 @@ namespace TheLongestYear.UI
         private void ResolveBonusItemsForTheme(Theme? theme, List<Item> dest, List<bool> favouredDest,
             List<int?> fullAskDest, IReadOnlyList<BonusSlot> ownedByOtherCard = null)
         {
+            List<string> bundleDest = BundlesFor(dest);
             dest.Clear();
             favouredDest.Clear();
             fullAskDest.Clear();
+            bundleDest.Clear();
             if (theme == null) return;
 
             foreach (BonusSlot slot in ShownGoalsFor(theme.Value, ownedByOtherCard))
@@ -63,6 +81,7 @@ namespace TheLongestYear.UI
                     item = null;
                 }
                 dest.Add(item);
+                bundleDest.Add(slot.BundleName);
                 favouredDest.Add(FavouredGoal.ShowsBadge(slot));
                 fullAskDest.Add(item == null ? null : LoweredAsk.FullAsk(slot));
             }
@@ -102,7 +121,7 @@ namespace TheLongestYear.UI
 
         private float CountShrinkFor(int slot) => slot == LeftSlot ? _leftCountShrink : _rightCountShrink;
 
-        private const int CardHeight = BaseCardHeight + CountRoom;
+        private int CardHeight => BaseCardHeight + CountRoom + (ShowsReach ? ReachRoom : 0);
 
         private const int BonusBottomMargin = BaseBonusBottomMargin + CountRoom;
 

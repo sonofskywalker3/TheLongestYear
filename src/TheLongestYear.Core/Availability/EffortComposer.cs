@@ -92,6 +92,20 @@ public sealed class EffortComposer
         return answer == null ? ruled : Math.Max(answer.Value, ruled);
     }
 
+    private EffortComposer? _tradeComposer;
+
+    /// <summary>The week of an item a shop asks in trade for a seed (<see cref="ShopWeeks.BarterOnly"/>),
+    /// from a second composer that reads no trades. Asked through <see cref="WeekOf"/>, the question
+    /// could come back round to an item still being resolved, read it as unknown, and store that for
+    /// good: Stardew Valley Expanded's Gold Carrot seed trade left vanilla's Spring Seeds unplaced
+    /// because Wild Horseradish was mid-resolve when they were reached.</summary>
+    private int? TradeWeekOf(string qualifiedId)
+    {
+        _tradeComposer ??= new EffortComposer(_data, _seasonDerived, _hasKitchen, _saplings, _artifacts, _books, _step, _mode,
+            _locationWeeks, _shopWeeks?.WithoutTrades(), _weekRulings, _seasonPins);
+        return _tradeComposer.WeekOf(qualifiedId);
+    }
+
     private ItemEffort? Resolve(string qualifiedId)
     {
         if (_memo.TryGetValue(qualifiedId, out ItemEffort? memo))
@@ -126,7 +140,7 @@ public sealed class EffortComposer
             MonsterDropAvailability.Derive(qualifiedId, _data.MonsterDrops, _mode),
             ArtifactAvailability.Derive(qualifiedId, _data.ArtifactSpots, _mode, _locationWeeks?.OpenedEarly),
             AnimalProductAvailability.Derive(qualifiedId, _data.Animals, _data.Buildings),
-            CropForageAvailability.DeriveCrop(qualifiedId, _data.Crops, _mode, _shopWeeks),
+            CropForageAvailability.DeriveCrop(qualifiedId, _data.Crops, _mode, _shopWeeks, TradeWeekOf),
             CropForageAvailability.DeriveForage(qualifiedId, _data.ForageSpawns, _mode, _locationWeeks),
             CropForageAvailability.DeriveSapling(qualifiedId, _saplings),
             TapperAvailability.Derive(qualifiedId, _data, _locationWeeks, _mode),

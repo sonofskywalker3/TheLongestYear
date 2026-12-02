@@ -205,7 +205,8 @@ namespace TheLongestYear.Loop
                         {
                             bool lockedHere = locked
                                 && !YearTwoCrops.TlyUnlockedSeedIds.Contains(BundleParsing.NormalizeItemId(id));
-                            shopListings.Add(new RawShopListing(id, kv.Key, entry.IsRecipe, lockedHere, randomPick, entry.Condition));
+                            shopListings.Add(new RawShopListing(id, kv.Key, entry.IsRecipe, lockedHere, randomPick, entry.Condition,
+                                string.IsNullOrWhiteSpace(entry.TradeItemId) ? null : entry.TradeItemId));
                         }
                     }
                     foreach (var owner in kv.Value.Owners ?? new List<ShopOwnerData>())

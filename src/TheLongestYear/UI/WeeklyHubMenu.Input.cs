@@ -50,6 +50,10 @@ namespace TheLongestYear.UI
 
             if (string.IsNullOrEmpty(_hoverText))
                 _hoverText = FocusStripHover(x, y) ?? "";
+            if (string.IsNullOrEmpty(_hoverText))
+                _hoverText = ShortBundleHover(x, y) ?? "";
+            if (string.IsNullOrEmpty(_hoverText))
+                _hoverText = CardReachHover(x, y) ?? "";
         }
 
         private void CheckBonusIconHover(int x, int y, List<Item> items, List<Rectangle> bounds, List<bool> favoured, List<int?> fullAsks)
@@ -69,6 +73,7 @@ namespace TheLongestYear.UI
                         ["name"] = items[i].DisplayName,
                         ["qty"] = qty,
                     });
+                    _hoverText = WithBundleLine(_hoverText, BundlesFor(items), i);
                     _hoverText = WithFavouredLine(_hoverText, favoured, i);
                     return;
                 }
@@ -82,6 +87,11 @@ namespace TheLongestYear.UI
             if (_rerollButton != null && _rerollButton.containsPoint(x, y))
             {
                 Game1.playSound(TryRerollFromButton(out _) ? "smallSelect" : "cancel");
+                return;
+            }
+            if (_logButton != null && _logButton.containsPoint(x, y))
+            {
+                OpenBundleLog();
                 return;
             }
             if (_leftCard != null && _leftCard.containsPoint(x, y) && _offer.Count > 0)
@@ -124,13 +134,14 @@ namespace TheLongestYear.UI
                 return;
             }
             if (_isPreSelectForNextMonth)
-                _runController.PreSelectForNextMonth(theme, slot);
+                _runController.PreSelectForNextMonth(theme, slot, MergedWithFor(theme));
             else
                 // skipOfferCheck whenever the menu has rerolled so picks off the rerolled
                 // offer aren't rejected by RunController's canonical OfferForWeek validation.
                 // The reroll path already excludes already-selected-this-month themes, so the
                 // gameplay rule that matters is preserved. A console pick off the cards is forced.
-                _runController.SelectByName(theme.ToString(), skipOfferCheck: _rerollCounter > 0 || _forcedPick, slot: slot);
+                _runController.SelectByName(theme.ToString(), skipOfferCheck: _rerollCounter > 0 || _forcedPick, slot: slot,
+                    mergedWith: MergedWithFor(theme));
             LastPickTook = _isPreSelectForNextMonth
                 ? _run.NextMonthSelection == theme
                 : _run.CurrentSelection == theme;

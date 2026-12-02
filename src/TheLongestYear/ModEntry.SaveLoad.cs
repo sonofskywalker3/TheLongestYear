@@ -58,6 +58,8 @@ namespace TheLongestYear
             // save (CustomSkillKeeps). Before any early return, so a save without SpaceCore drops the
             // rows a previous save added.
             this.LoadCustomSkillKeeps();
+            // The same for every book another mod adds (CustomBookKeeps).
+            this.LoadCustomBookKeeps();
 
             // Cleared until _meta.Load() runs below, so the early-return paths leave OnSaving inert
             // (it must not persist empty defaults over the player's banked progression).
@@ -354,6 +356,7 @@ namespace TheLongestYear
         private void DeactivateTly()
         {
             RunActivation.Deactivate();
+            TheLongestYear.Loop.RingPowerService.Clear();
             _sveDeepWoodsPassage?.Reload();
             // The per-tick festival clock path stops running once dormant: undo its write here.
             TheLongestYear.Loop.FestivalTimeFlow.Reset();
@@ -466,7 +469,10 @@ namespace TheLongestYear
             _introInjector?.MarkIntroSeenIfApplicable();
             RecordSeenEvents();
             if (RunActivation.IsActive)
+            {
                 TheLongestYear.Loop.AnimalSpeciesRecorder.Record(_meta.State, this.Monitor);
+                TheLongestYear.Loop.RingOwnershipRecorder.RecordHeld(_meta.State, Game1.player, this.Monitor);
+            }
             _meta.Save();
             this.Monitor.Log($"Meta-state saved with the game. JP banked: {_meta.State.JunimoPoints}.", LogLevel.Trace);
         }

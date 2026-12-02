@@ -18,6 +18,7 @@ public static class BoostPricing
             ? CrashCourseCost(ctx.SkillLevels[ctx.Skill] + 1, run.SkillLevelsBoughtTotal)
             : 0,
         BoostId.ElevatorPass => ElevatorPassCost(ElevatorLanding(ctx.MineFloor)),
+        _ when def.RingId != null => RingPowers.Cost(def.Cost, RingPowers.BoughtThisLoop(run)),
         _ => def.Cost,
     };
 

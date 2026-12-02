@@ -29,7 +29,8 @@ public sealed record AvailabilityInputs(
     bool YearTwoCapped,
     IReadOnlyDictionary<string, CatchRate>? CatchRates = null,
     IReadOnlyDictionary<string, PlaceWeek>? ShopPlacements = null,
-    MixedSeedInputs? MixedSeeds = null)
+    MixedSeedInputs? MixedSeeds = null,
+    IReadOnlyDictionary<string, IReadOnlyList<string>>? BarteredSeeds = null)
 {
     private const int HashChars = 16;
 
@@ -62,7 +63,22 @@ public sealed record AvailabilityInputs(
             // Null without a pool, so every stamp made before the pool was read is unchanged.
             pools.MixedSeeds is { Pool.Count: > 0 } mixed
                 ? mixed with { Crops = mixed.Crops.OrderBy(c => c.SeedId, StringComparer.Ordinal).ToList() }
-                : null);
+                : null,
+            BarteredSeedsOf(pools.ShopWeeks, effortData));
+    }
+
+    /// <summary>The crop seeds among <see cref="ShopWeeks.BarterOnly"/>, the only ones a rule reads.
+    /// Null when there are none, so a game with no such seed (vanilla: the Desert Trader trades for
+    /// everything it has, and none of it is a seed) keeps the stamp it had before these were kept.</summary>
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>>? BarteredSeedsOf(ShopWeeks? shops, EffortData? effortData)
+    {
+        if (shops == null || shops.BarterOnly.Count == 0 || effortData?.Crops == null) return null;
+        var seeds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (RawCropGrowth crop in effortData.Crops)
+            if (!string.IsNullOrEmpty(crop.SeedItemId)) seeds.Add(BundleParsing.NormalizeItemId(crop.SeedItemId));
+        var bartered = shops.BarterOnly.Where(row => seeds.Contains(row.Key))
+            .ToDictionary(row => row.Key, row => row.Value, StringComparer.Ordinal);
+        return bartered.Count == 0 ? null : OrdinalOrder.Of(bartered);
     }
 
     /// <summary>The first <see cref="HashChars"/> lower-case hex digits of the SHA-256 of this record's
@@ -83,7 +99,7 @@ public sealed record AvailabilityInputs(
         TrapFishIds = new HashSet<string>(TrapFishIds ?? Array.Empty<string>(), StringComparer.Ordinal),
         FishRows = FishRows ?? new Dictionary<string, RawFishEntry>(),
         LocationWeeks = LocationWeeks == null ? null : Availability.LocationWeeks.FromReached(LocationWeeks),
-        ShopWeeks = ShopWeeks == null ? null : Availability.ShopWeeks.FromWeeks(ShopWeeks, UnplacedShopItems, ShopPlacements),
+        ShopWeeks = ShopWeeks == null ? null : Availability.ShopWeeks.FromWeeks(ShopWeeks, UnplacedShopItems, ShopPlacements, BarteredSeeds),
         Saplings = Saplings ?? new List<PoolItem>(),
         Artifacts = Artifacts ?? new List<PoolItem>(),
         Books = Books ?? new List<PoolItem>(),

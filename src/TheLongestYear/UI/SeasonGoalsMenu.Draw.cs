@@ -172,6 +172,10 @@ namespace TheLongestYear.UI
                     // Draw_OneInclusive so a one-item goal shows "1" like the rest.
                     probe.drawInMenu(b, pos, IngredientIconSize / 64f, 1f, 0.86f,
                         StackDrawType.Draw_OneInclusive, Color.White, drawShadow: true);
+                    if (IsThisWeeksGoal(e, k))
+                        b.Draw(Game1.mouseCursors,
+                            new Vector2(pos.X + IngredientIconSize - WeekMarkSource.Width * WeekMarkScale, pos.Y - WeekMarkLift),
+                            WeekMarkSource, Color.White, 0f, Vector2.Zero, WeekMarkScale, SpriteEffects.None, 0.9f);
                 }
                 else
                 {
@@ -195,6 +199,34 @@ namespace TheLongestYear.UI
                     Game1.textColor);
             }
         }
+
+        /// <summary>The yellow "!" from Cursors, on an item this week's theme asks for.</summary>
+        private static readonly Rectangle WeekMarkSource = new Rectangle(403, 496, 5, 14);
+        private const float WeekMarkScale = 3f;
+        /// <summary>How far the mark sits above the icon's top, clear of the sprite.</summary>
+        private const int WeekMarkLift = 14;
+
+        /// <summary>True when the row's <paramref name="k"/>th missing item is one of the picked theme's
+        /// goals for this week and not donated yet (Celjhyn, Nexus posts 2026-11-22; Jeff 2026-11-24).
+        /// The row lists item ids, one per open line, so a bundle that asks the same item on two lines
+        /// marks only as many of them as the week's goals name.</summary>
+        private bool IsThisWeeksGoal(BundleEntry e, int k)
+        {
+            string itemId = e.MissingItems[k];
+            int goals = 0;
+            foreach (BonusSlot slot in LoweredAsk.WeekSlots(_run))
+                if (slot.BundleIndex == e.Bundle.BundleIndex && !slot.Deposited && SameItem(slot.ItemId, itemId))
+                    goals++;
+            if (goals == 0) return false;
+            int earlier = 0;
+            for (int i = 0; i < k; i++)
+                if (SameItem(e.MissingItems[i], itemId)) earlier++;
+            return earlier < goals;
+        }
+
+        private static bool SameItem(string a, string b)
+            => string.Equals(a, b, StringComparison.Ordinal)
+               || string.Equals(ItemRegistry.QualifyItemId(a) ?? a, ItemRegistry.QualifyItemId(b) ?? b, StringComparison.Ordinal);
 
         private static string MoreNote(int hidden)
             => Strings.Get("menu.goals.more", new Dictionary<string, string> { ["count"] = hidden.ToString() });

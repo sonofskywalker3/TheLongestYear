@@ -174,7 +174,7 @@ namespace TheLongestYear.UI
             foreach (BoostDuration d in new[] { BoostDuration.Instant, BoostDuration.Week, BoostDuration.Season, BoostDuration.Loop })
             {
                 _rows.Add(Header(GroupHeader(d)));
-                foreach (BoostDefinition boost in BoostCatalog.All.Where(b => b.Duration == d))
+                foreach (BoostDefinition boost in BoostCatalog.All.Where(b => b.Duration == d && b.RingId == null))
                 {
                     _rows.Add(new Row { Kind = RowKind.Boost, Boost = boost, Tooltip = Strings.Get(boost.DescKey) });
                     if (boost.Id == BoostId.CrashCourse)
@@ -189,6 +189,7 @@ namespace TheLongestYear.UI
                     }
                 }
             }
+            AddRingPowerRows();
         }
 
         private void BuildPlanRows()

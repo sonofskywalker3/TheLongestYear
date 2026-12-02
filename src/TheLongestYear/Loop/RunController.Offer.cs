@@ -28,10 +28,18 @@ namespace TheLongestYear.Loop
             var selectionsForOffer = seasonOverride.HasValue
                 ? (System.Collections.Generic.IReadOnlyCollection<Theme>)System.Array.Empty<Theme>()
                 : Run.SelectedThemesThisMonth;
-            var offer = OfferFor(week, seasonOverride ?? Run.Season, selectionsForOffer);
+            WeekOffer plan = OfferPlanFor(week, seasonOverride ?? Run.Season, selectionsForOffer);
+            IReadOnlyList<Theme> offer = plan.Cards;
             // Even after the refill from this month's picks the offer can run short: say in the
             // log which gate lines no theme can ask this week, and why (player report, 0.19.97).
-            if (offer.Count < SelectionService.OfferSize)
+            // The one-card week is not short of themes: its card carries the second theme's lines.
+            if (plan.MergedWith is Theme merged)
+                _monitor.Log(
+                    $"Week {week} offer is one card: {offer[0]} and {merged} asked mostly the same lines and no other theme asked different ones, " +
+                    $"so {offer[0]} carries both lists.",
+                    // Trace: the single card can be the face-down one, which Info never names.
+                    LogLevel.Trace);
+            else if (offer.Count < SelectionService.OfferSize)
                 LogUnaskableGateLines(week, seasonOverride ?? Run.Season, offer, selectionsForOffer);
 
             // Backstop (khauser13 soft lock): the hub has no close button by design — a forced

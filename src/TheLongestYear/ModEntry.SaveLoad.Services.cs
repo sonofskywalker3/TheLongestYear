@@ -318,6 +318,9 @@ namespace TheLongestYear
             // A random drawback is checked against the week's sampled goals (DrawbackConflicts):
             // the profiles come from the same pools the board was generated from.
             _runController.GoalSourceOf = ItemSourceIndex.From(_enginePools).For;
+            _runController.SoldInShopBy = (id, week) =>
+                _enginePools?.ShopWeeks is TheLongestYear.Core.Availability.ShopWeeks shops
+                && shops.TryGet(id, out TheLongestYear.Core.Availability.PlaceWeek sold) && sold.Week <= week;
             _runController.AttachQuestService(_questService);
             // Darkness pushback (spec 2026-09-09): the night pass and the morning report.
             _sabotage = new TheLongestYear.Loop.SabotageService(
@@ -389,7 +392,9 @@ namespace TheLongestYear
             _boostPurchases.Bought = id =>
             {
                 if (TheLongestYear.Core.PastSeasonBoosts.SeasonOf(id) != null) _pastSeasonSpawns.Refresh(TodayDayOfYear());
+                if (BoostCatalog.Get(id).RingId != null) TheLongestYear.Loop.RingPowerService.Refresh();
             };
+            TheLongestYear.Loop.RingPowerService.Attach(this.Monitor, () => _meta?.Run);
             _planningShrine.AttachBoosts(() => _meta.Run, (id, skill) =>
             {
                 BoostPurchase.Result result = _boostPurchases.TryBuy(id, skill);

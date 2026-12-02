@@ -38,10 +38,14 @@ namespace TheLongestYear.UI
             int titleBlock = 24 + (_junimoTexture != null ? JunimoSpriteSize + 12 : 0) + 48 + 32 + 20 + SeasonMultLineHeight;
 
             width = (CardWidth * 2) + CardSpacing + (PanelPadding * 2);
-            // Reserve space for the reroll debug button row below preview rows / cards — only when
-            // the button is enabled (Randomizer Rerolls is not Off; off by default).
-            int rerollBlock = (_rand.Rerolls != RerollMode.Off) ? RerollButtonHeight + 24 : 0;
-            height = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            // Reserve space for the button row below preview rows / cards: the Bundle Log button, and
+            // the reroll button when it is enabled (Randomizer Rerolls is not Off; off by default).
+            bool hasReroll = _rand.Rerolls != RerollMode.Off;
+            bool hasLog = _openBundleLog != null;
+            int rerollBlock = hasReroll || hasLog ? RerollButtonHeight + 24 : 0;
+            int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            FitShortBand(heightWithoutShortBand);
+            height = heightWithoutShortBand + ShortBandHeight();
 
             xPositionOnScreen = (Game1.uiViewport.Width - width) / 2;
             yPositionOnScreen = (Game1.uiViewport.Height - height) / 2;
@@ -55,14 +59,14 @@ namespace TheLongestYear.UI
             {
                 myID = CardIdLeft,
                 rightNeighborID = CardIdRight,
-                downNeighborID = FirstRowIdBelowCards() != -1 ? FirstRowIdBelowCards() : ((_rand.Rerolls != RerollMode.Off) ? RerollButtonId : -1)
+                downNeighborID = FirstRowIdBelowCards() != -1 ? FirstRowIdBelowCards() : (hasReroll ? RerollButtonId : hasLog ? LogButtonId : -1)
             };
             _rightCard = new ClickableComponent(new Rectangle(cardsRightX, cardsY, CardWidth, CardHeight),
                 _offer.Count > 1 ? ThemeDisplay.Name(_offer[1]) : "right-card")
             {
                 myID = CardIdRight,
                 leftNeighborID = CardIdLeft,
-                downNeighborID = FirstRowIdBelowCards() != -1 ? FirstRowIdBelowCards() : ((_rand.Rerolls != RerollMode.Off) ? RerollButtonId : -1)
+                downNeighborID = FirstRowIdBelowCards() != -1 ? FirstRowIdBelowCards() : (hasLog ? LogButtonId : hasReroll ? RerollButtonId : -1)
             };
 
             _weatherRows.Clear();
@@ -70,7 +74,10 @@ namespace TheLongestYear.UI
 
             int rowX = xPositionOnScreen + PanelPadding;
             int rowWidth = width - (PanelPadding * 2);
-            int rowY = cardsY + CardHeight + PanelPadding;
+            // The bundles still short for the season sit straight under the cards; everything below moves down.
+            LayoutShortBundles(cardsY + CardHeight);
+            int belowCards = cardsY + CardHeight + ShortBandHeight();
+            int rowY = belowCards + PanelPadding;
 
             // Weather is now a non-interactive calendar block (day-number row + icon row), matching
             // the planning-shrine board — not stacked text rows. Reserve its strip, then cart rows
@@ -115,29 +122,42 @@ namespace TheLongestYear.UI
 
             // The focus cards: beside the weather calendar, or in their own band under the cards
             // (after the calendar and any cart rows when those are drawn).
-            LayoutFocusStrip(_weatherSageSlots > 0 || _cartPreviewSlots > 0 ? rowY : cardsY + CardHeight + FocusBandGap);
+            LayoutFocusStrip(_weatherSageSlots > 0 || _cartPreviewSlots > 0 ? rowY : belowCards + FocusBandGap);
 
             // Reroll debug button — centred horizontally, sits in the bottom strip of the
             // panel just above its border. Lets the playtester cycle through theme offers
             // without resetting the run. Not gameplay-balanced; QA-only, gated behind
             // Randomizer Rerolls not being Off (off by default). When disabled it isn't built or added,
             // so receiveLeftClick / DrawRerollButton (both null-guarded) skip it entirely.
-            if (_rand.Rerolls != RerollMode.Off)
+            // The Bundle Log button sits beside it; the pair is centred together.
+            int buttonY = yPositionOnScreen + height - RerollButtonHeight - 16;
+            int logWidth = Math.Max(RerollButtonWidth, (int)Game1.smallFont.MeasureString(LogButtonLabel).X + 48);
+            int rowWidthButtons = (hasReroll ? RerollButtonWidth : 0) + (hasLog ? logWidth : 0) + (hasReroll && hasLog ? ButtonGap : 0);
+            int buttonX = xPositionOnScreen + (width - rowWidthButtons) / 2;
+            if (hasReroll)
             {
-                int rerollX = xPositionOnScreen + (width - RerollButtonWidth) / 2;
-                int rerollY = yPositionOnScreen + height - RerollButtonHeight - 16;
                 _rerollButton = new ClickableComponent(
-                    new Rectangle(rerollX, rerollY, RerollButtonWidth, RerollButtonHeight),
+                    new Rectangle(buttonX, buttonY, RerollButtonWidth, RerollButtonHeight),
                     "reroll")
                 {
                     myID = RerollButtonId,
                     upNeighborID = CardIdLeft,
+                    rightNeighborID = hasLog ? LogButtonId : -1,
                 };
+                buttonX += RerollButtonWidth + ButtonGap;
             }
             else
             {
                 _rerollButton = null;
             }
+            _logButton = hasLog
+                ? new ClickableComponent(new Rectangle(buttonX, buttonY, logWidth, RerollButtonHeight), "bundle-log")
+                {
+                    myID = LogButtonId,
+                    upNeighborID = _offer.Count > 1 ? CardIdRight : CardIdLeft,
+                    leftNeighborID = hasReroll ? RerollButtonId : -1,
+                }
+                : null;
 
             allClickableComponents = new List<ClickableComponent>();
             allClickableComponents.Add(_leftCard);
@@ -145,6 +165,8 @@ namespace TheLongestYear.UI
             allClickableComponents.AddRange(_cartRows);
             if (_rerollButton != null)
                 allClickableComponents.Add(_rerollButton);
+            if (_logButton != null)
+                allClickableComponents.Add(_logButton);
 
             _leftCountShrink = ComputeBonusIconBounds(_leftCard, _leftBonus, _leftFullAsks, _leftBonusBounds);
             _rightCountShrink = ComputeBonusIconBounds(_rightCard, _rightBonus, _rightFullAsks, _rightBonusBounds);

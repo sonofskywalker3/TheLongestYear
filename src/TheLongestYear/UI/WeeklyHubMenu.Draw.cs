@@ -54,6 +54,7 @@ namespace TheLongestYear.UI
             DrawCard(b, _leftCard, _offer.Count > 0 ? (Theme?)_offer[0] : null, _leftBonus, _leftBonusBounds, LeftSlot);
             DrawCard(b, _rightCard, _offer.Count > 1 ? (Theme?)_offer[1] : null, _rightBonus, _rightBonusBounds, RightSlot);
 
+            DrawShortBundles(b);
             DrawWeatherCalendar(b);
             DrawFocusStrip(b);
             for (int i = 0; i < _cartRows.Count; i++)
@@ -65,6 +66,7 @@ namespace TheLongestYear.UI
             }
 
             DrawRerollButton(b);
+            DrawLogButton(b);
 
             base.draw(b);
 
@@ -210,6 +212,10 @@ namespace TheLongestYear.UI
             Utility.drawTextWithShadow(b, liabilityWrapped, Game1.smallFont,
                 new Vector2(textX, textY), liabilityColor);
             textY += (int)Game1.smallFont.MeasureString(liabilityWrapped).Y + SectionGap;
+
+            // Which bundles still short this season the bonus helps and the drawback hurts this week.
+            if (_cardReach.ContainsKey(slot))
+                textY = DrawCardReach(b, slot, textX, textY, card.bounds.Right - CardInnerPad) + SectionGap;
 
             // Bonus header above the icon row (both share BonusBottomMargin so they move together).
             int bonusHeaderY = card.bounds.Y + card.bounds.Height - BonusBottomMargin - BonusIconSize - BodyLineHeight - 4;

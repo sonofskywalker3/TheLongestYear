@@ -37,7 +37,63 @@ namespace TheLongestYear.Donations
 
         /// <summary>Runs the live purchase hooks for an upgrade granted outside this service (a
         /// focus card), so it takes effect the same way a shrine purchase does.</summary>
-        public void NotifyPurchased(string id) => Purchased?.Invoke(id);
+        public void NotifyPurchased(string id) => RunPurchaseHooks(id);
+
+        // The rewind shrine's visit (Jeff, 2026-11-24): what is bought there only records, and takes
+        // effect when the shrine closes and the rewind follows. Nothing has happened in the world
+        // until then, so "Undo all" is a plain refund of the whole visit. The win shrine keeps the
+        // immediate effects: "Keep playing this year" has no rewind after it.
+        private ShrineVisit _visit;
+        private readonly System.Collections.Generic.List<string> _heldHooks = new();
+
+        /// <summary>The rewind shrine opened: start holding purchase effects and remember the state
+        /// "Undo all" returns to.</summary>
+        public void BeginRewindVisit()
+        {
+            _heldHooks.Clear();
+            _visit = ShrineVisit.Begin(_store.State, _store.Run?.FocusHands);
+        }
+
+        /// <summary>The shrine closed: run the held effects for what is still owned. Safe to call
+        /// with no visit open.</summary>
+        public void EndVisit()
+        {
+            if (_visit == null)
+                return;
+            _visit = null;
+            var held = new System.Collections.Generic.List<string>(_heldHooks);
+            _heldHooks.Clear();
+            foreach (string id in System.Linq.Enumerable.Distinct(held))
+                if (_store.State.HasUpgrade(id))
+                    Purchased?.Invoke(id);
+        }
+
+        public bool CanUndoAll => _visit != null && _visit.HasPurchases(_store.State);
+
+        /// <summary>The JP "Undo all" would return right now.</summary>
+        public long UndoAllRefund => _visit == null ? 0 : _visit.RefundNow(_store.State);
+
+        /// <summary>Take back everything bought this visit: upgrades, focus cards and banishes. Returns
+        /// the JP refunded, or -1 when there was nothing to undo.</summary>
+        public long UndoAll()
+        {
+            if (!CanUndoAll)
+                return -1;
+            var bought = _visit.Bought(_store.State);
+            long refunded = _visit.UndoAll(_store.State);
+            _heldHooks.Clear();
+            Game1.playSound("coin");
+            _monitor.Log($"Undo all at the rewind shrine: refunded {refunded} JP" +
+                (bought.Count > 0 ? $", took back {string.Join(", ", bought)}" : "") +
+                $". JP {_store.State.JunimoPoints}.", LogLevel.Info);
+            return refunded;
+        }
+
+        private void RunPurchaseHooks(string id)
+        {
+            if (_visit != null) _heldHooks.Add(id);
+            else Purchased?.Invoke(id);
+        }
 
         /// <summary>Attempt to buy by id. Returns the rule's result so the caller can react.</summary>
         public UpgradePurchase.PurchaseResult TryPurchase(string upgradeId)
@@ -48,7 +104,7 @@ namespace TheLongestYear.Donations
             UpgradePurchase.PurchaseResult result = UpgradePurchase.TryPurchase(_store.State, def, PriceFactor);
             LogResult(upgradeId, def, result, charged);
             if (result == UpgradePurchase.PurchaseResult.Success)
-                Purchased?.Invoke(def.Id);
+                RunPurchaseHooks(def.Id);
             return result;
         }
 

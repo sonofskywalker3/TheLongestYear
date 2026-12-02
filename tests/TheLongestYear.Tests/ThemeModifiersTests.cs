@@ -72,4 +72,50 @@ public class ThemeModifiersTests
     [Fact]
     public void DisplayNameFor_falls_through_to_raw_id_when_unknown()
         => Assert.Equal("not-a-real-id", ThemeModifiers.DisplayNameFor("not-a-real-id"));
+
+    private static readonly ItemFacts Leek = new(ItemKind.Other, -81, false, false, true);
+    private static readonly ItemFacts Parsnip = new(ItemKind.Other, -75, true, false, false);
+    private static readonly ItemFacts CaveFish = new(ItemKind.Other, -4, false, true, false);
+    private static readonly ItemFacts Egg = new(ItemKind.Egg, -5, false, false, false);
+    private static readonly ItemFacts MakiRoll = new(ItemKind.Cooking, -7, false, false, false);
+    private static readonly ItemFacts CopperOre = new(ItemKind.Other, -15, false, false, false);
+    private static readonly ItemFacts Slime = new(ItemKind.MonsterLoot, -28, false, false, false);
+
+    /// <summary>Every theme's bonus bears on some item, and its drawback on some item or the Vault,
+    /// except weak cooked food, which changes no route.</summary>
+    [Fact]
+    public void Every_bonus_and_drawback_bears_on_something_but_weak_food()
+    {
+        var all = new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll, new ItemFacts(ItemKind.ArtisanGood, -26, false, false, false),
+            new ItemFacts(ItemKind.MonsterLoot, -28, false, false, false) };
+        foreach (Theme theme in System.Enum.GetValues<Theme>())
+        {
+            (string bonus, string drawback) = ThemeModifiers.For(theme);
+            Assert.True(all.Any(ModifierReach.For(bonus).Bears), bonus);
+            ModifierReach hurt = ModifierReach.For(drawback);
+            Assert.Equal(drawback != "cooked_food_weak", all.Any(hurt.Bears) || hurt.Vault);
+        }
+    }
+
+    /// <summary>The item's own route decides, not the theme it shares: doubled animal products help
+    /// an egg and not a dish; the closed mine hurts a mine-only fish, ore found elsewhere too, and monster drops.</summary>
+    [Theory]
+    [InlineData("animal_double_product", new[] { false, false, false, true, false, false, false })]
+    [InlineData("crop_growth_down", new[] { false, true, false, false, false, false, false })]
+    [InlineData("mines_closed", new[] { false, false, true, false, false, true, true })]
+    [InlineData("fish_bite_up", new[] { false, false, true, false, false, false, false })]
+    [InlineData("forage_yield_up", new[] { true, false, false, false, false, false, false })]
+    public void A_modifier_bears_on_the_items_whose_route_it_changes(string id, bool[] expected)
+    {
+        ModifierReach reach = ModifierReach.For(id);
+        Assert.Equal(expected, new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll, CopperOre, Slime }.Select(reach.Bears));
+    }
+
+    [Fact]
+    public void Halved_sell_prices_bear_on_the_vault_only()
+    {
+        ModifierReach reach = ModifierReach.For("all_sell_prices_down");
+        Assert.True(reach.Vault);
+        Assert.False(reach.BearsOnItems);
+    }
 }

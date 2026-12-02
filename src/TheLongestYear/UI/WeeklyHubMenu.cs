@@ -156,9 +156,11 @@ namespace TheLongestYear.UI
             RunState run, IReadOnlyList<Theme> offer,
             CoreSeason? offerSeason = null, bool isPreSelectForNextMonth = false,
             int weatherSageSlots = 0, int cartPreviewSlots = 0,
-            System.Func<long> getJp = null, System.Action<long> spendJp = null)
+            System.Func<long> getJp = null, System.Action<long> spendJp = null,
+            System.Func<IClickableMenu> openBundleLog = null)
             : base(0, 0, 0, 0, showUpperRightCloseButton: false)
         {
+            _openBundleLog = openBundleLog;
             _getJp = getJp;
             _spendJp = spendJp;
             _monitor = monitor;
@@ -191,6 +193,7 @@ namespace TheLongestYear.UI
                         LogLevel.Trace);
             }
             _cartPreviewSlots = cartPreviewSlots;
+            ResolveMergedWith();
 
             try { _junimoTexture = Game1.content.Load<Texture2D>("Characters\\Junimo"); }
             catch (Exception ex)
@@ -266,6 +269,7 @@ namespace TheLongestYear.UI
             {
                 if (currentlySnappedComponent == _leftCard && _offer.Count > 0) { ConfirmSelection(_offer[0], LeftSlot); return; }
                 if (currentlySnappedComponent == _rightCard && _offer.Count > 1) { ConfirmSelection(_offer[1], RightSlot); return; }
+                if (currentlySnappedComponent == _logButton) { OpenBundleLog(); return; }
             }
             if (btn == Microsoft.Xna.Framework.Input.Buttons.B && !_themePicked) return;
 
@@ -323,12 +327,14 @@ namespace TheLongestYear.UI
         /// The face-down card gets none: no icons, so no item tooltips either.</summary>
         private void ResolvePerCardData()
         {
+            LoadShortBundles();
             ResolveBonusItemsForTheme(_offer.Count > 0 && !IsSealed(LeftSlot) ? (Theme?)_offer[0] : null, _leftBonus, _leftFavoured, _leftFullAsks);
             ResolveBonusItemsForTheme(_offer.Count > 1 && !IsSealed(RightSlot) ? (Theme?)_offer[1] : null, _rightBonus, _rightFavoured, _rightFullAsks,
                 // Double week: the right card shows its list without the lines the left card owns,
                 // taken from the left list as shown (stored once picked, else the preview).
                 ownedByOtherCard: _double ? ShownGoalsFor(_offer[0], null) : null);
             ResolveCardDrawbacks();
+            LoadCardReach();
         }
 
         /// <summary>Each card's drawback, drawn against the goals the card previews (and both cards'
@@ -377,8 +383,23 @@ namespace TheLongestYear.UI
         {
             // Sample for the OFFER's season (which is next-season on day 28's Sunday-night hub).
             int week = _isPreSelectForNextMonth ? _run.WeekOfYear + 1 : _run.WeekOfYear;
-            return _runController.PreviewSlotsForTheme(theme, _offerSeason, week);
+            return _runController.PreviewSlotsForTheme(theme, _offerSeason, week, MergedWithFor(theme));
         }
+
+        /// <summary>The one-card week (DistinctOffer): the second theme whose goal lines the single
+        /// card carries, so the card shows and commits both lists. Null whenever two cards show.</summary>
+        private Theme? _mergedWith;
+
+        private const int SingleCard = 1;
+
+        private Theme? MergedWithFor(Theme theme)
+            => _offer.Count == SingleCard && _offer[LeftSlot] == theme ? _mergedWith : null;
+
+        /// <summary>Read again whenever the offer on screen changes (open, restored re-roll, re-roll).</summary>
+        private void ResolveMergedWith()
+            => _mergedWith = _offer.Count == SingleCard
+                ? _runController.MergedPartnerFor(_offer[LeftSlot], OfferWeek, _offerSeason, SelectionsForOffer)
+                : null;
 
         /// <summary>Current season's JP multiplier, formatted for display ("1", "1.5", "2.5", "4").
         /// Resolved through the exact same source the JP economy uses (<see cref="JpCalculator"/>

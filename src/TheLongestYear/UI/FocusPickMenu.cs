@@ -277,6 +277,9 @@ namespace TheLongestYear.UI
         internal bool PickAt(int index)
         {
             if (index < 0 || index >= _cards.Count) return false;
+            // A console pick is a deliberate choice: it does not wait for the open click to be let go,
+            // which a game window in the background never reports.
+            _armed = true;
             Pick(_cards[index]);
             return true;
         }

@@ -196,6 +196,12 @@ namespace TheLongestYear.UI
                 return;
             }
 
+            if (IsLockedRingPower(row))
+            {
+                DrawLockedRingRow(b, row, rowY);
+                return;
+            }
+
             BoostContext ctx = ContextFor(row);
             string name = BoostRowName(row, ctx);
             int x = boost.Id == BoostId.CrashCourse ? _listX + SubRowIndent : _listX + 24;
@@ -204,18 +210,20 @@ namespace TheLongestYear.UI
             long costJp = BoostPricing.CostOf(boost, _run, ctx);
             bool affordable = _state.JunimoPoints >= costJp;
 
-            Utility.drawTextWithShadow(b, name, Game1.smallFont, new Vector2(x, rowY + 6), Game1.textColor);
-
             Rectangle button = BoostButtonBounds(rowY);
-            if (rowState != BoostRowState.NotAvailable)
+            int nameRightEdge = button.X - 16;
+            if (ShowsCost(boost, rowState))
             {
                 string cost = Strings.Get("menu.shrine-preview.cost",
                     new Dictionary<string, string> { ["cost"] = costJp.ToString() });
                 Vector2 costSize = Game1.smallFont.MeasureString(cost);
+                nameRightEdge = (int)(button.X - 16 - costSize.X) - 16;
                 Utility.drawTextWithShadow(b, cost, Game1.smallFont,
                     new Vector2(button.X - 16 - costSize.X, rowY + 6),
                     affordable ? Game1.textColor : Color.Brown);
             }
+            Utility.drawTextWithShadow(b, WithWornNote(row, name, x, nameRightEdge), Game1.smallFont,
+                new Vector2(x, rowY + 6), Game1.textColor);
 
             if (rowState == BoostRowState.Buy)
             {
