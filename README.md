@@ -23,7 +23,31 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.64
+## What's New in 1.2.65
+
+**New: shrine keeps for books other mods add.** Every book another mod adds now has a Keep row at the Junimo shrine, 500 JP each. A kept book is already read when the next loop starts. The price is high on purpose until I know what each book does. If a mod's books deserve a different price, tell me which ones. Thanks to mjlol73.
+
+**New: a Pinned tab at the Junimo shrine.** Every upgrade you have pinned is listed in one place, and you can buy it from there. Thanks to Nijah.
+
+**New: Undo all at the rewind shrine.** What you buy at the rewind shrine now takes effect when you close it. Until then, Undo all takes back everything bought this visit and returns the JP. Thanks to Nijah.
+
+**New: Residual ring powers.** Owned a ring in an earlier loop? The Junimo shrine now sells its effect for the rest of the loop, from 150 to 400 JP. Each one you buy raises the price of the others. 19 rings have one, and the rows tell you which ring unlocks each. Wearing the real ring alongside adds nothing.
+
+**New: the weekly screen helps you plan.** Each theme card lists Easier and Harder items: things the bundles still need that you can find this week, which its bonus makes easier to get or its drawback makes harder. Under the cards are all the items to look for this week. Things you can buy are left off. Hover any icon for the bundles it is for. A Bundle Log button opens the full log. Hovering a goal on a card now names its bundle too, and the Bundle Log marks this week's goals with a yellow "!". Thanks to Celjhyn.
+
+**Changed: the two weekly cards no longer ask for mostly the same things.** When two themes share half or more of their goals, another theme is offered in its place. When no other theme has goals, the week shows one card.
+
+**Changed: the first week of a new farm asks one goal a card.** Only the first week of the first loop. Every week after is as before.
+
+**Fixed: Simple Skills Extended 2, Apex Mastery and Vanilla Plus Professions kept their progress through the rewind.** Their levels, masteries and talents now start over with the loop. Vanilla Plus Professions gets one talent point for each skill level you keep. Thanks to mjlol73.
+
+**Fixed: the Shrine of Challenge stayed on after a rewind.** A loop that switched it on left the mines hard in the next one.
+
+**Fixed: Sunberry Village's Lunar Bean could be asked for in Fall.** Its seed is only traded for a Moonberry, which you can't count on, so Lunar Bean and what is made from it are no longer goals.
+
+**Fixed: emptied coal carts in the mines stayed empty after a rewind.** The mine floors now start fresh each loop.
+
+## 1.2.64
 
 **New: shrine keeps for skills other mods add.** Every skill a SpaceCore mod adds (Cooking, Archaeology and the like) now has its own Keep Level 1–10 chain at the Junimo shrine, priced and unlocked like the vanilla skill keeps. A kept skill starts each loop at its level with its recipes, and you pick its professions again. Thanks to mjlol73.
 
