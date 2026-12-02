@@ -78,6 +78,8 @@ public class ThemeModifiersTests
     private static readonly ItemFacts CaveFish = new(ItemKind.Other, -4, false, true, false);
     private static readonly ItemFacts Egg = new(ItemKind.Egg, -5, false, false, false);
     private static readonly ItemFacts MakiRoll = new(ItemKind.Cooking, -7, false, false, false);
+    private static readonly ItemFacts CopperOre = new(ItemKind.Other, -15, false, false, false);
+    private static readonly ItemFacts Slime = new(ItemKind.MonsterLoot, -28, false, false, false);
 
     /// <summary>Every theme's bonus bears on some item, and its drawback on some item or the Vault,
     /// except weak cooked food, which changes no route.</summary>
@@ -96,17 +98,17 @@ public class ThemeModifiersTests
     }
 
     /// <summary>The item's own route decides, not the theme it shares: doubled animal products help
-    /// an egg and not a dish; the closed mine hurts a mine-only fish.</summary>
+    /// an egg and not a dish; the closed mine hurts a mine-only fish, ore found elsewhere too, and monster drops.</summary>
     [Theory]
-    [InlineData("animal_double_product", new[] { false, false, false, true, false })]
-    [InlineData("crop_growth_down", new[] { false, true, false, false, false })]
-    [InlineData("mines_closed", new[] { false, false, true, false, false })]
-    [InlineData("fish_bite_up", new[] { false, false, true, false, false })]
-    [InlineData("forage_yield_up", new[] { true, false, false, false, false })]
+    [InlineData("animal_double_product", new[] { false, false, false, true, false, false, false })]
+    [InlineData("crop_growth_down", new[] { false, true, false, false, false, false, false })]
+    [InlineData("mines_closed", new[] { false, false, true, false, false, true, true })]
+    [InlineData("fish_bite_up", new[] { false, false, true, false, false, false, false })]
+    [InlineData("forage_yield_up", new[] { true, false, false, false, false, false, false })]
     public void A_modifier_bears_on_the_items_whose_route_it_changes(string id, bool[] expected)
     {
         ModifierReach reach = ModifierReach.For(id);
-        Assert.Equal(expected, new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll }.Select(reach.Bears));
+        Assert.Equal(expected, new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll, CopperOre, Slime }.Select(reach.Bears));
     }
 
     [Fact]

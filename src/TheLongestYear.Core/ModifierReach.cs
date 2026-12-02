@@ -47,11 +47,13 @@ public sealed class ModifierReach
     public static ModifierReach For(string? modifierId) => modifierId switch
     {
         "forage_yield_up" => Items(i => i.Category == ForageCategory || i.ForageOnly),
-        "forage_off" => Items(i => i.ForageOnly),
+        "forage_off" => Items(i => i.Category == ForageCategory || i.ForageOnly),
         "crop_growth_up" or "crop_growth_down" => Items(i => i.Crop),
         "fish_bite_up" or "fish_bite_down" => Items(i => i.Category == FishCategory),
-        "mine_drops_up" => Items(i => i.MineOnly || i.Category is MineralCategory or GemCategory or OreCategory),
-        "mines_closed" => Items(i => i.MineOnly),
+        "mine_drops_up" => Items(MinedOrMineOnly),
+        // Closing the mines also shuts in their monsters (Jeff, 2026-12-01: "it makes it harder to
+        // get ... enemy drops"), and an ore or gem with a rare second source is still mainly mined.
+        "mines_closed" => Items(i => MinedOrMineOnly(i) || i.Kind == ItemKind.MonsterLoot),
         "monster_drops_double" or "monster_damage_up" => Items(i => i.Kind == ItemKind.MonsterLoot),
         "machines_fast" or "machines_slow" => Items(i => i.Kind == ItemKind.ArtisanGood),
         "animal_double_product" => Items(i => i.Kind is ItemKind.Egg or ItemKind.Milk or ItemKind.AnimalProduct),
@@ -61,4 +63,7 @@ public sealed class ModifierReach
     };
 
     private static ModifierReach Items(Func<ItemFacts, bool> bears) => new(bears, false);
+
+    private static bool MinedOrMineOnly(ItemFacts i)
+        => i.MineOnly || i.Category is MineralCategory or GemCategory or OreCategory;
 }

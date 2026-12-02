@@ -142,11 +142,15 @@ namespace TheLongestYear.UI
 
         private HashSet<(int Bundle, int Ingredient)> _askable;
 
-        /// <summary>True when the week's goals could ask this line (<see cref="TheLongestYear.Loop.RunController.AskableLinesThisWeek"/>).</summary>
+        /// <summary>True when the week's goals could ask this line
+        /// (<see cref="TheLongestYear.Loop.RunController.AskableLinesThisWeek"/>) and it is something
+        /// to look for: an item a shop sells by now is bought, not found (Jeff, 2026-12-01: "leave
+        /// off things that you can buy ... like those saplings").</summary>
         private bool CanHaveThisWeek(BundleRequirement bundle, BundleSlot slot)
         {
             _askable ??= _runController.AskableLinesThisWeek(_run.Season, _run.WeekOfYear);
-            return _askable.Contains((bundle.BundleIndex, slot.IngredientIndex));
+            return _askable.Contains((bundle.BundleIndex, slot.IngredientIndex))
+                   && !_runController.SoldInShopBy(BundleParsing.NormalizeItemId(slot.ItemId), _run.WeekOfYear);
         }
 
         /// <summary>"needs N before Summer 1", the Bundle Log's own badge.</summary>
