@@ -56,6 +56,10 @@ namespace TheLongestYear.Loop
         /// default places nothing, so a drawback is never redrawn when the pools are unknown.</summary>
         public Func<string, ItemSourceProfile> GoalSourceOf { get; set; } = _ => ItemSourceProfile.Open;
 
+        /// <summary>True when a walkable shop sells the item by that week (the engine pools' shop
+        /// weeks). Set by ModEntry; the weekly screen leaves such items off its "look for" rows.</summary>
+        public Func<string, int, bool> SoldInShopBy { get; set; } = (_, _) => false;
+
         /// <summary>The drawback a card gets for its goal lines: the seeded draw, redrawn when it
         /// would hard-block one of <paramref name="goals"/> (<see cref="RandomPairing"/>). The hub
         /// preview and the committed pick both come through here so the card the player sees is
