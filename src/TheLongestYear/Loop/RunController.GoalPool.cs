@@ -71,6 +71,29 @@ namespace TheLongestYear.Loop
             return sample;
         }
 
+        /// <summary>Every open line some theme's card could ask this week, as (bundle, ingredient):
+        /// the whole-board pool (Mixed matches every line), the opening week's size rule, and the
+        /// season's effort weights, with a weight of 0 left out (an Extreme item in Spring). The
+        /// weekly screen's "items to look for" rows read this, so they never show an item the week's
+        /// goals could not name (Legend in week 1 read as a Spring fish from its season alone).</summary>
+        public System.Collections.Generic.HashSet<(int Bundle, int Ingredient)> AskableLinesThisWeek(CoreSeason season, int weekOfYear)
+        {
+            var lines = new System.Collections.Generic.HashSet<(int, int)>();
+            var bundleData = Game1.netWorldState?.Value?.BundleData;
+            if (bundleData == null) return lines;
+            var pool = FitWeek(SlotPoolBuilder.OpenSlotsForTheme(
+                bundleData, SlotStateForBundle, _requirements,
+                Theme.Mixed, season, id => IsObtainableInWeek(id, weekOfYear), weekOfYear, ItemKindOf, RouteBasisOf, BoardFlavorOf),
+                season, weekOfYear);
+            var weights = new System.Collections.Generic.Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (GoalWeight w in GoalWeighting.For(pool.Select(s => s.ItemId), RulesFor(season, weekOfYear), RarityForItem))
+                weights[w.ItemId] = w.Weight;
+            foreach (BonusSlot slot in pool)
+                if (weights.TryGetValue(slot.ItemId, out int weight) && weight > 0)
+                    lines.Add((slot.BundleIndex, slot.IngredientIndex));
+            return lines;
+        }
+
         /// <summary>The opening week leaves out lines too big for it (<see cref="WeeklyGoalDiscount.FitsWeek"/>),
         /// read against the stored weekly supply of the week's season; every later week keeps the pool whole.</summary>
         private IReadOnlyList<BonusSlot> FitWeek(IReadOnlyList<BonusSlot> pool, CoreSeason season, int weekOfYear)

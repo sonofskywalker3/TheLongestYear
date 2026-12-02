@@ -61,7 +61,7 @@ namespace TheLongestYear.UI
                 return;
             try
             {
-                _shortBundles.AddRange(ShortBundleIcons((_, slot) => CanHaveThisWeek(slot.ItemId), vault: true));
+                _shortBundles.AddRange(ShortBundleIcons(CanHaveThisWeek, vault: true));
                 _monitor.Log($"Planning hub: {_shortBundles.Count} item(s) to look for this week: " +
                     string.Join(" | ", _shortBundles.Select(s => s.Hover.Replace("\n", " / "))), StardewModdingAPI.LogLevel.Trace);
             }
@@ -140,9 +140,14 @@ namespace TheLongestYear.UI
             }
         }
 
-        /// <summary>True when the item can be had in the week the screen opens (the same test the
-        /// week's goals are drawn under).</summary>
-        private bool CanHaveThisWeek(string itemId) => _runController.IsObtainableInWeek(itemId, _run.WeekOfYear);
+        private HashSet<(int Bundle, int Ingredient)> _askable;
+
+        /// <summary>True when the week's goals could ask this line (<see cref="TheLongestYear.Loop.RunController.AskableLinesThisWeek"/>).</summary>
+        private bool CanHaveThisWeek(BundleRequirement bundle, BundleSlot slot)
+        {
+            _askable ??= _runController.AskableLinesThisWeek(_run.Season, _run.WeekOfYear);
+            return _askable.Contains((bundle.BundleIndex, slot.IngredientIndex));
+        }
 
         /// <summary>"needs N before Summer 1", the Bundle Log's own badge.</summary>
         private static string NeedsLine(CoreSeason season, int count)
