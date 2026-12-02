@@ -62,6 +62,9 @@ public sealed class ShopWeeks
     /// every year-1 route leaves to luck (mod-support work, 2026-12-01).</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> BarterOnly => _barterOnly;
 
+    /// <summary>The same weeks with no trades read (<see cref="BarterOnly"/> empty).</summary>
+    public ShopWeeks WithoutTrades() => _barterOnly.Count == 0 ? this : new ShopWeeks(_weeks, _unplaced, _shops);
+
     /// <summary>Every item some walkable shop sells, with its earliest weeks. For the log and tests.</summary>
     public IReadOnlyDictionary<string, PlaceWeek> Weeks => _weeks;
 
