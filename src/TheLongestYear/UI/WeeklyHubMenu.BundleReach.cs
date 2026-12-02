@@ -69,7 +69,7 @@ namespace TheLongestYear.UI
         private List<ShortBundle> ReachIcons(string modifierId)
         {
             ModifierReach reach = ModifierReach.For(modifierId);
-            return ShortBundleIcons((_, slot) => reach.BearsOnItems && CanHaveThisWeek(slot.ItemId) && reach.Bears(FactsOf(slot.ItemId)),
+            return ShortBundleIcons((bundle, slot) => reach.BearsOnItems && CanHaveThisWeek(bundle, slot) && reach.Bears(FactsOf(slot.ItemId)),
                 vault: reach.Vault);
         }
 
