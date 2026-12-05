@@ -418,6 +418,7 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 - Cleaner Sewer
 - Archaeology Skill
 - Yet Another Cooking Skill (Cooking Skill Redux)
+- Apex Mastery
 
 It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
 
