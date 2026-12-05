@@ -1,0 +1,100 @@
+{
+  "UniqueId": "Lumisteria.MtVapius",
+  "CheckedVersion": "2.0.0",
+  "Notes": "MapLinks Railroad to Lumisteria.MtVapius_TrainStation: the way in is the train at the Railroad's 31,38, a MinecartTransport tile action (assets/LumisteriaRailroad_MapPatch2.tmx; Data/Minecarts Lumisteria.MtVapiusNetworkTrainBus, 250g), which the walk does not read. With Central Station installed the stop is that mod's instead (MapPatches.json, Mods/Pathoschild.CentralStation/Stops). | MapLinks Lumisteria.MtVapius_ForestCaveStar to the five side caves (Amber, MoonPond, Marsh, WinterRift, VoidGrove): the Star cave's two exits are AddWarps whose target is a {{Random}} pick of those caves, a new pick each day (MapPatches.json, Random cave warp), so the walk would reach a different set on each day. All five are linked, so every day reads the same. | MapWeeks week 3 for the forest past the Crystal Lake (ForestCaveLong onward): a stone seals the way on until the flag Lumisteria.MtVapius_StoneRemoved_Flag, set the morning after the player reaches mine floor 70 or combat level 7 (events/Triggers.json, StoneRemovedTrigger; MapPatches.json, ForestCrystalLakeSeal). Floor 70 is week 3 at TLY's 30 floors a week (AvailabilityWeeks.MineFloorWeek). | YearTwoMaps the five mastery caves (ForestCaveAmberLarge, ForestCaveWinterRiftCircle, ForestCaveSeasonWoods, ForestCaveMarshCliffs, ForestCaveVoidGroveCave): each door is added only with the Helping bundle book AND a vanilla Mastery flag (CombatMastery, FarmingMastery, FishingMastery, ForagingMastery, MiningMastery; MapPatches.json). Mastery needs every skill at 10, which is year 2. | MapWeeks week 10 for Faycombe, its Meadow and Orchard, and the houses there: the only way in is the minecart or Lodge bus stop that opens with the Bus Bundle (Efficient Cog from a scene plus 2 Iridium Bars; bundles/Bundles.json BusBundle; MineCarts.json FaycombeBus). Iridium is had from the Skull Cavern, week 9. Jeff ruled week 10, not year 2 (ask-jeff Q124, 2026-12-04). | ShopPlacements the eleven market stalls of the Hamlet: each stall's OpenShop tile is patched onto the Hamlet only on its market day (Tuesday or Saturday; Aloise on the 9th and 23rd, Maelle on the 2nd, Felicity on the 6th; MapPatches.json ShopStall01 to 11), so without this the shops' place changes with the weekday the answers are read on. | Traveler: the mod also opens the vanilla Traveling Cart on the Hamlet on Tuesdays and Saturdays (TravellingCart.tmx). Not placed here: TLY's cart is its own system (cart days and places), and a ShopPlacements line would move the Forest cart. | Hamlet Progress: the mod's 30 Unlockable Bundles at the Pond raise a HamletProgress token (content.json DynamicTokens). Shop lines and events behind progress are hidden on a new farm (the condition reads !true), so TLY reads the progress-0 game, and the rewind resets every mod's Unlockable Bundles (Seven Deadly Sins precedent). A save with progress reads different shop data and computes its answers. Recorded, not ruled by Jeff: what only progress opens is not asked.",
+  "MapLinks": [
+    {
+      "From": "Railroad",
+      "To": "Lumisteria.MtVapius_TrainStation"
+    },
+    {
+      "From": "Lumisteria.MtVapius_ForestCaveStar",
+      "To": "Lumisteria.MtVapius_ForestCaveAmber"
+    },
+    {
+      "From": "Lumisteria.MtVapius_ForestCaveStar",
+      "To": "Lumisteria.MtVapius_ForestCaveMoonPond"
+    },
+    {
+      "From": "Lumisteria.MtVapius_ForestCaveStar",
+      "To": "Lumisteria.MtVapius_ForestCaveMarsh"
+    },
+    {
+      "From": "Lumisteria.MtVapius_ForestCaveStar",
+      "To": "Lumisteria.MtVapius_ForestCaveWinterRift"
+    },
+    {
+      "From": "Lumisteria.MtVapius_ForestCaveStar",
+      "To": "Lumisteria.MtVapius_ForestCaveVoidGrove"
+    },
+    {
+      "From": "Lumisteria.MtVapius_TrainStation",
+      "To": "Lumisteria.MtVapius_Faycombe"
+    }
+  ],
+  "MapWeeks": {
+    "Lumisteria.MtVapius_ForestCaveLong": 3,
+    "Lumisteria.MtVapius_ForestCaveRock": 3,
+    "Lumisteria.MtVapius_ForestCaveHigh": 3,
+    "Lumisteria.MtVapius_ForestCaveLush": 3,
+    "Lumisteria.MtVapius_ForestCaveStar": 3,
+    "Lumisteria.MtVapius_ForestCaveAmber": 3,
+    "Lumisteria.MtVapius_ForestCaveMoonPond": 3,
+    "Lumisteria.MtVapius_ForestCaveMarsh": 3,
+    "Lumisteria.MtVapius_ForestCaveWinterRift": 3,
+    "Lumisteria.MtVapius_ForestCaveVoidGrove": 3,
+    "Lumisteria.MtVapius_ForestJunimoClearing": 3,
+    "Lumisteria.MtVapius_Faycombe": 10,
+    "Lumisteria.MtVapius_FaycombeMeadow": 10,
+    "Lumisteria.MtVapius_FaycombeOrchard": 10
+  },
+  "YearTwoMaps": {
+    "Lumisteria.MtVapius_ForestCaveAmberLarge": "YearTwo",
+    "Lumisteria.MtVapius_ForestCaveWinterRiftCircle": "YearTwo",
+    "Lumisteria.MtVapius_ForestCaveSeasonWoods": "YearTwo",
+    "Lumisteria.MtVapius_ForestCaveMarshCliffs": "YearTwo",
+    "Lumisteria.MtVapius_ForestCaveVoidGroveCave": "YearTwo"
+  },
+  "ShopPlacements": [
+    {
+      "ShopId": "Lumisteria.MtVapius_AsterShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_AbdonShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_HeliaShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_DjamelShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_NaveenShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_MariamShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_MoiraShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_AloiseShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_MaelleShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    },
+    {
+      "ShopId": "Lumisteria.MtVapius_FelicityShop",
+      "LocationName": "Lumisteria.MtVapius_Hamlet"
+    }
+  ]
+}
