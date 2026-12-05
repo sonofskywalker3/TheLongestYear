@@ -162,7 +162,7 @@ public class ArtisanAvailabilityTests
 
     [Theory]
     [InlineData(null, false)] [InlineData("", false)] [InlineData("RANDOM 0.1", true)] [InlineData("SEASON winter, RANDOM .05", true)]
-    [InlineData("SYNCED_RANDOM day key 0.2", true)] [InlineData("SEASON winter", false)] [InlineData("ITEM_ID Input (O)74", false)]
+    [InlineData("SYNCED_RANDOM day key 0.2", true)] [InlineData("SEASON winter", false)] [InlineData("ITEM_ID Input (O)74", false)] [InlineData("random 0.1", true)] [InlineData("ANY \"TRUE\" \"SEASON winter, RANDOM 0.1\"", false)]
     public void A_rolled_machine_output_is_chance(string? condition, bool chance) => Assert.Equal(chance, ArtisanAvailability.IsChanceOutput(condition));
 
     [Theory]

@@ -126,10 +126,12 @@ public static class ArtisanAvailability
     /// readers leave it out of the rule's outputs and the item keeps its dependable routes.</summary>
     public static bool IsChanceOutput(string? condition)
     {
-        foreach (string clause in (condition ?? "").Split(','))
+        // Commas inside a quoted ANY argument are not clause breaks; an ANY is read as no roll, the
+        // way ConditionSeasons reads it.
+        foreach (string clause in SeasonClauses.Split(condition ?? ""))
         {
             string key = clause.Trim().TrimStart('!').Split(' ')[0];
-            if (Array.IndexOf(ChanceQueries, key) >= 0) return true;
+            if (ChanceQueries.Contains(key, StringComparer.OrdinalIgnoreCase)) return true;
         }
         return false;
     }
