@@ -599,7 +599,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -670,7 +670,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -1277,7 +1277,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -1348,7 +1348,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -1966,7 +1966,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -2037,7 +2037,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -2655,7 +2655,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -2726,7 +2726,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -3344,7 +3344,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -3415,7 +3415,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -4033,7 +4033,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -4104,7 +4104,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -4721,7 +4721,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -4792,7 +4792,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -5409,7 +5409,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -5480,7 +5480,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "c9c707e633c9cedd",
+          "Inputs": "40eb6e91ae1de91a",
           "YearTwoCropDishUnits": {
             "(O)213": 1,
             "(O)230": 1,
@@ -5544,7 +5544,7 @@
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["building:Fish Pond", "pond population 5"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "fish pond FreshwaterCrabPotFish", "Inputs": [["(O)716", "(O)721", "(O)722"]], "Kind": "FishPond", "Lands": 0, "Reliability": "Chance", "Setup": [{"Days": 2, "Name": "building:Fish Pond"}]}
         ],
         "(O)926": [
-          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit", "unlock:s moonslime.Cooking 0"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
+          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
         ],
         "(O)moonslime.Cooking.anchovy_pizza": [
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:moonslime.Cooking.anchovy_pizza", "unlock:s moonslime.Cooking 9"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe moonslime.Cooking.anchovy_pizza", "Inputs": [["(O)206"], ["(O)129"]], "Kind": "Cooking", "Lands": 2, "Reliability": "Dependable", "Setup": []},
@@ -5757,7 +5757,7 @@
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["building:Fish Pond", "pond population 5"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "fish pond FreshwaterCrabPotFish", "Inputs": [["(O)716", "(O)721", "(O)722"]], "Kind": "FishPond", "Lands": 0, "Reliability": "Chance", "Setup": [{"Days": 2, "Name": "building:Fish Pond"}]}
         ],
         "(O)926": [
-          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit", "unlock:s moonslime.Cooking 0"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
+          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
         ],
         "(O)moonslime.Cooking.anchovy_pizza": [
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:moonslime.Cooking.anchovy_pizza", "unlock:s moonslime.Cooking 9"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe moonslime.Cooking.anchovy_pizza", "Inputs": [["(O)206"], ["(O)129"]], "Kind": "Cooking", "Lands": 2, "Reliability": "Dependable", "Setup": []}
@@ -6465,7 +6465,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -6536,7 +6536,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Easy|no_kitchen": {
@@ -7135,7 +7135,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -7206,7 +7206,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Extreme|kitchen": {
@@ -7816,7 +7816,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -7887,7 +7887,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Extreme|no_kitchen": {
@@ -8497,7 +8497,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -8568,7 +8568,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Hard|kitchen": {
@@ -9178,7 +9178,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -9249,7 +9249,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Hard|no_kitchen": {
@@ -9859,7 +9859,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -9930,7 +9930,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Normal|kitchen": {
@@ -10539,7 +10539,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 0, recipe week 7, week 7, effort 8", "EarliestWeek": 7, "Effort": 8, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -10610,7 +10610,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 0, recipe week 7, week unknown, effort 8", "Effort": 8},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         },
         "Normal|no_kitchen": {
@@ -11219,7 +11219,7 @@
             "(O)92": {"Basis": "wild tree 1, chop drop at 1, BusStop (4 map(s)), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring", "HardWeek": 1},
             "(O)920": {"Basis": "crafted Deluxe Retaining Soil: hardest ingredient (O)330 (2) + unlock 'null' (1), recipe not in year 1, week unknown, effort 3", "Effort": 3},
             "(O)921": {"Basis": "dish Squid Ink Ravioli: hardest ingredient (O)814 (6) + unlock 's Combat 9' (2) + kitchen 1, recipe week 7, week 7, effort 9", "EarliestWeek": 7, "Effort": 9, "GateSeason": "Summer"},
-            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 's moonslime.Cooking 0' (1), week 2, effort 2", "EarliestWeek": 2, "Effort": 2, "GateSeason": "Spring"},
+            "(O)926": {"Basis": "crafted Cookout Kit: hardest ingredient (O)390 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)928": {"Basis": "animal product, Golden Chicken in Coop (housing 1), not for sale (+3), week 2, effort 4", "EarliestWeek": 2, "Effort": 4, "GateSeason": "Spring"},
             "(O)93": {"Basis": "crafted Torch: hardest ingredient (O)92 (1) + unlock 'default' (0), week 1, effort 1", "EarliestWeek": 1, "Effort": 1, "GateSeason": "Spring"},
             "(O)96": {"Basis": "artifact (catalog pool, no spot row), week 3, effort 4", "EarliestWeek": 3, "Effort": 4, "GateSeason": "Spring"},
@@ -11290,7 +11290,7 @@
             "(O)moonslime.Cooking.wizards_brew": {"Basis": "dish moonslime.Cooking.wizards_brew: hardest ingredient (O)872 (6) + unlock 's moonslime.Cooking 8' (2) + kitchen 1, recipe week 7, week unknown, effort 9", "Effort": 9},
             "(W)13": {"Basis": "guild reward, Insect Head, 125 cave insects, floors 1 to 39, week 3, effort 5", "EarliestWeek": 3, "Effort": 5, "GateSeason": "Spring"}
           },
-          "Inputs": "e41c31792021edf7",
+          "Inputs": "9811bb11c2cef5cf",
           "YearTwoCropDishUnits": {}
         }
       },
@@ -11346,7 +11346,7 @@
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["building:Fish Pond", "pond population 5"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "fish pond FreshwaterCrabPotFish", "Inputs": [["(O)716", "(O)721", "(O)722"]], "Kind": "FishPond", "Lands": 0, "Reliability": "Chance", "Setup": [{"Days": 2, "Name": "building:Fish Pond"}]}
         ],
         "(O)926": [
-          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit", "unlock:s moonslime.Cooking 0"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
+          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
         ],
         "(O)moonslime.Cooking.anchovy_pizza": [
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:moonslime.Cooking.anchovy_pizza", "unlock:s moonslime.Cooking 9"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe moonslime.Cooking.anchovy_pizza", "Inputs": [["(O)206"], ["(O)129"]], "Kind": "Cooking", "Lands": 2, "Reliability": "Dependable", "Setup": []},
@@ -11559,7 +11559,7 @@
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["building:Fish Pond", "pond population 5"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "fish pond FreshwaterCrabPotFish", "Inputs": [["(O)716", "(O)721", "(O)722"]], "Kind": "FishPond", "Lands": 0, "Reliability": "Chance", "Setup": [{"Days": 2, "Name": "building:Fish Pond"}]}
         ],
         "(O)926": [
-          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit", "unlock:s moonslime.Cooking 0"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
+          {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:Cookout Kit"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe Cookout Kit", "Inputs": [["(O)388"], ["(O)390"]], "Kind": "Crafting", "Lands": 0, "Reliability": "Dependable", "Setup": []}
         ],
         "(O)moonslime.Cooking.anchovy_pizza": [
           {"Conditions": {"CatchLimit": 0, "FewDays": false, "GingerIsland": false, "OwnedOnly": false, "RainOnly": false, "Requires": ["recipe:moonslime.Cooking.anchovy_pizza", "unlock:s moonslime.Cooking 9"], "SkillLevel": 0, "Unresolved": false, "YearTwo": false}, "Detail": "recipe moonslime.Cooking.anchovy_pizza", "Inputs": [["(O)206"], ["(O)129"]], "Kind": "Cooking", "Lands": 2, "Reliability": "Dependable", "Setup": []}
@@ -11713,7 +11713,7 @@
       "obj|(O)moonslime.Cooking.wizard_casserole": 5741708045209970427,
       "obj|(O)moonslime.Cooking.wizards_brew": 15675926537101184783,
       "obj|(O)moonslime.Cooking.yeast": 11914191804914291660,
-      "recipe|Cookout Kit": 15837832351762958379,
+      "recipe|Cookout Kit": 3732409498471368658,
       "recipe|Pumpkin Pie": 79188269595332747,
       "recipe|Rhubarb Pie": 5011246203984240655,
       "recipe|moonslime.Cooking.anchovy_pizza": 9961819960321580069,
@@ -11785,7 +11785,7 @@
       "obj|(O)moonslime.Cooking.wizard_casserole": 5741708045209970427,
       "obj|(O)moonslime.Cooking.wizards_brew": 15675926537101184783,
       "obj|(O)moonslime.Cooking.yeast": 11914191804914291660,
-      "recipe|Cookout Kit": 15837832351762958379,
+      "recipe|Cookout Kit": 3732409498471368658,
       "recipe|Pumpkin Pie": 79188269595332747,
       "recipe|Rhubarb Pie": 5011246203984240655,
       "recipe|moonslime.Cooking.anchovy_pizza": 9961819960321580069,
