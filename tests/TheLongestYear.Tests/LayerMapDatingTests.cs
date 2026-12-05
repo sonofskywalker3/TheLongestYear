@@ -208,6 +208,34 @@ public class LayerMapDatingTests
         Assert.Throws<JsonException>(() => LayerFile.ReadInputs(Head + "\"RecipeUnlocks\": {\"Data/CookingRecipes\": {\"a\": \"x/y\"}}}"));
     }
 
+    /// <summary>Archaeology Skill: SpaceCore teaches "moonslime.Archaeology 3" at Archaeology 3, so the
+    /// dish is dated like a vanilla skill-level dish; a word that is not a SpaceCore skill stays unread.</summary>
+    [Fact]
+    public void A_recipe_unlocked_by_a_spacecore_skill_level_is_read_as_a_skill_unlock()
+    {
+        var cooking = new Dictionary<string, string>
+        {
+            ["ModA_Delight"] = "78 2 245 1//ModA_Delight/moonslime.Archaeology 3/",
+            ["ModA_Stew"] = "78 2//ModA_Stew/Cooking 3/",
+            ["Salad"] = "20 1 22 1 419 1/25 5/196/f Emily 3/",
+        };
+        Dictionary<string, string> read = PinnedRecipeUnlocks.ReadCustomSkillUnlocks(
+            PinnedRecipeUnlocks.CookingAsset, cooking, new[] { "moonslime.Archaeology" });
+        Assert.Equal("78 2 245 1//ModA_Delight/s moonslime.Archaeology 3/", read["ModA_Delight"]);
+        Assert.Equal(cooking["ModA_Stew"], read["ModA_Stew"]);
+        Assert.Equal(cooking["Salad"], read["Salad"]);
+        Assert.EndsWith("/moonslime.Archaeology 3/", cooking["ModA_Delight"]);              // the game's own data is untouched
+        Assert.Equal(AvailabilityWeeks.MachineLevelWeek(3),
+            CookedDishAvailability.CraftingRecipeWeek("s moonslime.Archaeology 3", "(O)ModA_Delight", new EffortData(), DifficultyStep.Normal));
+
+        var crafting = new Dictionary<string, string> { ["ModA_Path"] = "881 2/Field/ModA_Path 3/false/moonslime.Archaeology 2" };
+        Assert.EndsWith("/s moonslime.Archaeology 2", PinnedRecipeUnlocks.ReadCustomSkillUnlocks(
+            PinnedRecipeUnlocks.CraftingAsset, crafting, new[] { "moonslime.Archaeology" })["ModA_Path"]);
+        Assert.Same(crafting, PinnedRecipeUnlocks.ReadCustomSkillUnlocks(PinnedRecipeUnlocks.CraftingAsset, crafting, Array.Empty<string>()));
+        // SpaceCore matches the skill id as written, so another spelling teaches nothing.
+        Assert.Same(crafting, PinnedRecipeUnlocks.ReadCustomSkillUnlocks(PinnedRecipeUnlocks.CraftingAsset, crafting, new[] { "Moonslime.ARCHAEOLOGY" }));
+    }
+
     [Fact]
     public void A_layer_names_the_station_that_alone_makes_a_dish()
     {

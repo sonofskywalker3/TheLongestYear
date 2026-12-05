@@ -71,6 +71,24 @@ namespace TheLongestYear.Integration
             }
         }
 
+        /// <summary>The ids of the skills SpaceCore holds, for the lexicon's recipe reading; empty without
+        /// SpaceCore or when its API cannot be read (logged).</summary>
+        public static IReadOnlyList<string> Ids(IModRegistry registry, Action<string> warn)
+        {
+            if (!registry.IsLoaded(CustomSkillReset.SpaceCoreModId))
+                return Array.Empty<string>();
+            try
+            {
+                ISpaceCoreApi api = registry.GetApi<ISpaceCoreApi>(CustomSkillReset.SpaceCoreModId);
+                return api == null ? Array.Empty<string>() : CustomSkillReset.SkillsToReset(api.GetCustomSkills());
+            }
+            catch (Exception ex)
+            {
+                warn($"Lexicon: could not read SpaceCore's skills, so recipes taught at their levels are not dated: {ex.Message}");
+                return Array.Empty<string>();
+            }
+        }
+
         private static IReadOnlyList<int> ProfessionLevels(object skill)
         {
             var levels = new List<int>();

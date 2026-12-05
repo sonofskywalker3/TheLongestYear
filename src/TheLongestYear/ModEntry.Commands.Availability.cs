@@ -246,6 +246,10 @@ namespace TheLongestYear
         /// progress card up, when a save is loaded before it finished), or one constructed now.</summary>
         private TheLongestYear.Loop.LexiconService TakeLexicon()
         {
+            // On the game thread, long after every mod registered its skills at GameLaunched (the
+            // title-screen warm-up runs on a worker and must not read SpaceCore's skill table).
+            TheLongestYear.Loop.KnownData.CustomSkillIds = TheLongestYear.Integration.SpaceCoreSkillCatalog.Ids(
+                this.Helper.ModRegistry, m => this.Monitor.Log(m, LogLevel.Warn));
             if (_lexicon != null) return _lexicon;
             System.Threading.Tasks.Task<TheLongestYear.Loop.LexiconService> warm = _lexiconWarmup;
             _lexiconWarmup = null;
