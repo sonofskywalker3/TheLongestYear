@@ -29,3 +29,6 @@ engine-bundle-catalogue.md
 item-effort-model.md
 obtainability-compare.md
 docs/board-availability.md
+
+# Python bytecode
+__pycache__/
