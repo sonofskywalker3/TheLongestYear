@@ -23,7 +23,15 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.65
+## What's New in 1.2.68
+
+**New: Archaeology Skill is supported.** The Longest Year now knows Archaeology Skill's items, machines and recipes, and when each can first be had in a year. A recipe the skill teaches counts from the week you could reach that Archaeology level, the same as a base-game skill. With the mod installed a Battery Pack can be asked for from week 3, because its Grinder turns a Dwarf Gadget into one. The skill already had its Keep rows at the Junimo shrine.
+
+**Fixed: the Bundle Log's items could not be reached with a controller.** The cursor stopped only on whole rows, so an item's name never showed without the mouse. It now stops on each item a bundle still needs. Left and right move along the row. Thanks to mjlol73.
+
+**Fixed: the Allow mod items in custom bundles setting said other mods aren't supported.** With it on, bundles ask only for items from the supported mods. Items from any other mod are still left out. Thanks to Celjhyn.
+
+## 1.2.65
 
 **New: shrine keeps for books other mods add.** Every book another mod adds now has a Keep row at the Junimo shrine, 500 JP each. A kept book is already read when the next loop starts. The price is high on purpose until I know what each book does. If a mod's books deserve a different price, tell me which ones. Thanks to mjlol73.
 
