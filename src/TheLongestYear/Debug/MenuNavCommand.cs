@@ -75,7 +75,9 @@ namespace TheLongestYear.DebugCommands
         /// <summary>The menu that holds the snap: a hosting menu's page (the one book keeps it on the
         /// open page), else the menu itself.</summary>
         private static IClickableMenu Snapped(IClickableMenu menu)
-            => AccessTools.Field(menu.GetType(), "_page")?.GetValue(menu) as IClickableMenu ?? menu;
+            => menu is GameMenu gameMenu
+                ? gameMenu.GetCurrentPage()
+                : AccessTools.Field(menu.GetType(), "_page")?.GetValue(menu) as IClickableMenu ?? menu;
 
         private static string Describe(IClickableMenu outer)
         {
@@ -87,6 +89,12 @@ namespace TheLongestYear.DebugCommands
             if (AccessTools.Field(menu.GetType(), "_sourceTabs")?.GetValue(menu) is System.Collections.IList tabs && tabs.Count > 1
                 && AccessTools.Field(menu.GetType(), "_sourceTab")?.GetValue(menu) is int tab)
                 snapped += $", source tab {tab + 1}/{tabs.Count} '{tabs[tab]}'";
+            IClickableMenu hoverMenu = menu is CollectionsPage collections ? TheLongestYear.Integration.BundleLogSideTab.LogOn(collections) : menu;
+            if (c != null && hoverMenu != null && AccessTools.Field(hoverMenu.GetType(), "_hoverText") is { } hoverField)
+            {
+                menu.performHoverAction(c.bounds.Center.X, c.bounds.Center.Y);
+                snapped += $", hover '{(hoverField.GetValue(hoverMenu) as string)?.Replace("\n", " / ")}'";
+            }
             return scroll == null ? snapped : $"{snapped}, scroll {scroll}";
         }
 

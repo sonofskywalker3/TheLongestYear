@@ -34,6 +34,13 @@ namespace TheLongestYear.UI
                     e.IsVault ? VaultHoverText(e) : MissingLine(e),
                     NarrationParts.Position(index, _entries.Count));
             }
+            if (TryIcon(id, out int iconRow, out int icon))
+            {
+                int index = _scrollIndex + iconRow;
+                return index < _entries.Count && icon < _entries[index].MissingItems.Count
+                    ? MissingItemText(_entries[index], icon)
+                    : "";
+            }
             if (id == ScrollUpId) return NarrationParts.Scroll(true, _scrollIndex, _rowsPerPage, _entries.Count);
             if (id == ScrollDownId) return NarrationParts.Scroll(false, _scrollIndex, _rowsPerPage, _entries.Count);
             if (focus == upperRightCloseButton) return Strings.Get("narrate.shrine.close");

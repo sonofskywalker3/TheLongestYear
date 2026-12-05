@@ -127,6 +127,7 @@ namespace TheLongestYear.UI
             TheLongestYear.Integration.ItemDonationSync.Reconcile(_run);
             BuildEntries();
             ClampScroll();
+            LayoutFocus();
             CompleteFireplaceIntroQuest();
         }
 
@@ -283,6 +284,7 @@ namespace TheLongestYear.UI
             _rowsPerPage = Math.Max(1, listHeight / (RowHeight + RowSpacing));
 
             _rowSlots.Clear();
+            _rowRects.Clear();
             for (int i = 0; i < _rowsPerPage; i++)
             {
                 int rowY = listY + i * (RowHeight + RowSpacing);
@@ -292,12 +294,13 @@ namespace TheLongestYear.UI
                     myID = RowIdBase + i,
                     // On the Collections page, up from the top row goes to the Collections tab and
                     // left goes back to the Bundle Log side tab.
-                    upNeighborID = i == 0 ? (_asPage ? GameMenu.region_collectionsTab : ScrollUpId) : RowIdBase + i - 1,
+                    upNeighborID = RowUpId(i),
                     leftNeighborID = _asPage ? TheLongestYear.Core.Interactables.BundleLogSideTabRules.TabComponentId : -1,
-                    downNeighborID = i == _rowsPerPage - 1 ? ScrollDownId : RowIdBase + i + 1,
+                    downNeighborID = RowDownId(i),
                     rightNeighborID = ScrollUpId
                 };
                 _rowSlots.Add(slot);
+                _rowRects.Add(slot.bounds);
             }
 
             int arrowX = listX + listWidth + 8;
@@ -322,8 +325,9 @@ namespace TheLongestYear.UI
             if (!_asPage)
                 this.initializeUpperRightCloseButton();
 
-            populateClickableComponentList();
+            BuildIconPool();
             ClampScroll();
+            LayoutFocus();
         }
 
         /// <summary>The base version only finds public fields by reflection, so it would drop the
@@ -332,6 +336,7 @@ namespace TheLongestYear.UI
         {
             allClickableComponents = new List<ClickableComponent>();
             allClickableComponents.AddRange(_rowSlots);
+            allClickableComponents.AddRange(_activeIcons);
             if (_scrollUp != null) allClickableComponents.Add(_scrollUp);
             if (_scrollDown != null) allClickableComponents.Add(_scrollDown);
             if (upperRightCloseButton != null)

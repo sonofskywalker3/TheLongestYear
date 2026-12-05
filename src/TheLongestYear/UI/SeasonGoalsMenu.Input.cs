@@ -25,7 +25,7 @@ namespace TheLongestYear.UI
             int visibleCount = Math.Min(_rowsPerPage, Math.Max(0, _entries.Count - _scrollIndex));
             for (int i = 0; i < visibleCount; i++)
             {
-                if (!_rowSlots[i].containsPoint(x, y)) continue;
+                if (!_rowRects[i].Contains(x, y)) continue;
                 BundleEntry e = _entries[_scrollIndex + i];
 
                 // Vault row: no item ingredients, so surface the "how do I satisfy this" hint here
@@ -38,14 +38,9 @@ namespace TheLongestYear.UI
                 }
 
                 // Hover over an ingredient icon → show its name + a "missing" tag.
-                int iconRowX = _rowSlots[i].bounds.X + 16;
-                int iconRowY = _rowSlots[i].bounds.Y + IngredientIconY;
                 for (int k = 0; k < e.MissingItems.Count; k++)
                 {
-                    var iconRect = new Rectangle(
-                        iconRowX + k * (IngredientIconSize + IngredientIconGap),
-                        iconRowY, IngredientIconSize, IngredientIconSize);
-                    if (iconRect.Contains(x, y))
+                    if (IconRect(_rowRects[i], k).Contains(x, y))
                     {
                         _hoverText = MissingItemText(e, k);
                         return;
@@ -108,8 +103,9 @@ namespace TheLongestYear.UI
             int before = _scrollIndex;
             _scrollIndex += delta;
             ClampScroll();
-            if (_scrollIndex != before)
-                Game1.playSound("shwip");
+            if (_scrollIndex == before) return;
+            Game1.playSound("shwip");
+            LayoutFocus();
         }
 
         private void ClampScroll()

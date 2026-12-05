@@ -177,6 +177,14 @@ namespace TheLongestYear.Integration
             if (log == null) return;
             log.Refresh();
             state.Log = log;
+            log.FocusLayoutChanged = () =>
+            {
+                page.populateClickableComponentList();
+                ClickableComponent valid = log.ValidFocus(page.currentlySnappedComponent);
+                if (ReferenceEquals(valid, page.currentlySnappedComponent)) return;
+                page.currentlySnappedComponent = valid;
+                if (valid != null && Game1.options.SnappyMenus) page.snapCursorToCurrentSnappedComponent();
+            };
             foreach (ClickableTextureComponent tab in page.sideTabs.Values)
                 tab.rightNeighborID = SeasonGoalsMenu.FirstRowId;
             page.populateClickableComponentList();
