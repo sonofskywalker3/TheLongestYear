@@ -1,0 +1,107 @@
+"""Unit tests for the layer tools' pure parts (no game, no Mods folder).
+
+Run: uv run --with pytest --with json5 pytest tools/tests -q
+"""
+from __future__ import annotations
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+TOOLS = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(TOOLS))
+
+import layer_combinations  # noqa: E402
+import layer_pair  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("layer_build_under_test", TOOLS / "layer-build.py")
+lb = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = lb
+_spec.loader.exec_module(lb)
+
+POOL = "mixed_seed_pool"
+FILLER = "Cornucopia.MoreCrops"
+NEEDS_FRAMEWORK = "skellady.SBVCP"
+
+
+def mod(top: str, unique_id: str, requires: tuple[str, ...] = ()) -> object:
+    return lb.ModFolder(top, unique_id, "1.0.0", requires, Path(top))
+
+
+MODS = [
+    mod("Cornucopia", FILLER),
+    mod("Sunberry", NEEDS_FRAMEWORK, (lb.ITEM_EXTENSIONS_ID,)),
+    mod("ItemExtensions", lb.ITEM_EXTENSIONS_ID),
+    mod("EastScarp", "Lemurkat.EastScarp"),
+    mod("DeepWoods", "maxmakesmods.deepwoodsmod"),
+]
+
+
+@pytest.fixture
+def layer_passes(monkeypatch: pytest.MonkeyPatch) -> dict[str, list]:
+    """Each layer's own passes, as passes_for would read them from its inputs file."""
+    table: dict[str, list] = {
+        FILLER: [lb.Pass(""), lb.Pass(POOL, extra_mods=(lb.ITEM_EXTENSIONS_ID,))],
+        NEEDS_FRAMEWORK: [lb.Pass("")],
+        "Lemurkat.EastScarp": [lb.Pass("")],
+        "maxmakesmods.deepwoodsmod": [lb.Pass(""), lb.Pass("keep_minecarts", upgrade="keep_minecarts")],
+    }
+    monkeypatch.setattr(lb, "passes_for", lambda layer: table.get(layer, [lb.Pass("")]))
+    return table
+
+
+@pytest.mark.parametrize(
+    ("ids", "expected"),
+    [
+        # Sunberry requires Item Extensions, so a game with Cornucopia beside it always holds the pool.
+        ([FILLER, NEEDS_FRAMEWORK], [POOL]),
+        # East Scarp does not load the framework: the plain pass stays and the pool pass is added.
+        ([FILLER, "Lemurkat.EastScarp"], ["", POOL]),
+        # No mod fills the pool: nothing changes, even with the framework loaded.
+        ([NEEDS_FRAMEWORK, "Lemurkat.EastScarp"], [""]),
+    ],
+)
+def test_pair_passes_follow_the_pool(layer_passes: dict, ids: list[str], expected: list[str]) -> None:
+    passes = layer_pair.passes_for_pair(lb, layer_pair.pair_name(ids), ids, MODS)
+    assert [p.name for p in passes] == expected
+
+
+def test_pool_always_on_joins_a_door_pass_in_ordinal_order(layer_passes: dict) -> None:
+    layer_passes[NEEDS_FRAMEWORK] = [lb.Pass(""), lb.Pass("keep_minecarts", upgrade="keep_minecarts")]
+    ids = [FILLER, NEEDS_FRAMEWORK]
+    passes = layer_pair.passes_for_pair(lb, layer_pair.pair_name(ids), ids, MODS)
+    door = next(p for p in passes if p.upgrade == "keep_minecarts")
+    # AnswerSet.VariantName sorts the suffixes ordinally after the stem.
+    assert door.variant(pierre=False) == "base+keep_minecarts+mixed_seed_pool"
+    assert lb.ITEM_EXTENSIONS_ID in door.extra_mods
+
+
+@pytest.mark.parametrize(
+    ("line", "expected"),
+    [
+        ("[The Longest Year] tly_lexicon status: availability keys present: Easy|kitchen, Normal|no_kitchen; "
+         "computed this session: none.", []),
+        ("[The Longest Year] tly_lexicon status: availability keys present: Normal|no_kitchen; "
+         "computed this session: Normal|no_kitchen, Easy|no_kitchen.", ["Normal|no_kitchen", "Easy|no_kitchen"]),
+    ],
+)
+def test_status_line_names_availability_built_at_load(line: str, expected: list[str]) -> None:
+    assert lb.computed_availability(line) == expected
+
+
+def test_trigger_action_token_is_listed_beside_sorted_patches(tmp_path: Path) -> None:
+    (tmp_path / "content.json").write_text(
+        '{"Changes": [{"Action": "EditData", "Target": "Data/Objects", "When": {"HasMod |contains=Other.Mod": true}},'
+        ' {"Action": "Include", "FromFile": "data/forage.json"}]}', encoding="utf-8")
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "forage.json").write_text(
+        '{"Changes": [{"Action": "EditData", "Target": "Data/TriggerActions", "Entries": {"A": {"Actions": [\n'
+        '"If RANDOM 0.2, {{HasMod |contains=Other.Mod}} ## spacechase0.SpaceCore_TriggerSpawnGroup G Custom_Map"\n'
+        ']}}}]}', encoding="utf-8")
+    found = {m.unique_id: m for m in layer_combinations.scan([tmp_path], {"own.mod"})}
+    other = found["Other.Mod"]
+    assert len(other.data_patches) == 1
+    assert other.data_patch_mods == [("other.mod",)]
+    assert [line.split(":")[0] for line in other.loose_lines] == ["data/forage.json"]

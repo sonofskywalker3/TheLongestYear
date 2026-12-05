@@ -27,15 +27,38 @@ def pair_name(unique_ids: list[str]) -> str:
     return PAIR_JOINER.join(sorted(unique_ids))
 
 
-def passes_for_pair(lb: ModuleType, name: str, unique_ids: list[str]) -> list[Any]:
+def passes_for_pair(lb: ModuleType, name: str, unique_ids: list[str], mods: list[Any] | None = None) -> list[Any]:
     """Every pass either mod, or the pair's own inputs, calls for: the plain one, one per door
-    upgrade, and the Mixed Seeds pool pass. Each pass is listed once, in the order first met."""
+    upgrade, and the Mixed Seeds pool pass. Each pass is listed once, in the order first met.
+
+    When one of the mods fills the Mixed Seeds pool and the pair already loads Item Extensions (Sunberry
+    Village requires it), every game with both keeps the pool: no farm can write a plain variant, so
+    each pass becomes its pool pass (`mixed_seed_pool`, `keep_minecarts+mixed_seed_pool`)."""
     passes: list[Any] = []
     for layer in (*unique_ids, name):
         for layer_pass in lb.passes_for(layer):
             if all(layer_pass.name != known.name for known in passes):
                 passes.append(layer_pass)
-    return passes
+    if mods is None or not any(p.name == lb.MIXED_SEED_POOL for p in passes) or not loads_pool_framework(lb, unique_ids, mods):
+        return passes
+    pooled: list[Any] = []
+    for layer_pass in passes:
+        if layer_pass.name == lb.MIXED_SEED_POOL:
+            pooled_pass = layer_pass
+        else:
+            tags = sorted({*filter(None, layer_pass.name.split(lb.VARIANT_JOINER)), lb.MIXED_SEED_POOL})
+            pooled_pass = lb.Pass(lb.VARIANT_JOINER.join(tags), extra_mods=(*layer_pass.extra_mods, lb.ITEM_EXTENSIONS_ID),
+                                  upgrade=layer_pass.upgrade)
+        if all(pooled_pass.name != known.name for known in pooled):
+            pooled.append(pooled_pass)
+    return pooled
+
+
+def loads_pool_framework(lb: ModuleType, unique_ids: list[str], mods: list[Any]) -> bool:
+    """Whether enabling these mods (with everything they require) enables Item Extensions."""
+    needed = lb.resolve(unique_ids, mods, lb.Report(PAIR_JOINER.join(unique_ids)))
+    framework = lb.ITEM_EXTENSIONS_ID.lower()
+    return any(m.unique_id.lower() == framework and m.top in needed for m in mods)
 
 
 def stage_files(lb: ModuleType, name: str, unique_ids: list[str], fresh_ids: bool) -> None:
@@ -76,7 +99,11 @@ def build_pair(lb: ModuleType, unique_ids: list[str], skip_pierre: bool, keep_sa
 
     ids_before = lb.read_ids(lb.REPO_LAYERS / f"{name}{IDS_SUFFIX}")
     written: list[str] = []
-    for layer_pass in passes_for_pair(lb, name, unique_ids):
+    passes = passes_for_pair(lb, name, unique_ids, mods)
+    if any(p.name == lb.MIXED_SEED_POOL for p in passes) and not any(p.name == "" for p in passes):
+        report.add("Item Extensions loads with these mods and one of them fills its Mixed Seeds pool, so every game with "
+                   "both keeps the pool: only the +mixed_seed_pool variants are written.")
+    for layer_pass in passes:
         if only is not None and (layer_pass.name or PLAIN_PASS) != only:
             continue
         # The answers are written whether or not the pair has inputs of its own.

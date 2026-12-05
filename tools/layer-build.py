@@ -9,8 +9,8 @@ Usage:  uv run tools/layer-build.py <UniqueID> [--skip-pierre] [--keep-saves] [-
 
 With two ids it builds the COMBINATION of two supported mods (tools/layer_pair.py): both enabled
 together, `<A>+<B>.ids.json` and `<A>+<B>.answers.json` written for every variant either mod has
-(the Mixed Seeds pool pass when either fills that pool), checked after a restart, and compared with
-the committed file. Each mod needs its own layer first; `<A>+<B>.inputs.json` is read when it exists.
+(the Mixed Seeds pool pass when either fills that pool; only the pool variants when the pair loads
+Item Extensions anyway), checked after a restart, and compared with the committed file. Each mod needs its own layer first; `<A>+<B>.inputs.json` is read when it exists.
 
 What it does, in order (docs/lexicon-layers.md, "Adding a supported mod"):
   1. Finds the mod and every mod it requires in the Mods folder (a leading dot marks a disabled
@@ -20,7 +20,9 @@ What it does, in order (docs/lexicon-layers.md, "Adding a supported mod"):
      inputs file, `tly_lexicon write <UniqueID>`.
   4. The Pierre year-2 variant of the same (unless --skip-pierre).
   5. Session 3: a restart, then `tly_lexicon status` and `tly_lexicon diff` as the check. When a
-     fresh build still differs, steps 3 to 5 run again (up to MAX_ROUNDS).
+     fresh build still differs, or availability was built at load (a stale inputs stamp, the first
+     write after a rule change that moves catch rates), steps 3 to 5 run again (up to MAX_ROUNDS),
+     and the report says not to commit answers whose check never came out clean.
   6. Copies the ids and answers files into src/TheLongestYear/assets/lexicon/layers/.
      Steps 1 to 6 are one pass. A layer whose back door needs an upgrade (Keep Minecarts) gets a
      pass on a farm that owns it, and a layer that fills the Mixed Seeds pool gets one with Item
@@ -100,6 +102,9 @@ MAX_PATCHES_SHOWN = 14
 MAX_TEST_FARM_AGE_SECONDS = 12 * 3600
 WRITE_DONE_PATTERN = (r"tly_lexicon write [^:]+: (wrote variant|no obtainability inputs|no save loaded|"
                       r"\S+ has no active layer|the existing .* could not be read|no '[^']+' variant)")
+AVAILABILITY_STATUS = r"tly_lexicon status: availability keys present"
+COMPUTED_THIS_SESSION = "computed this session:"
+NONE_LISTED = "none"
 UPDATE_PATTERN = re.compile(r"ALERT SMAPI\]\s+(.+?) (\S+): https?://\S+ \(you have ([^)]+)\)")
 
 log = logging.getLogger("layer-build")
@@ -461,16 +466,35 @@ def scan_combinations(unique_id: str, mods: list[ModFolder], report: Report) -> 
                    f"Read each line:\n{shown}")
 
 
+def computed_availability(status_line: str) -> list[str]:
+    """The availability keys `tly_lexicon status` says were built this session instead of served
+    (its line `availability keys present: ...; computed this session: <keys or none>.`)."""
+    keys = status_line.rsplit(COMPUTED_THIS_SESSION, 1)[-1].strip().rstrip(".")
+    return [] if keys == NONE_LISTED else [k.strip() for k in keys.split(",") if k.strip()]
+
+
 def check_layer(unique_id: str, report: Report) -> bool:
-    """A restart with the files in place must serve the layer, with nothing different. True when it does."""
-    status = run("tly_lexicon status", RESULT + r"tly_lexicon status: origin")
+    """A restart with the files in place must serve the layer, with nothing different and no
+    availability answer built at load. True when it does.
+
+    `tly_lexicon diff` ignores the availability answers' inputs stamp, so it cannot see a stamp
+    written before the catch rates moved: the first write after a rule change that moves catch rates
+    stores availability stamped with the old rates, and every load then builds availability. Such a
+    check is not clean, so the caller writes again from answers that carry the new rates."""
+    mark = send("tly_lexicon status")
+    status = wait_log(RESULT + r"tly_lexicon status: origin", mark, COMMAND_TIMEOUT)
     report.add(status.split("] ", 1)[-1])
     if "origin: shipped" not in status:
         report.ask("After a restart the answers are not served as shipped (see the status line above). "
                    "Check the layer's version, its variants and the log.")
+    availability = wait_log(RESULT + AVAILABILITY_STATUS, mark, COMMAND_TIMEOUT)
+    report.add(availability.split("] ", 1)[-1])
+    stale = computed_availability(availability)
+    if stale:
+        report.add(f"Availability {', '.join(stale)} was built at load, not served: the stored inputs stamp is stale.")
     diff = run("tly_lexicon diff", RESULT + r"tly_lexicon diff", LOAD_TIMEOUT)
     report.add(diff.split("] ", 1)[-1])
-    return "origin: shipped" in status and " 0 difference(s)" in diff
+    return "origin: shipped" in status and not stale and " 0 difference(s)" in diff
 
 
 def stored_variants(unique_id: str) -> list[str]:
@@ -587,13 +611,28 @@ def run_pass(unique_id: str, layer_pass: Pass, mods: list[ModFolder], has_inputs
             clean = check_layer(unique_id, report)
             save_log(out, f"{tag}-3-check-round{round_number}")
             close_game()
+            if not skip_pierre:
+                # The farm now owns Pierre's line, so that check read the Pierre variant only. The base
+                # variant is checked on the farm as it was made (with the pass's upgrade bought again).
+                shutil.rmtree(SAVES_DIR / save, ignore_errors=True)
+                shutil.copytree(fresh_farm, SAVES_DIR / save)
+                launch()
+                run(f"tly_loadsave {save}", RUN_READY_PATTERN, LOAD_TIMEOUT)
+                if layer_pass.upgrade is None or own_upgrade(save, layer_pass.upgrade, report):
+                    clean = check_layer(unique_id, report) and clean
+                else:
+                    clean = False
+                save_log(out, f"{tag}-3-check-base-round{round_number}")
+                close_game()
             if clean:
                 break
             if round_number == MAX_ROUNDS:
-                report.ask(f"Pass {tag}: after {MAX_ROUNDS} rounds a fresh build still differs from the answers "
-                           "written (see the last diff line above and lexicon-diff.md in the mod folder).")
+                report.ask(f"Pass {tag}: after {MAX_ROUNDS} rounds the check is still not clean: a fresh build differs "
+                           "from the answers written, or availability was built at load (see the last status and diff "
+                           "lines above and lexicon-diff.md in the mod folder). Do not commit these answers as they are.")
             else:
-                report.add(f"Pass {tag}, round {round_number}: a fresh build still differs; writing again.")
+                report.add(f"Pass {tag}, round {round_number}: the check is not clean (a difference, or availability "
+                           "built at load); writing again from the answers this round wrote.")
         shutil.rmtree(fresh_farm, ignore_errors=True)
     finally:
         try:

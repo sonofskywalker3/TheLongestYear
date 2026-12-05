@@ -1,3 +1,7 @@
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["json5"]
+# ///
 """What a mod's own files do only when ANOTHER mod is installed, sorted by whether it can matter.
 
 Used by layer-build.py. Two readings of the same files:
@@ -6,11 +10,19 @@ Used by layer-build.py. Two readings of the same files:
     (dialogue, schedules, portraits, events).
   - Every line that says HasMod anywhere else (a token inside a value, another framework's file).
     These cannot be sorted by machine and are listed for a person.
+
+Run on its own (`uv run tools/layer_combinations.py`) it audits every combination of the supported
+mods installed in the Mods folder (the layers with an inputs file): for each pair, what either mod's
+files do only beside the other, every patch naming two other supported mods (a triple), and whether
+the pair has a combination file. It writes test-output/layer-combinations/audit.md. Content a mod
+makes in C# code, with no data file, is not seen.
 """
 from __future__ import annotations
 
+import importlib.util
 import logging
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,6 +44,7 @@ SCANNED_SUFFIXES = frozenset({".json"})
 CONTENT_FILE = "content.json"
 NEGATED_VALUES = frozenset({"false"})
 MAX_DETAIL = 160
+NEGATION = "!"
 
 log = logging.getLogger("layer-build")
 
@@ -43,6 +56,9 @@ class OtherMod:
     data_patches: list[str] = field(default_factory=list)   # patches to data the lexicon reads
     other_patches: int = 0                                  # patches to anything else
     loose_lines: list[str] = field(default_factory=list)    # HasMod lines outside a patch's When
+    # Every other mod each data patch's conditions name, in the order of data_patches, with NEGATION in
+    # front of one that must NOT be installed: a patch naming two other mods depends on all three.
+    data_patch_mods: list[tuple[str, ...]] = field(default_factory=list)
 
 
 def is_mod_id(text: str, own_ids: set[str]) -> bool:
@@ -110,12 +126,15 @@ def walk_patches(changes: object, source: Path, pack: Path, inherited: list[tupl
             entry = found.setdefault(mod_id.lower(), OtherMod(mod_id))
             if reads:
                 entry.data_patches.append(describe(patch, source, pack, negated))
+                entry.data_patch_mods.append(tuple(sorted({NEGATION * neg + m.lower() for m, neg in mods})))
             else:
                 entry.other_patches += 1
 
 
 def loose_lines(root: Path, own_ids: set[str], found: dict[str, OtherMod], sorted_ids: set[str]) -> None:
-    """Every HasMod line in the folder naming a mod the patch walk did not sort."""
+    """Every HasMod line in the folder naming a mod the patch walk did not sort, and every {{HasMod}}
+    token inside a value (a trigger action's condition) whatever the walk found: a mod that also has
+    sorted patches can still spawn things through such a line."""
     for path in sorted(root.rglob("*")):
         if path.suffix.lower() not in SCANNED_SUFFIXES or not path.is_file():
             continue
@@ -125,14 +144,15 @@ def loose_lines(root: Path, own_ids: set[str], found: dict[str, OtherMod], sorte
             if at < 0:
                 continue
             tail = line[at:]
+            token = line[:at].rstrip().endswith(TOKEN_OPEN)
             # A {{HasMod ...}} token ends at its braces; what follows on the line (an action such
             # as spacechase0.SpaceCore_TriggerSpawnGroup) names no mod.
-            if line[:at].rstrip().endswith(TOKEN_OPEN) and TOKEN_CLOSE in tail:
+            if token and TOKEN_CLOSE in tail:
                 tail = tail[:tail.index(TOKEN_CLOSE)]
             if tail.rstrip().endswith(":") and number < len(lines):
                 tail += " " + lines[number]
             for other in MOD_ID_PATTERN.findall(tail):
-                if not is_mod_id(other, own_ids) or other.lower() in sorted_ids:
+                if not is_mod_id(other, own_ids) or (other.lower() in sorted_ids and not token):
                     continue
                 place = f"{path.relative_to(root).as_posix()}:{number}: {line.strip()[:MAX_DETAIL]}"
                 entry = found.setdefault(other.lower(), OtherMod(other))
@@ -165,3 +185,116 @@ def scan(roots: list[Path], own_ids: set[str]) -> list[OtherMod]:
     for root in roots:
         loose_lines(root, own_ids, found, sorted_ids)
     return sorted(found.values(), key=lambda m: m.unique_id.lower())
+
+
+AUDIT_OUT = Path(__file__).resolve().parent.parent / "test-output" / "layer-combinations" / "audit.md"
+LAYER_BUILD = Path(__file__).resolve().parent / "layer-build.py"
+PAIR_JOINER = "+"
+MAX_SHOWN = 12
+
+
+@dataclass
+class PairFinding:
+    """What the files of one supported mod (`owner`) do only beside another (`other`)."""
+    owner: str
+    other: str
+    data_patches: list[str] = field(default_factory=list)
+    loose_lines: list[str] = field(default_factory=list)
+    other_patches: int = 0
+
+
+def load_layer_build():
+    """tools/layer-build.py, whose name cannot be imported the usual way."""
+    spec = importlib.util.spec_from_file_location("layer_build", LAYER_BUILD)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules["layer_build"] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def supported_by_id(lb, mods) -> dict[str, str]:
+    """Every installed manifest's id (lower case) that sits in a supported mod's folder, to that
+    supported mod's UniqueID: a framework part shipped with a mod counts as that mod."""
+    layer_ids = sorted(p.name.removesuffix(".inputs.json") for p in lb.REPO_LAYERS.glob("*.inputs.json")
+                       if PAIR_JOINER not in p.name)
+    owners: dict[str, str] = {}
+    for layer_id in layer_ids:
+        top = next((m.top for m in mods if m.unique_id.lower() == layer_id.lower()), None)
+        for mod in (m for m in mods if top is not None and m.top == top):
+            owners[mod.unique_id.lower()] = layer_id
+    return owners
+
+
+def audit() -> str:
+    """The audit table as Markdown (see the module docstring)."""
+    lb = load_layer_build()
+    mods = lb.read_manifests()
+    owners = supported_by_id(lb, mods)
+    supported = sorted(set(owners.values()), key=str.lower)
+    folders = lb.top_folders()
+    findings: dict[tuple[str, str], list[PairFinding]] = {}
+    triples: list[str] = []
+    for owner in supported:
+        tops = {m.top for m in mods if owners.get(m.unique_id.lower()) == owner}
+        required = lb.resolve([owner], mods, lb.Report(owner))
+        own_ids = {m.unique_id.lower() for m in mods if m.top in tops | required}
+        for other in scan([folders[t] for t in sorted(tops)], own_ids):
+            target = owners.get(other.unique_id.lower())
+            if target is None or target == owner:
+                continue
+            key = tuple(sorted((owner, target), key=str.lower))
+            finding = next((f for f in findings.setdefault(key, []) if f.owner == owner), None)
+            if finding is None:
+                finding = PairFinding(owner, target)
+                findings[key].append(finding)
+            finding.data_patches += other.data_patches
+            finding.loose_lines += [line for line in other.loose_lines if line not in finding.loose_lines]
+            finding.other_patches += other.other_patches
+            for text, named in zip(other.data_patches, other.data_patch_mods):
+                names = sorted({("without " if n.startswith(NEGATION) else "with ") + owners[n.lstrip(NEGATION)]
+                                for n in named if n.lstrip(NEGATION) in owners and owners[n.lstrip(NEGATION)] != owner})
+                line = f"{owner}, {' and '.join(names)}: {text}"
+                # The same patch is met once under each mod its conditions name.
+                if len(names) >= 2 and line not in triples:
+                    triples.append(line)
+    lines = ["# Combination audit", "",
+             f"Supported mods installed: {len(supported)} ({', '.join(supported)}).",
+             f"Pairs: {len(supported) * (len(supported) - 1) // 2}; with content in either mod's files that depends on "
+             f"the other: {len(findings)}.", "",
+             "| Pair | File exists | Data patches | Lines elsewhere | Other patches |", "| --- | --- | --- | --- | --- |"]
+    for i, a in enumerate(supported):
+        for b in supported[i + 1:]:
+            key = tuple(sorted((a, b), key=str.lower))
+            name = PAIR_JOINER.join(sorted((a, b)))
+            exists = (lb.REPO_LAYERS / f"{name}.answers.json").exists()
+            found = findings.get(key, [])
+            lines.append(f"| {name} | {'yes' if exists else 'no'} | {sum(len(f.data_patches) for f in found)} | "
+                         f"{sum(len(f.loose_lines) for f in found)} | {sum(f.other_patches for f in found)} |")
+    lines += ["", f"## Patches naming two other supported mods ({len(triples)})", ""]
+    lines += [f"- {t}" for t in triples] or ["None."]
+    lines += ["", "## Detail", ""]
+    for key in sorted(findings):
+        for f in findings[key]:
+            lines.append(f"### {f.owner} files, with {f.other}")
+            lines.append("")
+            lines += [f"- patch: {p}" for p in f.data_patches[:MAX_SHOWN]]
+            lines += [f"- line: {p}" for p in f.loose_lines[:MAX_SHOWN]]
+            more = max(0, len(f.data_patches) - MAX_SHOWN) + max(0, len(f.loose_lines) - MAX_SHOWN)
+            if more:
+                lines.append(f"- ... and {more} more")
+            lines.append(f"- {f.other_patches} patch(es) to things the lexicon does not read")
+            lines.append("")
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+    text = audit()
+    AUDIT_OUT.parent.mkdir(parents=True, exist_ok=True)
+    AUDIT_OUT.write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
