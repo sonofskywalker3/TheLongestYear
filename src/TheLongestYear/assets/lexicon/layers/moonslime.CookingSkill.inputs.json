@@ -1,0 +1,20 @@
+{
+  "UniqueId": "moonslime.CookingSkill",
+  "CheckedVersion": "1.13.0",
+  "Notes": "Yet Another Cooking Skill (Cooking Skill Redux) 1.13.0 (Nexus 22681) with its Content Patcher pack moonslime.CookingSkill.CP 1.12.0, at default config (Enable_Vanilla_Food_Changes and Enable_Cookout_Kit_Changes on; the C# config sets XP amounts only). Source read: github.com/Pet-Slime/StardewValley (MPL-2.0), CookingSkillRedux at e821e809, manifest 1.13.0 as installed. | Every recipe the mod adds is unlocked 'moonslime.Cooking <level>', a SpaceCore skill level, dated like a vanilla skill level (Jeff, Q114 2026-12-04, the same rule as Archaeology Skill); the Cookout Kit's 'moonslime.Cooking 0' is known from day 1, since SpaceCore teaches every recipe at or below the current level on load (MoonSharedSpaceCore/SpaceUtilities.cs LearnRecipesOnLoad). Green Stew and Green Smoothy are vanilla skill unlocks (Foraging 3 and 9). | Vanilla rows edited: Pumpkin Pie and Rhubarb Pie now take the mod's Pie Crust, Bread takes 2 Wheat Flour; the Cookout Kit recipe changes ingredients and unlock; Data/Objects prices and buffs of vanilla dishes (Vanilla_ObjectsData.json). Machines: the Yeast Cultivator (2 Wheat Flour into 4-8 Yeast) and the Soda Machine (a fruit, Sugar or Mystic Syrup, plus a Maple Syrup, into Soda). | ExtraSources (O)moonslime.Cooking.skill_book: Utilities.AddEXP drops it on 2% x 2% (0.04%) of the times cooking gives Cooking XP, any day; written as decision-table row 11, Chance. It is a skill book (category -103), not a power book, so no keep row. | Not written: the professions' quality and double-dish rolls (more of a dish the player already cooks; no new item). | Combination content: buff fields on this mod's and vanilla dishes when Archaeology Skill (or unsupported Binning, Socializing, Athletic, Bibliocraft skills) is installed; buffs feed no route. | Carry-over: the skill is a SpaceCore skill, kept or reset by the universal skill keeps.",
+  "ExtraSources": {
+    "(O)moonslime.Cooking.skill_book": [
+      {
+        "Kind": "Other",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "unlock:cook a dish (gives Cooking XP)"
+          ]
+        },
+        "Detail": "The Big Book for Cooking, 0.04% each time cooking gives XP, any day (Core/Utilities.cs AddEXP)"
+      }
+    ]
+  }
+}
