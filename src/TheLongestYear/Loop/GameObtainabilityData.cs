@@ -205,7 +205,7 @@ namespace TheLongestYear.Loop
                                 fish.Add(FishSpawn(kv.Key, f, item, random) with { CompetitorOnly = true });
                                 competitorItems.Add(BundleParsing.NormalizeItemId(item));
                             }
-                    foreach (ArtifactSpotDropData a in loc.ArtifactSpots ?? new List<ArtifactSpotDropData>())
+                    foreach (ArtifactSpotDropData a in (loc.ArtifactSpots ?? new List<ArtifactSpotDropData>()).Where(r => !TheLongestYear.Core.Availability.YearOneCondition.Closed(r?.Condition, KnownData.ClosedQueries)))
                         foreach ((string item, _) in Spawned(a?.ItemId, a?.RandomItemId, a?.PerItemCondition))   // artifact spot drops are chance already
                             artifactSpots.Add(new ArtifactSpotRow(kv.Key, item, a.Condition, a.Chance));
                 }

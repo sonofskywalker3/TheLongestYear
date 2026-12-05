@@ -91,8 +91,10 @@ public sealed record LayerInputs(
 
     /// <summary>Game state queries the mod registers that cannot hold in a year-1 loop, by query key
     /// ("APEX_HAS_FISH_M2": Apex Mastery's mastery perk needs two prestiges, each with all five skills at
-    /// 10). A spawn, drop or shop row with an un-negated top-level clause naming one is not read at all,
-    /// not even as a competing fish (<see cref="Availability.YearOneCondition"/>).</summary>
+    /// 10). A Data/Locations forage, fish or artifact-spot row with an un-negated top-level clause naming one
+    /// is not read at all, not even as a competing fish, and the availability readers' shop-line
+    /// check skips it too (<see cref="Availability.YearOneCondition"/>). Shop lines, geode and monster
+    /// drops on the obtain side are not filtered yet.</summary>
     public IReadOnlyList<string> ClosedQueries { get; init; } = Array.Empty<string>();
 
     /// <summary>Shops that open only at a festival, by the festival's id: a Data/Festivals key
