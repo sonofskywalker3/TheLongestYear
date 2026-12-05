@@ -118,6 +118,24 @@ public static class ArtisanAvailability
             || text.Equals("none", StringComparison.OrdinalIgnoreCase);
     }
 
+    private static readonly string[] ChanceQueries =
+        { "RANDOM", "SYNCED_RANDOM", "SYNCED_CHOICE", "SYNCED_SUMMER_RAIN_RANDOM", "SYNCED_DAY_RANDOM" };
+
+    /// <summary>True when a machine output's condition holds a random roll (the Recycling Machine's
+    /// "RANDOM 0.1" Cloth from a Soggy Newspaper). Such an output is luck, so it dates nothing: the
+    /// readers leave it out of the rule's outputs and the item keeps its dependable routes.</summary>
+    public static bool IsChanceOutput(string? condition)
+    {
+        // Commas inside a quoted ANY argument are not clause breaks; an ANY is read as no roll, the
+        // way ConditionSeasons reads it.
+        foreach (string clause in SeasonClauses.Split(condition ?? ""))
+        {
+            string key = clause.Trim().TrimStart('!').Split(' ')[0];
+            if (ChanceQueries.Contains(key, StringComparer.OrdinalIgnoreCase)) return true;
+        }
+        return false;
+    }
+
     /// <summary>1 for a machine unlocked by default or a skill level under 4, 2 for levels 4 to 7,
     /// 3 for level 8 and up or a friendship, quest or purchase unlock ("null" in the recipe data).</summary>
     public static int MachineUnlockEffort(string? unlockCondition)

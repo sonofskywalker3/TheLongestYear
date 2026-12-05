@@ -44,4 +44,41 @@ public static class PinnedRecipeUnlocks
         }
         return read ?? live;
     }
+
+    /// <summary>Words in an unlock that names a skill level: the skill and the level.</summary>
+    private const int BareSkillUnlockTokens = 2;
+
+    /// <summary>The "s" the rules read in front of a skill unlock ("s Fishing 2").</summary>
+    private const string SkillUnlockPrefix = "s ";
+
+    /// <summary>A copy of the recipe rows with every unlock that names a level of a skill another mod
+    /// adds through SpaceCore ("moonslime.Archaeology 3") written as the rules read a vanilla skill
+    /// unlock ("s moonslime.Archaeology 3"). SpaceCore teaches such a recipe when the player reaches
+    /// that level of the skill (SkillLevelUpMenu.GetCraftingRecipesForLevel and
+    /// GetCookingRecipesForLevel), just as the game teaches "Mining 2" at Mining 2; without this the
+    /// rules took the skill's id for an unknown word, so the recipe's dish or crafted item was not in
+    /// year 1 while a machine of the same mod was dated by its level. Only an unlock of exactly a
+    /// listed skill id (spelled exactly, as SpaceCore's level-up matches it by Contains) and a whole number changes; anything
+    /// else, and the game's own data, is left as it was. Returns <paramref name="live"/> itself when
+    /// nothing applies.</summary>
+    public static Dictionary<string, string> ReadCustomSkillUnlocks(
+        string asset, Dictionary<string, string> live, IReadOnlyCollection<string>? skillIds)
+    {
+        if (live == null) throw new ArgumentNullException(nameof(live));
+        if (skillIds == null || skillIds.Count == 0 || !UnlockFields.TryGetValue(asset ?? "", out int field)) return live;
+        var skills = new HashSet<string>(skillIds, StringComparer.Ordinal);
+        Dictionary<string, string>? read = null;
+        foreach (var (key, row) in live)
+        {
+            if (row == null) continue;
+            string[] fields = row.Split('/');
+            if (fields.Length <= field) continue;
+            string[] tokens = fields[field].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (tokens.Length != BareSkillUnlockTokens || !skills.Contains(tokens[0]) || !int.TryParse(tokens[1], out _)) continue;
+            fields[field] = SkillUnlockPrefix + tokens[0] + " " + tokens[1];
+            read ??= new Dictionary<string, string>(live, live.Comparer);
+            read[key] = string.Join("/", fields);
+        }
+        return read ?? live;
+    }
 }

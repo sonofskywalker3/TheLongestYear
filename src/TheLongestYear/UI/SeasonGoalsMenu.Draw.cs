@@ -41,7 +41,7 @@ namespace TheLongestYear.UI
             // Visible rows (the Vault/bus-repair goal is now one of these rows, added in BuildEntries).
             int visibleCount = Math.Min(_rowsPerPage, Math.Max(0, _entries.Count - _scrollIndex));
             for (int i = 0; i < visibleCount; i++)
-                DrawRow(b, _rowSlots[i], _entries[_scrollIndex + i]);
+                DrawRow(b, _rowRects[i], _entries[_scrollIndex + i]);
 
             // Scroll arrows.
             _scrollUp.draw(b, _scrollIndex > 0 ? Color.White : Color.Gray, 1f);
@@ -106,12 +106,12 @@ namespace TheLongestYear.UI
         }
 
 
-        private void DrawRow(SpriteBatch b, ClickableComponent slot, BundleEntry e)
+        private void DrawRow(SpriteBatch b, Rectangle slot, BundleEntry e)
         {
             bool satisfiedThisSeason = e.MissingThisSeasonCount == 0;
             Color tint = satisfiedThisSeason ? Color.LightGreen * 0.7f : Color.White;
             IClickableMenu.drawTextureBox(b, Game1.menuTexture, new Rectangle(0, 256, 60, 60),
-                slot.bounds.X, slot.bounds.Y, slot.bounds.Width, slot.bounds.Height, tint, 1f, false);
+                slot.X, slot.Y, slot.Width, slot.Height, tint, 1f, false);
 
             string headline = Headline(e);
             Color headColor = satisfiedThisSeason ? Color.DarkGreen : Game1.textColor;
@@ -119,22 +119,22 @@ namespace TheLongestYear.UI
             Vector2 badgeSize = Game1.smallFont.MeasureString(badge);
             // The badge sits on the right of the top line; when the headline would run into it (the
             // narrower tab page, long bundle names) it drops to a second line above the icons.
-            bool badgeFits = Game1.smallFont.MeasureString(headline).X + BadgeGap + badgeSize.X <= slot.bounds.Width - 32;
-            int headY = slot.bounds.Y + (badgeFits ? 12 : TwoLineHeadY);
-            int badgeY = badgeFits ? headY : slot.bounds.Y + TwoLineBadgeY;
+            bool badgeFits = Game1.smallFont.MeasureString(headline).X + BadgeGap + badgeSize.X <= slot.Width - 32;
+            int headY = slot.Y + (badgeFits ? 12 : TwoLineHeadY);
+            int badgeY = badgeFits ? headY : slot.Y + TwoLineBadgeY;
             Utility.drawTextWithShadow(b, headline, Game1.smallFont,
-                new Vector2(slot.bounds.X + 16, headY), headColor);
+                new Vector2(slot.X + 16, headY), headColor);
             Color badgeColor = satisfiedThisSeason ? Color.DarkGreen : new Color(160, 34, 34);
             Utility.drawTextWithShadow(b, badge, Game1.smallFont,
-                new Vector2(slot.bounds.X + slot.bounds.Width - 16 - badgeSize.X, badgeY), badgeColor);
+                new Vector2(slot.X + slot.Width - 16 - badgeSize.X, badgeY), badgeColor);
 
             // Bottom line: missing-item icons (or a "done" marker).
             if (satisfiedThisSeason) return;
 
-            int iconRowX = slot.bounds.X + 16;
-            int iconRowY = slot.bounds.Y + IngredientIconY;
+            int iconRowX = slot.X + 16;
+            int iconRowY = slot.Y + IngredientIconY;
             int maxIcons = Math.Max(1,
-                (slot.bounds.Width - 32) / (IngredientIconSize + IngredientIconGap));
+                (slot.Width - 32) / (IngredientIconSize + IngredientIconGap));
 
             // Vault row has no item ingredients — draw one gold-coin icon per still-owed payment,
             // mirroring the bundle rows' one-sprite-per-missing-item layout.
@@ -152,9 +152,7 @@ namespace TheLongestYear.UI
             }
 
             // Leave room for the "+N more" note inside the row's box when not every icon fits.
-            int drawCount = IconRowFit.Shown(e.MissingItems.Count, slot.bounds.Width - 32,
-                IngredientIconSize, IngredientIconSize + IngredientIconGap,
-                hidden => (int)Math.Ceiling(Game1.smallFont.MeasureString(MoreNote(hidden)).X));
+            int drawCount = ShownIcons(e, slot);
             for (int k = 0; k < drawCount; k++)
             {
                 string itemId = e.MissingItems[k];

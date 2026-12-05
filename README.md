@@ -23,7 +23,15 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.65
+## What's New in 1.2.68
+
+**New: Archaeology Skill is supported.** The Longest Year now knows Archaeology Skill's items, machines and recipes, and when each can first be had in a year. A recipe the skill teaches counts from the week you could reach that Archaeology level, the same as a base-game skill. With the mod installed a Battery Pack can be asked for from week 3, because its Grinder turns a Dwarf Gadget into one. The skill already had its Keep rows at the Junimo shrine.
+
+**Fixed: the Bundle Log's items could not be reached with a controller.** The cursor stopped only on whole rows, so an item's name never showed without the mouse. It now stops on each item a bundle still needs. Left and right move along the row. Thanks to mjlol73.
+
+**Fixed: the Allow mod items in custom bundles setting said other mods aren't supported.** With it on, bundles ask only for items from the supported mods. Items from any other mod are still left out. Thanks to Celjhyn.
+
+## 1.2.65
 
 **New: shrine keeps for books other mods add.** Every book another mod adds now has a Keep row at the Junimo shrine, 500 JP each. A kept book is already read when the next loop starts. The price is high on purpose until I know what each book does. If a mod's books deserve a different price, tell me which ones. Thanks to mjlol73.
 
@@ -408,6 +416,7 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 - Alchemistry
 - Bog's Monster Mash
 - Cleaner Sewer
+- Archaeology Skill
 
 It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
 
@@ -458,7 +467,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 - **Quality asks.** How often a slot wants a silver or gold star. Items the game never gives a star to are still never asked for at quality, at any step.
 - **Required slots.** How many of a bundle's shown items you must actually donate. Hard asks for one more, Easy one fewer, Extreme asks for all of them.
 - **Item rarity.** Weights bundles toward harder items: rarer, later in the year, or needing a keg or a press. **TLY Custom bundles only** (see below).
-- **Bundles per room.** How many bundles each Community Center room has. Easy has one or two fewer, never below 2. Normal is the usual count. Hard has one or two more. Extreme fills every room to 9. Extra bundles come from the same pool as the rest and are due in their own season. The Vault changes too: Easy drops its most expensive bundle, Hard adds one at twice that price, and Extreme adds another at 1.6 times the Hard one. The bus is repaired once every Vault bundle on your board is paid, and the season checkpoints never ask for more Vault bundles than your board has. The Missing Bundle never changes. **TLY Custom bundles only** (see below).
+- **Bundles per room.** How many bundles each Community Center room has. Easy has one or two fewer, never below 2. Normal is the usual count. Hard has one or two more. Extreme fills every room to 9. Extra bundles come from the same pool as the rest and are due in their own season. The Vault changes too: Easy drops its most expensive bundle, Hard adds one at twice that price, and Extreme adds another at 1.6 times the Hard one. The bus is repaired once every Vault bundle on your board is paid, and the season checkpoints never ask for more Vault bundles than your board has. The Missing Bundle never changes. **TLY Custom bundles only** (see below). Thanks to ThirteenRedCats for the idea.
 
 **What you carry between loops**
 
@@ -480,7 +489,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 
 You are not locked into the board you picked when you started. **Bundle source** in the mod's settings menu (GMCM) is one setting with three choices, and you can move an existing save between any of them:
 
-- **TLY Custom** - the mod composes a fresh board every loop from the vanilla and remix pools plus its own authored bundles. It asks only for vanilla items and gives only vanilla rewards: other mods' items are left out so the balance holds. **Allow mod items in custom bundles**, next to Bundle source, lets other mods' items in. It is off on new games, and saves from before 0.19.4 start with it on. Other mods aren't supported, so with it on a bundle may ask for an item you can't get.
+- **TLY Custom** - the mod composes a fresh board every loop from the vanilla and remix pools plus its own authored bundles. It asks only for vanilla items and gives only vanilla rewards: other mods' items are left out so the balance holds. **Allow mod items in custom bundles**, next to Bundle source, lets other mods' items in. It is off on new games, and saves from before 0.19.4 start with it on. With it on, bundles ask only for items from the supported mods listed above. Items from any other mod are still left out.
 - **Normal** - the game's own standard bundle layout, re-rolled the same way each loop.
 - **Remixed** - the game's own remixed layout, likewise.
 
@@ -508,7 +517,7 @@ All knobs live in `Mods/TheLongestYear/config.json` (created on first run). The 
 - `StashTileX/Y` (default `0,0`, auto): Where the Junimo Stash chest is placed (`0,0` = auto-pick near the farmhouse). The Keeping Book (Cookbook, Craftbook and Herd Book) is placeable furniture you can put anywhere.
 - `LimitTravelingCartStock` (default `true`): Cap the Traveling Cart to the stalls unlocked by the Cart Stall upgrades (one item until Cart Stall II). `false` = full vanilla cart
 - `BundleSource` (default `Engine`): One setting, three values: `Engine` (the mod's own board every loop, the new-game **TLY Custom** choice), `Normal` or `Remixed` (the game's own board of that kind, or another bundle mod's, re-rolled the same way each loop). Only the default a new game starts on: each save keeps its own choice, which the in-game settings menu changes, and it takes effect at the next loop. See [Switching bundle source later](#switching-bundle-source-later)
-- `AllowModItemsInCustomBundles` (default `false`): Whether TLY Custom bundles may ask for and give other mods' items. Only the default a new game starts on: each save keeps its own choice (saves from before 0.19.4 start with it on), which the in-game settings menu changes, and it takes effect at the next loop. Other mods aren't supported, so with it on a bundle may ask for an item you can't get
+- `AllowModItemsInCustomBundles` (default `false`): Whether TLY Custom bundles may ask for and give other mods' items. Only the default a new game starts on: each save keeps its own choice (saves from before 0.19.4 start with it on), which the in-game settings menu changes, and it takes effect at the next loop. With it on, bundles ask only for items from the supported mods listed above. Items from any other mod are still left out
 - `BundleHoldCosts` (default `[0, 50, 100, 200, 300]`): JP cost of keeping the same bundle board on a Fail night, by how many holds you have taken in a row (first is free; the last value repeats). Reshuffling resets the count
 - `BundleLogHotkey` (default `P, LeftStick`): Keys that open the Bundle Log (P or L3). Empty turns the hotkey off
 - `Enabled` (default `true`): Master switch: turn the whole mod off to play vanilla

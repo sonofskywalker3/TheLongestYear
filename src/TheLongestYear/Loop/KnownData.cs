@@ -56,13 +56,16 @@ namespace TheLongestYear.Loop
             _dataFields.TryGetValue(asset, out IReadOnlyDictionary<string, IReadOnlyDictionary<string, System.Text.Json.JsonElement>> fieldPins);
             _recipeUnlocks.TryGetValue(asset, out IReadOnlyDictionary<string, string> unlockPins);
             bool unlocks = unlockPins != null && raw is Dictionary<string, string>;
-            if (!filter && !pin && fieldPins == null && !unlocks) return raw;
+            bool skillUnlocks = _customSkillIds.Count > 0 && PinnedRecipeUnlocks.UnlockFields.ContainsKey(asset) && raw is Dictionary<string, string>;
+            if (!filter && !pin && fieldPins == null && !unlocks && !skillUnlocks) return raw;
             // A filtered copy and an unfiltered one of the same asset are different readings.
             ConditionalWeakTable<object, object> copies = filter ? Filtered : PinnedOnly;
             if (copies.TryGetValue(raw, out object had)) return (T)had;
             T kept = filter ? AssetIds.Filter(asset, raw, _known, id => DroppedIds.Add(id)) : raw;
             if (pin) kept = (T)(object)PinnedFishData.Apply((Dictionary<string, string>)(object)kept, _fishData);
             if (fieldPins != null) kept = (T)PinnedDataFields.Apply(kept, fieldPins);
+            // A SpaceCore skill's level unlock first, so a layer's own pin for the same recipe wins.
+            if (skillUnlocks) kept = (T)(object)PinnedRecipeUnlocks.ReadCustomSkillUnlocks(asset, (Dictionary<string, string>)(object)kept, _customSkillIds);
             if (unlocks) kept = (T)(object)PinnedRecipeUnlocks.Apply(asset, (Dictionary<string, string>)(object)kept, unlockPins);
             copies.Add(raw, kept);
             return kept;
@@ -99,6 +102,22 @@ namespace TheLongestYear.Loop
             set
             {
                 _recipeUnlocks = value ?? new Dictionary<string, IReadOnlyDictionary<string, string>>();
+                Filtered.Clear();
+                PinnedOnly.Clear();
+            }
+        }
+
+        private static IReadOnlyCollection<string> _customSkillIds = Array.Empty<string>();
+
+        /// <summary>The skills other mods add through SpaceCore: a recipe unlocked at a level of one of
+        /// them is read as a skill unlock (<see cref="PinnedRecipeUnlocks.ReadCustomSkillUnlocks"/>).
+        /// Setting it forgets every copy.</summary>
+        public static IReadOnlyCollection<string> CustomSkillIds
+        {
+            get => _customSkillIds;
+            set
+            {
+                _customSkillIds = value ?? Array.Empty<string>();
                 Filtered.Clear();
                 PinnedOnly.Clear();
             }
