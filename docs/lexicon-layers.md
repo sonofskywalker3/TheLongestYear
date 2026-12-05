@@ -367,6 +367,9 @@ Two more tools go with them:
    after a rule change that moves catch rates stores a stale one. A check that is not clean writes again (up to
    three rounds); a pass still not clean is a question in the report, and its answers are not to be committed.
    Each mod needs its own layer first. Run it again after either mod's layer changes.
+   A pair that loads a third supported mod through a required dependency (Sword and Sorcery requires East
+   Scarp, so Sword and Sorcery with anything but East Scarp is three mods) is refused: such a game is served
+   only from a file naming the whole set, which the script does not build yet.
    `uv run tools/layer_combinations.py` audits every pair of the supported mods installed in the Mods folder:
    what either mod's files do only beside the other (patches to data the lexicon reads, `{{HasMod}}` lines
    such as a trigger action's condition), patches naming two other supported mods, and whether the pair has a

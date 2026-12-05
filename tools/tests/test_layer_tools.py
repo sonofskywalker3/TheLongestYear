@@ -105,3 +105,12 @@ def test_trigger_action_token_is_listed_beside_sorted_patches(tmp_path: Path) ->
     assert len(other.data_patches) == 1
     assert other.data_patch_mods == [("other.mod",)]
     assert [line.split(":")[0] for line in other.loose_lines] == ["data/forage.json"]
+
+
+def test_a_pair_that_loads_a_third_supported_mod_is_named(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    for layer in (FILLER, NEEDS_FRAMEWORK, "Lemurkat.EastScarp", "DN.SnS"):
+        (tmp_path / f"{layer}.inputs.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(lb, "REPO_LAYERS", tmp_path)
+    mods = [*MODS, mod("SwordAndSorcery", "DN.SnS", ("Lemurkat.EastScarp",))]
+    assert layer_pair.supported_brought_along(lb, ["DN.SnS", NEEDS_FRAMEWORK], mods) == ["Lemurkat.EastScarp"]
+    assert layer_pair.supported_brought_along(lb, ["DN.SnS", "Lemurkat.EastScarp"], mods) == []

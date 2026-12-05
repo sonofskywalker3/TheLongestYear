@@ -54,6 +54,16 @@ def passes_for_pair(lb: ModuleType, name: str, unique_ids: list[str], mods: list
     return pooled
 
 
+def supported_brought_along(lb: ModuleType, unique_ids: list[str], mods: list[Any]) -> list[str]:
+    """Supported mods (those with a layer inputs file) other than the pair's own that enabling the
+    pair loads, because one of the two requires them (Sword and Sorcery requires East Scarp)."""
+    needed = lb.resolve(unique_ids, mods, lb.Report(PAIR_JOINER.join(unique_ids)))
+    supported = {p.name.removesuffix(INPUTS_SUFFIX).lower() for p in lb.REPO_LAYERS.glob(f"*{INPUTS_SUFFIX}")
+                 if PAIR_JOINER not in p.name}
+    own = {u.lower() for u in unique_ids}
+    return sorted({m.unique_id for m in mods if m.top in needed and m.unique_id.lower() in supported - own})
+
+
 def loads_pool_framework(lb: ModuleType, unique_ids: list[str], mods: list[Any]) -> bool:
     """Whether enabling these mods (with everything they require) enables Item Extensions."""
     needed = lb.resolve(unique_ids, mods, lb.Report(PAIR_JOINER.join(unique_ids)))
@@ -92,6 +102,12 @@ def build_pair(lb: ModuleType, unique_ids: list[str], skip_pierre: bool, keep_sa
             if not (lb.REPO_LAYERS / f"{unique_id}{suffix}").exists():
                 raise lb.LayerBuildError(f"{unique_id} has no {unique_id}{suffix}: build its own layer first.")
         report.add(f"{unique_id} {target.version}.")
+    third = supported_brought_along(lb, unique_ids, mods)
+    if third:
+        raise lb.LayerBuildError(
+            f"{name} cannot be served as a pair: enabling it also loads the supported mod(s) {', '.join(third)} (a "
+            "required dependency), and a game with three or more supported mods is served only from an answers file "
+            "naming all of them (LayerSet.Compose). Its answers would never be used; build the whole set instead.")
     has_pair_inputs = (lb.REPO_LAYERS / f"{name}{INPUTS_SUFFIX}").exists()
     report.add(f"Combination {name}: " + ("hand-written inputs found." if has_pair_inputs
                                            else "no inputs file (needed only when the pair has content of its own)."))
