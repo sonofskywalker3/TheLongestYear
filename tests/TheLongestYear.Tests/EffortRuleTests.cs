@@ -161,6 +161,11 @@ public class ArtisanAvailabilityTests
     public void Machine_unlock_effort(string? unlock, int effort) => Assert.Equal(effort, ArtisanAvailability.MachineUnlockEffort(unlock));
 
     [Theory]
+    [InlineData(null, false)] [InlineData("", false)] [InlineData("RANDOM 0.1", true)] [InlineData("SEASON winter, RANDOM .05", true)]
+    [InlineData("SYNCED_RANDOM day key 0.2", true)] [InlineData("SEASON winter", false)] [InlineData("ITEM_ID Input (O)74", false)]
+    public void A_rolled_machine_output_is_chance(string? condition, bool chance) => Assert.Equal(chance, ArtisanAvailability.IsChanceOutput(condition));
+
+    [Theory]
     [InlineData(200, -1, 0)] [InlineData(1750, -1, 1)] [InlineData(10000, -1, 2)] [InlineData(-1, 4, 2)] [InlineData(-1, 1, 1)] [InlineData(-1, 14, 2)]
     public void Time_step(int minutes, int days, int step) => Assert.Equal(step, ArtisanAvailability.TimeStep(minutes, days));
 
