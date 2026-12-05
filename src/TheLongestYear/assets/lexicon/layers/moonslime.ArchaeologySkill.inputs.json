@@ -1,0 +1,21 @@
+{
+  "UniqueId": "moonslime.ArchaeologySkill",
+  "CheckedVersion": "2.18.2",
+  "Notes": "Archaeology Skill 2.18.2 (Nexus 22199) with its Content Patcher pack moonslime.ArchaeologySkill.CP 2.18.0, at default config (the config sets XP amounts and a sale multiplier only). Source read: github.com/Pet-Slime/StardewValley (MPL-2.0) at 15dcede, the 2.18.2 commit. | Every recipe the mod adds is unlocked 'moonslime.Archaeology <level>', a SpaceCore skill level; TLY reads that as a skill unlock and dates it like a vanilla skill level (Jeff, Q114 2026-12-04), so no RecipeUnlocks line is needed. | The mod's items all come from game data TLY reads (crafting and cooking recipes, the Grinder, the two Preservation Chambers, the Soil Sifter's fossil rule, the Ancient Battery), except the skill book and what the C# code hands out. | ExtraSources (O)moonslime.Archaeology.skill_book: Utilities.ApplyArchaeologySkill drops it at 2% on every dig the skill rewards (an artifact spot, Clay or a winter root from hoed ground, a buried item in the mines), any day, at any level; written as decision-table row 11, Chance. It is a skill book (category -103, reading it gives Archaeology XP), not a power book, so no keep row. | Not written, each a luck roll on items vanilla already dates earlier or the same: the extra artifact from an artifact spot (5% x level, HarmonyPatches.cs DigUpArtifactSpot_Patch), the bonus loot from digs (5% x level of ores, coal, geodes, Diamond, Solar and Void Essence, assets/itemDefinitions.json), the Soil Sifter's clay rule (custom item query ARCH_ITEM: an artifact listed for the machine's map, else an Arrowhead), the Water Sifter (custom query WATER_SIFTER: one of copper, iron, gold, iridium ore, coal or a Geode), the professions' extra pan and artifact spots. None can date an item earlier than its vanilla route, and artifacts are never dated before week 3. | The Wood and Hardwood displays of Fossilized Leg, Fossilized Tail, Mummified Bat and Mummified Frog have no route, and those of Fossilized Spine and Snake Skull are kept off the board as out of reach: those six artifacts come only from Ginger Island in vanilla. The Volcano warp gadget needs Cinder Shards (Ginger Island): year 2 through its ingredient. | Combinations: Stardew Valley Expanded (14 displays, 2 Grinder rules) and Sunberry Village (22 displays, 3 Grinder rules, and Sunberry's Twilight Festival stall selling one of three of this mod's machines) are ignored (Jeff, Q115 and Q116, 2026-12-04); Mt. Vapius (60 displays, 11 Grinder rules) has no layer, so its content is not read. Ridgeside Village is named only by patches to things the lexicon does not read. | Vanilla items the Grinder moves: Battery Pack from week 9 to 3 (a Dwarf Gadget always grinds into one) and Glass Shards to effort 3 (Broken Glasses always grind into four) are kept. Its Rare Disc rule gives a Prismatic Shard on a 20% roll, which TLY reads as certain and would date week 3; WeekRulings holds it at week 9, its vanilla week, as a luck roll (Q118, asked 2026-12-04); its effort stays the Grinder's 5 (vanilla 7), since a week ruling moves the week only. | Carry-over: the skill is a SpaceCore skill, kept or reset by the universal skill keeps. Museum donation XP flags live on the Farm's modData, which the rewind's new world starts empty.",
+  "WeekRulings": { "(O)74": 9 },
+  "ExtraSources": {
+    "(O)moonslime.Archaeology.skill_book": [
+      {
+        "Kind": "Other",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "unlock:dig an artifact spot, Clay, a winter root or a buried mine item"
+          ]
+        },
+        "Detail": "digging like worms, 2% on each rewarded dig, any day (Core/Utilities.cs ApplyArchaeologySkill)"
+      }
+    ]
+  }
+}

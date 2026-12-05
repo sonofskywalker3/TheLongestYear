@@ -408,6 +408,7 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 - Alchemistry
 - Bog's Monster Mash
 - Cleaner Sewer
+- Archaeology Skill
 
 It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
 
