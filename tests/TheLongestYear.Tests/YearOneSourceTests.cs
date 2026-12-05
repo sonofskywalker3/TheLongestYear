@@ -152,4 +152,21 @@ public class YearOneSourceTests
         Assert.DoesNotContain("QI_BEANS", closed);
         Assert.DoesNotContain("TOWN_RULE", closed);
     }
+
+    /// <summary>Apex Mastery copies every fish row with no season under its own query APEX_HAS_FISH_M2, a
+    /// perk that needs two prestiges; a layer names the query closed, and such a row is not read.</summary>
+    [Theory]
+    [InlineData("APEX_HAS_FISH_M2", true)]
+    [InlineData("SEASON fall, APEX_HAS_FISH_M2", true)]
+    [InlineData("!APEX_HAS_FISH_M2", false)]
+    [InlineData("ANY \"APEX_HAS_FISH_M2\" \"SEASON fall\"", false)]
+    [InlineData("APEX_HAS_FORAGE_A2", false)]
+    [InlineData(null, false)]
+    public void A_row_gated_on_a_closed_mod_query_is_not_read(string? condition, bool closed)
+    {
+        var queries = new HashSet<string>(StringComparer.Ordinal) { "APEX_HAS_FISH_M2" };
+        Assert.Equal(closed, YearOneCondition.Closed(condition, queries));
+        Assert.Equal(!closed, YearOneCondition.Allows(condition, null, queries));
+        Assert.False(YearOneCondition.Closed(condition, null));
+    }
 }

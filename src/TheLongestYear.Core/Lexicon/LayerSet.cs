@@ -159,6 +159,10 @@ public sealed class LayerSet
     public IReadOnlyDictionary<string, string> CookingStations { get; private init; }
         = new Dictionary<string, string>(StringComparer.Ordinal);
 
+    /// <summary>Every layer's <see cref="LayerInputs.ClosedQueries"/>: query keys no year-1 loop can
+    /// satisfy, so a row gated on one is not read.</summary>
+    public IReadOnlySet<string> ClosedQueries { get; private init; } = new HashSet<string>(StringComparer.Ordinal);
+
     /// <summary>Every layer's <see cref="LayerInputs.RandomShopItems"/>, in inputs order.</summary>
     public IReadOnlyList<RandomShopItem> RandomShopItems { get; private init; } = Array.Empty<RandomShopItem>();
 
@@ -377,6 +381,7 @@ public sealed class LayerSet
                 .ToDictionary(g => g.Key, g => g.Last().Station, StringComparer.Ordinal),
             FishData = inputs.SelectMany(i => i.FishData).GroupBy(f => f.Key, StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.Last().Value, StringComparer.Ordinal),
+            ClosedQueries = new HashSet<string>(inputs.SelectMany(i => i.ClosedQueries).Select(q => q.Trim()), StringComparer.Ordinal),
         };
     }
 

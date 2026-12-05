@@ -276,6 +276,16 @@ public class LayerMapDatingTests
         Assert.Throws<System.Text.Json.JsonException>(() => LayerFile.ReadInputs(Head + "\"FestivalShops\": {\"ModA_Stall\": \"\"}}"));
     }
 
+    [Fact]
+    public void A_layer_names_queries_no_loop_can_satisfy()
+    {
+        LayerInputs read = LayerFile.ReadInputs(Head + "\"ClosedQueries\": [\"APEX_HAS_FISH_M2\"]}");
+        LayerSet set = LayerSet.Compose(null, new[] { read }, Array.Empty<LayerAnswers>(), _ => { });
+        Assert.Contains("APEX_HAS_FISH_M2", set.ClosedQueries);
+        Assert.Throws<JsonException>(() => LayerFile.ReadInputs(Head + "\"ClosedQueries\": [\"APEX_HAS_FISH_M2 Current\"]}"));
+        Assert.Throws<JsonException>(() => LayerFile.ReadInputs(Head + "\"ClosedQueries\": [\"!APEX_HAS_FISH_M2\"]}"));
+    }
+
     private sealed class FakeCrop
     {
         public int RegrowDays = -1;

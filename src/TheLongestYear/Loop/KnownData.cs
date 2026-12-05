@@ -123,6 +123,12 @@ namespace TheLongestYear.Loop
             }
         }
 
+        /// <summary>Query keys the installed layers say no year-1 loop can satisfy
+        /// (<see cref="TheLongestYear.Core.Lexicon.LayerInputs.ClosedQueries"/>): a row gated on one is not
+        /// read (<see cref="TheLongestYear.Core.Availability.YearOneCondition.Closed"/>). Set before the
+        /// lexicon reads any data, like the other layer pins.</summary>
+        public static IReadOnlySet<string> ClosedQueries { get; set; } = new HashSet<string>(StringComparer.Ordinal);
+
         /// <summary>Cooking recipes the installed layers say only a station makes, by recipe key, the
         /// station's qualified id as the value (<see cref="LayerInputs.ExclusiveCookingStations"/>).</summary>
         public static IReadOnlyDictionary<string, string> CookingStations { get; set; } = new Dictionary<string, string>();

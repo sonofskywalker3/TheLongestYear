@@ -189,15 +189,17 @@ namespace TheLongestYear.Loop
                     if (MinigameLocations.Contains(kv.Key)) continue;
                     LocationData loc = kv.Value;
                     if (loc == null) continue;
-                    foreach (SpawnForageData f in loc.Forage ?? new List<SpawnForageData>())
+                    // A row gated on a query no loop can satisfy is not read at all (KnownData.ClosedQueries).
+                    foreach (SpawnForageData f in (loc.Forage ?? new List<SpawnForageData>()).Where(r => !TheLongestYear.Core.Availability.YearOneCondition.Closed(r?.Condition, KnownData.ClosedQueries)))
                         foreach ((string item, bool random) in Spawned(f?.ItemId, f?.RandomItemId, f?.PerItemCondition))
                             forage.Add(new LocationSpawn(kv.Key, item, GameObtainabilityParsing.MapSeason(f.Season), f.Condition, f.Chance, 0, false, 0, random));
-                    foreach (SpawnFishData f in loc.Fish ?? new List<SpawnFishData>())
+                    foreach (SpawnFishData f in (loc.Fish ?? new List<SpawnFishData>()).Where(r => !TheLongestYear.Core.Availability.YearOneCondition.Closed(r?.Condition, KnownData.ClosedQueries)))
                         foreach ((string item, bool random) in Spawned(f?.ItemId, f?.RandomItemId, f?.PerItemCondition))
                             fish.Add(FishSpawn(kv.Key, f, item, random));
                     // Fish a mod with no layer adds to this water: they take casts, and give nothing.
                     if (rawLocations != null && rawLocations.TryGetValue(kv.Key, out LocationData rawLoc))
-                        foreach (SpawnFishData f in KnownData.UnknownRows(LocationsAsset, kv.Key, nameof(LocationData.Fish), rawLoc?.Fish))
+                        foreach (SpawnFishData f in KnownData.UnknownRows(LocationsAsset, kv.Key, nameof(LocationData.Fish), rawLoc?.Fish)
+                                     .Where(r => !TheLongestYear.Core.Availability.YearOneCondition.Closed(r?.Condition, KnownData.ClosedQueries)))
                             foreach ((string item, bool random) in Spawned(f?.ItemId, f?.RandomItemId, f?.PerItemCondition))
                             {
                                 fish.Add(FishSpawn(kv.Key, f, item, random) with { CompetitorOnly = true });

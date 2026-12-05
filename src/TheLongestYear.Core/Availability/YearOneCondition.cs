@@ -24,13 +24,17 @@ public static class YearOneCondition
     /// <see cref="RulesOnlyQiGrants"/>). A top-level <c>PLAYER_SPECIAL_ORDER_RULE_ACTIVE</c> clause
     /// naming one closes the row: the Default artifact spot's Qi Bean row made Qi Beans look like a
     /// year-1 drop (2026-09-29). Null judges YEAR clauses only.</param>
-    public static bool Allows(string? condition, IReadOnlySet<string>? closedRules = null)
+    /// <param name="closedQueries">Query keys a supported mod registers that no loop can satisfy
+    /// (<see cref="Lexicon.LayerInputs.ClosedQueries"/>). An un-negated top-level clause naming one
+    /// closes the row.</param>
+    public static bool Allows(string? condition, IReadOnlySet<string>? closedRules = null, IReadOnlySet<string>? closedQueries = null)
     {
         if (string.IsNullOrWhiteSpace(condition)) return true;
         foreach (string clause in TopLevelClauses(condition))
         {
             string trimmed = clause.Trim();
             if (closedRules != null && NamesClosedRule(trimmed, closedRules)) return false;
+            if (NamesClosedQuery(trimmed, closedQueries)) return false;
             if (!YearClauseHolds(trimmed, out bool holds)) continue;
             if (!holds) return false;
         }
@@ -52,6 +56,24 @@ public static class YearOneCondition
         }
         qi.ExceptWith(open);
         return qi;
+    }
+
+    /// <summary>True when the condition has an un-negated top-level clause whose query key is one of
+    /// <paramref name="closedQueries"/>: the row can never hold in a loop. Every other clause, a negated
+    /// one and a clause inside an <c>ANY</c> are left alone, so this only ever removes a row.</summary>
+    public static bool Closed(string? condition, IReadOnlySet<string>? closedQueries)
+    {
+        if (string.IsNullOrWhiteSpace(condition) || closedQueries == null || closedQueries.Count == 0) return false;
+        foreach (string clause in TopLevelClauses(condition))
+            if (NamesClosedQuery(clause.Trim(), closedQueries)) return true;
+        return false;
+    }
+
+    private static bool NamesClosedQuery(string clause, IReadOnlySet<string>? closedQueries)
+    {
+        if (closedQueries == null || closedQueries.Count == 0 || clause.StartsWith("!", StringComparison.Ordinal)) return false;
+        string[] tokens = clause.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        return tokens.Length > 0 && closedQueries.Contains(tokens[0]);
     }
 
     /// <summary>True for an un-negated rule clause naming a closed rule. A negated clause asks

@@ -106,7 +106,7 @@ namespace TheLongestYear.Loop
                     // A row only a closed rule switches on is no route: the Default spot's Qi Bean
                     // row drops only during Qi's DROP_QI_BEANS order (2026-09-29).
                     foreach (ArtifactSpotDropData spot in (loc.ArtifactSpots ?? new List<ArtifactSpotDropData>())
-                                 .Where(s => TheLongestYear.Core.Availability.YearOneCondition.Allows(s?.Condition, closedRules)))
+                                 .Where(s => TheLongestYear.Core.Availability.YearOneCondition.Allows(s?.Condition, closedRules, KnownData.ClosedQueries)))
                         foreach (string id in SpawnIds(spot?.ItemId, spot?.RandomItemId, spot?.PerItemCondition))
                             artifactSpots.Add(new RawArtifactSpot(kv.Key, id, spot.Chance));
                     if (ItemPoolBuilder.IsExcludedLocation(kv.Key, excludedLocationMarkers))

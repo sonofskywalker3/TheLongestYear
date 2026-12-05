@@ -89,6 +89,12 @@ public sealed record LayerInputs(
     /// date it.</summary>
     public IReadOnlyList<string> NotYearOne { get; init; } = Array.Empty<string>();
 
+    /// <summary>Game state queries the mod registers that cannot hold in a year-1 loop, by query key
+    /// ("APEX_HAS_FISH_M2": Apex Mastery's mastery perk needs two prestiges, each with all five skills at
+    /// 10). A spawn, drop or shop row with an un-negated top-level clause naming one is not read at all,
+    /// not even as a competing fish (<see cref="Availability.YearOneCondition"/>).</summary>
+    public IReadOnlyList<string> ClosedQueries { get; init; } = Array.Empty<string>();
+
     /// <summary>Shops that open only at a festival, by the festival's id: a Data/Festivals key
     /// ("winter8") or a Data/PassiveFestivals id. The rules know vanilla's stalls by name; a mod's stall
     /// named here is read the same way (its lines are festival routes on the festival's days, and the
@@ -345,6 +351,8 @@ public static class LayerFile
             throw new System.Text.Json.JsonException("DataFields holds a blank asset, entry or field name, or an entry with no field.");
         if (read.NotYearOne != null && read.NotYearOne.Any(string.IsNullOrWhiteSpace))
             throw new System.Text.Json.JsonException("NotYearOne holds a null or blank item id.");
+        if (read.ClosedQueries != null && read.ClosedQueries.Any(q => string.IsNullOrWhiteSpace(q) || q.Trim().Contains(' ') || q.StartsWith("!", StringComparison.Ordinal)))
+            throw new System.Text.Json.JsonException("ClosedQueries holds a blank or negated query key, or one with arguments.");
         if (read.FestivalShops != null && read.FestivalShops.Any(f => string.IsNullOrWhiteSpace(f.Key) || string.IsNullOrWhiteSpace(f.Value)))
             throw new System.Text.Json.JsonException("FestivalShops holds a blank shop id or a blank festival id.");
         if (read.FishData != null && read.FishData.Any(f => string.IsNullOrWhiteSpace(f.Key) || string.IsNullOrWhiteSpace(f.Value)))
@@ -385,6 +393,7 @@ public static class LayerFile
             MapLinks = read.MapLinks ?? Array.Empty<RawLocationLink>(),
             ShopPlacements = read.ShopPlacements ?? Array.Empty<RawShopPlacement>(),
             NotYearOne = read.NotYearOne ?? Array.Empty<string>(),
+            ClosedQueries = read.ClosedQueries ?? Array.Empty<string>(),
             DataFields = read.DataFields ?? new Dictionary<string, IReadOnlyDictionary<string, IReadOnlyDictionary<string, System.Text.Json.JsonElement>>>(StringComparer.Ordinal),
             FestivalShops = read.FestivalShops == null
                 ? new Dictionary<string, string>(StringComparer.Ordinal)
