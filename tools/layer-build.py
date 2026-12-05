@@ -243,6 +243,21 @@ def move_log_aside() -> None:
             time.sleep(POLL_SECONDS)
 
 
+def restore_farm(fresh_farm: Path, save: str) -> None:
+    """Puts the farm back as it was made. A game that has just exited can hold a file in the save for a
+    moment longer, which leaves the old folder half-deleted; the delete is tried again until it is gone
+    or LOG_RELEASE_SECONDS have passed (2026-12-04: the copy failed on a folder still there)."""
+    target = SAVES_DIR / save
+    deadline = time.monotonic() + LOG_RELEASE_SECONDS
+    shutil.rmtree(target, ignore_errors=True)
+    while target.exists():
+        if time.monotonic() >= deadline:
+            raise LayerBuildError(f"{save} could not be removed {LOG_RELEASE_SECONDS} s after the game closed.")
+        time.sleep(POLL_SECONDS)
+        shutil.rmtree(target, ignore_errors=True)
+    shutil.copytree(fresh_farm, target)
+
+
 def close_game() -> None:
     """Stops the game and waits until it is gone, asking again on every poll: one Stop-Process has
     been seen to leave the game running (2026-11-25), and the next launch then failed on its log."""
@@ -578,8 +593,7 @@ def run_pass(unique_id: str, layer_pass: Pass, mods: list[ModFolder], has_inputs
         # served, so a layer written over an out-of-date one can take a second round to agree with
         # a fresh build. Rounds stop at the first clean check.
         for round_number in range(1, MAX_ROUNDS + 1):
-            shutil.rmtree(SAVES_DIR / save, ignore_errors=True)
-            shutil.copytree(fresh_farm, SAVES_DIR / save)
+            restore_farm(fresh_farm, save)
             launch()
             run(f"tly_loadsave {save}", RUN_READY_PATTERN, LOAD_TIMEOUT)
             ready = layer_pass.upgrade is None or own_upgrade(save, layer_pass.upgrade, report)
@@ -614,8 +628,7 @@ def run_pass(unique_id: str, layer_pass: Pass, mods: list[ModFolder], has_inputs
             if not skip_pierre:
                 # The farm now owns Pierre's line, so that check read the Pierre variant only. The base
                 # variant is checked on the farm as it was made (with the pass's upgrade bought again).
-                shutil.rmtree(SAVES_DIR / save, ignore_errors=True)
-                shutil.copytree(fresh_farm, SAVES_DIR / save)
+                restore_farm(fresh_farm, save)
                 launch()
                 run(f"tly_loadsave {save}", RUN_READY_PATTERN, LOAD_TIMEOUT)
                 if layer_pass.upgrade is None or own_upgrade(save, layer_pass.upgrade, report):

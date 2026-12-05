@@ -114,3 +114,25 @@ def test_a_pair_that_loads_a_third_supported_mod_is_named(monkeypatch: pytest.Mo
     mods = [*MODS, mod("SwordAndSorcery", "DN.SnS", ("Lemurkat.EastScarp",))]
     assert layer_pair.supported_brought_along(lb, ["DN.SnS", NEEDS_FRAMEWORK], mods) == ["Lemurkat.EastScarp"]
     assert layer_pair.supported_brought_along(lb, ["DN.SnS", "Lemurkat.EastScarp"], mods) == []
+
+
+def test_restore_farm_waits_for_a_save_the_game_still_holds(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    saves, fresh = tmp_path / "Saves", tmp_path / "farm"
+    (saves / "f_1").mkdir(parents=True)
+    (saves / "f_1" / "old.txt").write_text("old")
+    fresh.mkdir()
+    (fresh / "new.txt").write_text("new")
+    monkeypatch.setattr(lb, "SAVES_DIR", saves)
+    real_rmtree, refusals = lb.shutil.rmtree, [2]
+
+    def held_rmtree(path: Path, ignore_errors: bool = False) -> None:
+        if refusals[0]:
+            refusals[0] -= 1
+            return
+        real_rmtree(path, ignore_errors=ignore_errors)
+
+    monkeypatch.setattr(lb.shutil, "rmtree", held_rmtree)
+    monkeypatch.setattr(lb.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(lb.time, "monotonic", lambda: 0.0)
+    lb.restore_farm(fresh, "f_1")
+    assert sorted(p.name for p in (saves / "f_1").iterdir()) == ["new.txt"]
