@@ -236,6 +236,17 @@ public class LayerMapDatingTests
         Assert.Same(crafting, PinnedRecipeUnlocks.ReadCustomSkillUnlocks(PinnedRecipeUnlocks.CraftingAsset, crafting, new[] { "Moonslime.ARCHAEOLOGY" }));
     }
 
+    /// <summary>Cooking Skill Redux: SpaceCore teaches a level-0 recipe on load, so "moonslime.Cooking 0" is
+    /// known from day 1, as the game's "default".</summary>
+    [Fact]
+    public void A_recipe_at_level_zero_of_a_spacecore_skill_is_known_from_the_start()
+    {
+        var crafting = new Dictionary<string, string> { ["Cookout Kit"] = "388 4 390 10/Field/926/false/moonslime.Cooking 0/" };
+        Dictionary<string, string> read = PinnedRecipeUnlocks.ReadCustomSkillUnlocks(
+            PinnedRecipeUnlocks.CraftingAsset, crafting, new[] { "moonslime.Cooking" });
+        Assert.Equal("388 4 390 10/Field/926/false/default/", read["Cookout Kit"]);
+    }
+
     [Fact]
     public void A_layer_names_the_station_that_alone_makes_a_dish()
     {
