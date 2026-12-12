@@ -27,7 +27,7 @@ public static class AfterWinPowers
     /// <summary>The meta requirement on every row (see <see cref="MetaState.MeetsMetaRequirement"/>).</summary>
     public const string Requirement = "won:looped";
 
-    public const double JpFactor = 2.0;
+    public const double DoubleJpBonus = 1.0;
     public const double PriceDiscount = 0.5;
     public const double DoubleOutputChance = 0.5;
 

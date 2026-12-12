@@ -310,7 +310,7 @@
     "upgrade.stash_4.name": "Junimo Stash IV",
     "upgrade.stash_4.desc": "Expand the Junimo Stash from 16 to 20 slots.",
     "upgrade.won_double_jp.name": "Double JP",
-    "upgrade.won_double_jp.desc": "All Junimo Point gains are doubled. Multiplies with Junimo Favor.",
+    "upgrade.won_double_jp.desc": "All Junimo Point gains increased by 100%. Adds to Junimo Favor.",
     "upgrade.won_half_price.name": "Half Price",
     "upgrade.won_half_price.desc": "Everything in the JP shop costs half as much.",
     "upgrade.won_keep_hearts.name": "Keep All Hearts",

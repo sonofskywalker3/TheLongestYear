@@ -86,9 +86,9 @@ public class AfterWinPowersTests
     }
 
     [Fact]
-    public void Double_jp_multiplies_on_top_of_favor()
+    public void Double_jp_adds_to_favor()
     {
         Assert.Equal(200, JpBoostHelper.Apply(Owning(AfterWinPowers.DoubleJp), 100));
-        Assert.Equal(250, JpBoostHelper.Apply(Owning(AfterWinPowers.DoubleJp, "jp_boost_5"), 100));
+        Assert.Equal(225, JpBoostHelper.Apply(Owning(AfterWinPowers.DoubleJp, "jp_boost_5"), 100));
     }
 }
