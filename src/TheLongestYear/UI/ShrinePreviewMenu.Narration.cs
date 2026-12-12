@@ -124,6 +124,8 @@ namespace TheLongestYear.UI
                         row.Face.Description,
                         row.Hand.Bought ? null : row.Face.Note);
                 }
+                case RowKind.Upgrade when HasSwitch(row):
+                    return NarrationText.Sentences(row.Def.DisplayName, SwitchLabel(row), RowHoverText(row));
                 case RowKind.Upgrade when row.IsOwned:
                     return NarrationText.Sentences(row.Def.DisplayName, RowHoverText(row));
                 case RowKind.Upgrade:

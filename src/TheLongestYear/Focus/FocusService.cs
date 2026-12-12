@@ -32,7 +32,7 @@ namespace TheLongestYear.Focus
         }
 
         /// <summary>Read per call: a reset re-stamps the difficulty mid-session.</summary>
-        private double PriceFactor => _store.State.EffectiveDifficulty(_config).ShrinePriceFactor;
+        private double PriceFactor => AfterWinPowers.PriceFactor(_store.State, _store.State.EffectiveDifficulty(_config).ShrinePriceFactor);
 
         /// <summary>Deals this run's hands if they have not been dealt yet. A card is dealt only
         /// when it is an offer now: a keep-only card (the world already has its rung) would do

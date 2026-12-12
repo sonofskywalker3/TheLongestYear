@@ -19,5 +19,7 @@ public enum UpgradeCategory
                     // Herd Book (spec 2026-10-09). Appended so the older tabs keep their index.
     Wards,          // Darkness pushback counters: Ward of the Fields per season, Circle of Warding
                     // tiers (spec 2026-09-09)
-    Gear            // Tool and weapon powers: Forge-enchantment effects from owning the upgrade (spec 2026-10-26)
+    Gear,           // Tool and weapon powers: Forge-enchantment effects from owning the upgrade (spec 2026-10-26)
+    AfterWin        // Balance-breaking powers for looping on after a win (AfterWinPowers). Keep it last: the
+                    // JP shop leaves this tab out until the player has won and looped.
 }

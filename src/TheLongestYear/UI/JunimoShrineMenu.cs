@@ -58,6 +58,8 @@ namespace TheLongestYear.UI
         private UpgradeCategory _activeCategory = UpgradeCategory.Loadout;
         private int _scrollIndex;
         private int _rowsPerPage;
+        /// <summary>Height of one tab on the strip: a little less than TabHeight with the After the Win tab.</summary>
+        private int _tabHeight = TabHeight;
 
         private readonly List<ClickableTextureComponent> _tabs = new List<ClickableTextureComponent>();
         private readonly List<ClickableComponent> _rowSlots = new List<ClickableComponent>();
@@ -146,13 +148,19 @@ namespace TheLongestYear.UI
             // Tabs (vertical strip on the left)
             _tabs.Clear();
             UpgradeCategory[] categories = (UpgradeCategory[])Enum.GetValues(typeof(UpgradeCategory));
+            // After the Win is the last category and stays hidden until the player has won and looped.
+            _tabHeight = TabHeight;
+            if (_store.State.LoopedAfterWin)
+                _tabHeight = (categories.Length * (TabHeight + TabSpacing)) / (categories.Length + 1) - TabSpacing;
+            else
+                categories = categories.Where(c => c != UpgradeCategory.AfterWin).ToArray();
             for (int i = 0; i < categories.Length; i++)
             {
                 int tabX = xPositionOnScreen + PanelPadding;
-                int tabY = yPositionOnScreen + 80 + (i * (TabHeight + TabSpacing));
+                int tabY = yPositionOnScreen + 80 + (i * (_tabHeight + TabSpacing));
                 var tab = new ClickableTextureComponent(
                     name: ThemeDisplay.CategoryName(categories[i]),
-                    bounds: new Rectangle(tabX, tabY, TabWidth, TabHeight),
+                    bounds: new Rectangle(tabX, tabY, TabWidth, _tabHeight),
                     label: null,
                     hoverText: ThemeDisplay.CategoryName(categories[i]),
                     texture: Game1.mouseCursors,

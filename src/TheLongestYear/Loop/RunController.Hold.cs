@@ -16,7 +16,30 @@ namespace TheLongestYear.Loop
         /// <summary>Year One Ending (spec 2026-09-06 section 5): after the event and the shrine spend.
         /// Loop again resets right here; Keep playing marks the win, hands vanilla its post-completion
         /// world, arms the Spring 1 year-2 wall, and lets the Junimos say what comes next.</summary>
-        public void OnEndingFinished() => TryOpenShrineThenContinue(ShowEndingChoice, focusRows: false);
+        public void OnEndingFinished()
+        {
+            SetAsideClearSave();
+            TryOpenShrineThenContinue(ShowEndingChoice, focusRows: false);
+        }
+
+        /// <summary>This morning's win made the clear save, so the choice says so.</summary>
+        private bool _clearSaveMadeNow;
+
+        /// <summary>Copy the won run for Year 2 before the JP shop and the choice (<see cref="ClearSave"/>).</summary>
+        private void SetAsideClearSave()
+            => _clearSaveMadeNow = ClearSave.Ensure(_store.State, _monitor, "win");
+
+        /// <summary>The player won and is looping on: the After the Win powers go on sale. Nothing happens
+        /// without a clear save, so no power can ever reach Year 2.</summary>
+        private bool UnlockAfterWinPowers()
+        {
+            ClearSave.Ensure(_store.State, _monitor, "looping on after a win");
+            bool wasOpen = _store.State.LoopedAfterWin;
+            bool open = AfterWinPowers.TryUnlock(_store.State);
+            if (!open) _monitor.Log("After the Win powers stay locked: there is no clear save yet.", LogLevel.Warn);
+            else if (!wasOpen) _monitor.Log("After the Win powers are now for sale in the JP shop.", LogLevel.Info);
+            return open;
+        }
 
         /// <summary>The Year 2 wall: one response, Loop again. ESC also selects the last (only)
         /// response, so there is no way past it on this version; quitting re-shows it next load.</summary>
@@ -39,6 +62,7 @@ namespace TheLongestYear.Loop
                 _store.State.VictoryAcknowledged = false;
                 _store.State.Year2WallArmed = false;
                 HandOverRetiredXpUpgrades("year 2 wall");
+                UnlockAfterWinPowers();
                 _store.Save();
                 // The upgrade menu and the books, then the reset. Resetting straight from here wiped
                 // the year's recipes and herd animals unbanked and left its JP unspent. No hold
@@ -60,8 +84,13 @@ namespace TheLongestYear.Loop
                 new StardewValley.Response("newLoop",     Strings.Get("dialog.ending.new-loop")),
                 new StardewValley.Response("keepPlaying", Strings.Get("dialog.ending.keep-playing")),
             };
-            string prompt = Strings.Get("dialog.ending.prompt",
-                new Dictionary<string, string> { ["loopline"] = WinSummary.LoopLine(Run.RunNumber) });
+            // A failed copy is said before the choice: looping on deletes this year's save.
+            bool copyFailed = string.IsNullOrEmpty(_store.State.ClearSaveName);
+            string loopLine = WinSummary.LoopLine(Run.RunNumber);
+            string prompt = copyFailed
+                ? Strings.Get("dialog.ending.prompt-not-kept", new Dictionary<string, string> { ["loopline"] = loopLine })
+                : Strings.Get(_clearSaveMadeNow ? "dialog.ending.prompt-kept" : "dialog.ending.prompt",
+                    new Dictionary<string, string> { ["loopline"] = loopLine });
             GameLocation loc = Game1.currentLocation ?? Game1.player?.currentLocation;
             if (loc == null)
             {
@@ -81,7 +110,9 @@ namespace TheLongestYear.Loop
                     // unbanked. The shrine already ran before this question; defer the rest a tick.
                     // Retired XP upgrades are handed over now that the loop is ending, and the
                     // shrine opens once more so the refund can be spent on Exp Boost.
-                    if (HandOverRetiredXpUpgrades("loop again after the win"))
+                    // The After the Win tab only opens with this answer, so the shop opens again for it.
+                    bool refunded = HandOverRetiredXpUpgrades("loop again after the win");
+                    if (UnlockAfterWinPowers() || refunded)
                         DeferShrineThenContinue(ContinueAfterResetSpend, focusRows: true);
                     else
                         DeferContinue(ContinueAfterResetSpend);

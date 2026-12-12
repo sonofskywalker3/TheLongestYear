@@ -255,6 +255,8 @@ namespace TheLongestYear
                 && TheLongestYear.Core.DejaVuRules.RepairStaleCaps(_meta.Run, (int)Game1.stats.DaysPlayed))
                 this.Monitor.Log("Deja-vu: cleared caps left over from an earlier loop.", LogLevel.Info);
             UpgradeChecker.HasUpgrade = id => _meta.State.HasUpgrade(id);
+            AfterWinLive.IsOn = id => AfterWinPowers.IsOn(_meta.State, id);
+            ClearSave.EnsureForKeepPlaying(_meta.State, this.Monitor);
             // Watering cans load before the upgrade check is wired, so they still hold vanilla's capacity.
             TheLongestYear.Loop.GearRefresh.OnSaveLoaded();
             _animalPowers.RefreshPets("save load");
@@ -374,6 +376,8 @@ namespace TheLongestYear
             TheLongestYear.Loop.WildcardDayService.NightRun = null;
             TheLongestYear.Loop.RockslidePatch.Forget();
             TheLongestYear.Loop.UpgradeChecker.HasUpgrade = null;
+            TheLongestYear.Loop.AfterWinLive.IsOn = null;
+            TheLongestYear.Loop.AfterWinLive.Changed = null;
             _animalPowers?.RefreshPets("title");
             TheLongestYear.Loop.BoostChecker.YearTwoSeedsActive = null;
             TheLongestYear.Loop.PastSeasonSpawnsService.BoostedOn = null;

@@ -113,7 +113,9 @@ namespace TheLongestYear.UI
         private readonly List<Row> _rows = new();
         private readonly RunState _run;
         private readonly Func<BoostId, int, BoostPurchase.Result> _buyBoost;
-        private readonly double _priceFactor;
+        private readonly double _difficultyPriceFactor;
+        /// <summary>Read live: Half Price can be switched on this very menu.</summary>
+        private double _priceFactor => AfterWinPowers.PriceFactor(_state, _difficultyPriceFactor);
         private readonly bool _showRestart;
         private readonly Action _requestRestart;
         private ClickableComponent _restartButton;
@@ -156,7 +158,7 @@ namespace TheLongestYear.UI
             // and only for the host (shrine goals live in the host's save data, like Boosts).
             _donations = donations;
             _showDonate = Context.IsMainPlayer && donations != null && donations.Goals.Count > 0;
-            _priceFactor = priceFactor;
+            _difficultyPriceFactor = priceFactor;
             _run = run;
             _buyBoost = buyBoost;
             // Read once at open: single-player time is paused while a menu is up, so nothing the

@@ -74,7 +74,7 @@ namespace TheLongestYear.Loop
             }
         }
 
-        private static void CopyDirectory(string sourceDir, string destDir)
+        internal static void CopyDirectory(string sourceDir, string destDir)
         {
             Directory.CreateDirectory(destDir);
             foreach (string file in Directory.GetFiles(sourceDir))

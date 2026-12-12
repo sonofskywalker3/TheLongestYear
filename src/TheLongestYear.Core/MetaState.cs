@@ -284,6 +284,17 @@ public sealed class MetaState
     /// update. Cleared, with VictoryAcknowledged, when the wall's Loop again runs.</summary>
     public bool Year2WallArmed { get; set; }
 
+    /// <summary>Folder name of this farm's clear save: the won run as it stood before the player chose to
+    /// loop again or keep playing, which Year 2 starts from. Empty until a win. Made once, never replaced.</summary>
+    public string ClearSaveName { get; set; } = "";
+
+    /// <summary>The player has won, has a clear save, and chose to loop on: the After the Win powers
+    /// are for sale (<see cref="AfterWinPowers.TryUnlock"/>).</summary>
+    public bool LoopedAfterWin { get; set; }
+
+    /// <summary>After the Win powers the player owns but has switched off.</summary>
+    public HashSet<string> SwitchedOffPowers { get; set; } = new();
+
     /// <summary>Reserved for the Year 2 update. Never set by this version.</summary>
     public bool Year2Started { get; set; }
 
@@ -411,9 +422,9 @@ public sealed class MetaState
     /// <summary>
     /// Current slot capacity of the Junimo Stash. Every save gets 4 slots from day 1
     /// (the Junimos bring the chest with them); each owned stash_N upgrade adds 4 more.
-    /// stash_1 / stash_2 / stash_3 → 8 / 12 / 16 slots total.
+    /// stash_1 to stash_5 → 8 / 12 / 16 / 20 / 24 slots total.
     /// </summary>
-    public int StashSlotCount => 4 + HighestKeptTier("stash_", 3) * 4;
+    public int StashSlotCount => 4 + HighestKeptTier("stash_", UpgradeCatalog.StashMaxTier) * 4;
 
     public bool HasUpgrade(string id) => OwnedUpgrades.Contains(id);
 
@@ -478,6 +489,7 @@ public sealed class MetaState
             "quest"   => CompletedQuestsEver.Contains(value, StringComparer.Ordinal),
             "mail"    => MailFlagsEverReceived.Contains(value, StringComparer.OrdinalIgnoreCase),
             // "season" = run number (CompletedResets), NOT the in-game calendar season.
+            "won"     => value == "looped" && LoopedAfterWin,
             "season"  => int.TryParse(value, out int threshold) && CompletedResets >= threshold,
             _ => false
         };

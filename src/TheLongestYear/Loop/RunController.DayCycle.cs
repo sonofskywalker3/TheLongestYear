@@ -55,6 +55,7 @@ namespace TheLongestYear.Loop
             if (_pendingChoice)
             {
                 _pendingChoice = false;
+                SetAsideClearSave();
                 TryOpenShrineThenContinue(ShowEndingChoice, focusRows: false);
                 return;
             }

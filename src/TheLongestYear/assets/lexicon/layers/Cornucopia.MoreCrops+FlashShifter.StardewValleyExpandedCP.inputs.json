@@ -1,0 +1,125 @@
+{
+  "UniqueId": "Cornucopia.MoreCrops+FlashShifter.StardewValleyExpandedCP",
+  "CheckedVersion": "",
+  "Notes": "Content that exists only with Cornucopia More Crops 1.7.0 and Stardew Valley Expanded 1.15.11 both installed. Added: Cornucopia's daily trigger actions spawn its Peppercorn (Spring and Summer), Raspberry (Summer) and Juniper Berries (Winter, Extended Crops Pack) groups on SVE maps when {{HasMod |contains=FlashShifter.StardewValleyExpandedCP}} holds, and one line of its Ube Seeds and Sugarcane triggers each names an SVE map ([CP] Cornucopia More Crops/data/forage.json: _Peppercorn_SVE at line 339, _Raspberry_SVE at 393, _JuniperBerries_SVE at 451, lines 310 and 544). | Each is a daily RANDOM roll per map (10% to 30%), so every route is Chance, as the Cornucopia layer writes the same groups on vanilla maps; a luck route moves no week, and no week ruling changes. The routes on Custom_ForestWest, Custom_AdventurerSummit and Custom_BlueMoonVineyard (each week 1 in the SVE layer) are written; Raspberry in Custom_Garden (an SVE YearTwoMaps map) and Sugarcane at Custom_FableReef (GingerIsland) are not year 1 and are left out, as the Cornucopia layer leaves its island rows out. | Removed (never optional, and read from the game data by the build, so it needs no hand route): with its SVE Compat Patch option on (default true), data/compat.json takes the cornucopia_shop_pierre tag off the Cucumber, Butternut Squash and Sweet Potato seeds and the Pear, Persimmon and Nectarine saplings and bans them and their crops from the Traveling Cart, so SVE's own versions are the ones sold; the Cucumber, Pear, Butternut Squash, Sweet Potato, Persimmon and Nectarine are also left out of the shipping collection. The Date Palm seed tiles in the Desert move to SVE's Desert layout (data/mapedits.json); the trees still stand from day 1. | Stardew Valley Expanded's own files never name Cornucopia.",
+  "ExtraSources": {
+    "(O)Cornucopia_Peppercorn": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_ForestWest"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_ForestWest, Spring/Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_AdventurerSummit"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_AdventurerSummit, Spring/Summer, 15% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_BlueMoonVineyard"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_BlueMoonVineyard, Spring/Summer, 10% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SVE)"
+      }
+    ],
+    "(O)Cornucopia_Raspberry": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_ForestWest"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_ForestWest, Summer, 30% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_AdventurerSummit"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_AdventurerSummit, Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_BlueMoonVineyard"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_BlueMoonVineyard, Summer, 15% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SVE)"
+      }
+    ],
+    "(O)Cornucopia_JuniperBerries": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_ForestWest"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_ForestWest, Winter, 30% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_AdventurerSummit"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_AdventurerSummit, Winter, 20% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SVE)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_BlueMoonVineyard"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_BlueMoonVineyard, Winter, 15% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SVE)"
+      }
+    ],
+    "(O)Cornucopia_UbeSeeds": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_BlueMoonVineyard"
+          ]
+        },
+        "Detail": "ube seed forage at Custom_BlueMoonVineyard, Winter, 15% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_UbeSeeds)"
+      }
+    ]
+  }
+}

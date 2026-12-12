@@ -1,0 +1,111 @@
+using System;
+using System.Linq;
+using Microsoft.Xna.Framework;
+using StardewModdingAPI;
+using StardewValley;
+using StardewValley.Objects;
+using StardewValley.TerrainFeatures;
+using TheLongestYear.Core;
+using TheLongestYear.Loop;
+
+namespace TheLongestYear
+{
+    public sealed partial class ModEntry
+    {
+        private const string AfterWinUsage = "afterwin state|probe|toggle <id>|forget (as a save that chose Keep playing before clear saves existed)";
+
+        /// <summary>Debug: read the After the Win state, flip a switch, or run each power through the game's
+        /// own code (a jar loaded, a crop harvested, a hit taken) and log what came of it.</summary>
+        private void FixCheckAfterWin(string[] args)
+        {
+            string mode = args.Length > 1 ? args[1] : "state";
+            MetaState meta = _meta.State;
+            if (mode == "toggle" && args.Length > 2)
+            {
+                bool on = AfterWinPowers.Toggle(meta, args[2]);
+                AfterWinLive.Changed?.Invoke(args[2]);
+                this.Monitor.Log($"tly_fixcheck afterwin: {args[2]} is now {(on ? "on" : "off")}.", LogLevel.Info);
+                return;
+            }
+            if (mode == "forget") { meta.ClearSaveName = ""; meta.VictoryAcknowledged = true; this.Monitor.Log("tly_fixcheck afterwin: the clear save record is dropped.", LogLevel.Info); return; }
+            if (mode == "probe") { ProbeAfterWin(); return; }
+
+            Farmer p = Game1.player;
+            string powers = string.Join(", ", AfterWinPowers.Rows().Where(r => meta.HasUpgrade(r.Id))
+                .Select(r => r.Id + (AfterWinPowers.IsOn(meta, r.Id) ? "" : " (off)")));
+            this.Monitor.Log($"tly_fixcheck afterwin state: clear save '{meta.ClearSaveName}', for sale {meta.LoopedAfterWin}, owned [{powers}].", LogLevel.Info);
+            this.Monitor.Log($"  gold {p.Money}, slots {p.MaxItems}, speed +{p.buffs.Speed}, luck {Game1.player.team.sharedDailyLuck.Value:0.00}, " +
+                $"cooking {p.cookingRecipes.Count()}, crafting {p.craftingRecipes.Count()}, JP {meta.JunimoPoints}", LogLevel.Info);
+            this.Monitor.Log("  hearts: " + string.Join(", ", p.friendshipData.Keys.Select(n => $"{n} {p.friendshipData[n].Points}")), LogLevel.Info);
+            this.Monitor.Log("  bag: " + string.Join(", ", p.Items.Select((i, n) => i == null ? null : $"{n}:{i.QualifiedItemId} x{i.Stack}").Where(s => s != null)), LogLevel.Info);
+        }
+
+        private void ProbeAfterWin()
+        {
+            const int jars = 40;
+            Farm farm = Game1.getFarm();
+            Farmer p = Game1.player;
+
+            int doubled = 0, longest = 0;
+            for (int i = 0; i < jars; i++)
+            {
+                var jar = ItemRegistry.Create<StardewValley.Object>("(BC)15");
+                jar.Location = farm;
+                jar.performObjectDropInAction(ItemRegistry.Create("(O)24"), false, p);
+                if (jar.heldObject.Value?.Stack > 1) doubled++;
+                longest = Math.Max(longest, jar.MinutesUntilReady);
+            }
+            this.Monitor.Log($"tly_fixcheck afterwin probe: {jars} preserves jars, {doubled} doubled, longest wait {longest} min " +
+                $"(minutes until morning {Utility.CalculateMinutesUntilMorning(Game1.timeOfDay)}).", LogLevel.Info);
+
+            var cask = new Cask(Vector2.Zero) { Location = farm };
+            cask.heldObject.Value = ItemRegistry.Create<StardewValley.Object>("(O)348");
+            cask.agingRate.Value = 1f;
+            cask.daysToMature.Value = cask.GetDaysForQuality(0);
+            cask.DayUpdate();
+            this.Monitor.Log($"  cask after one night: quality {cask.heldObject.Value.Quality}, {cask.MinutesUntilReady} min.", LogLevel.Info);
+
+            foreach (string seed in new[] { "472", "431", "485" })
+                ProbeCrop(farm, seed);
+
+            string seasons = string.Join(", ", new[] { "472", "480", "490", "499" }
+                .Select(s => $"{s}:{Crop.IsInSeason(farm, s)}"));
+            this.Monitor.Log($"  in season on the farm in {Game1.season} (parsnip, tomato, pumpkin, ancient): {seasons}; " +
+                $"in town: {Crop.IsInSeason(Game1.getLocationFromName("Town"), "490")}.", LogLevel.Info);
+
+            int health = p.health;
+            p.takeDamage(10, overrideParry: true, null);
+            int afterHit = p.health;
+            p.health = health;
+            p.temporarilyInvincible = false;
+            float stamina = p.Stamina;
+            p.Stamina -= 10f;
+            this.Monitor.Log($"  a hit for 10: health {health} -> {afterHit}. A 10 energy action: {stamina} -> {p.Stamina}.", LogLevel.Info);
+            p.Stamina = stamina;
+        }
+
+        private void ProbeCrop(Farm farm, string seed)
+        {
+            const int harvests = 20;
+            const int tileX = 0, tileY = 0;
+            int got = 0;
+            string product = null;
+            for (int i = 0; i < harvests; i++)
+            {
+                var dirt = new HoeDirt(0, farm) { Tile = new Vector2(tileX, tileY) };
+                dirt.crop = new Crop(seed, tileX, tileY, farm);
+                dirt.crop.growCompletely();
+                product = dirt.crop.indexOfHarvest.Value;
+                int bagBefore = InBag(product), groundBefore = Ground(farm, product);
+                dirt.crop.harvest(tileX, tileY, dirt);
+                got += InBag(product) - bagBefore + Ground(farm, product) - groundBefore;
+            }
+            var data = new Crop(seed, tileX, tileY, farm).GetData();
+            this.Monitor.Log($"  {harvests} harvests of {product}: {got} picked; crop data now min {data.HarvestMinStack} max {data.HarvestMaxStack}.", LogLevel.Info);
+
+            static int InBag(string id) => Game1.player.Items.CountId("(O)" + id);
+            static int Ground(Farm f, string id) => f.debris.Concat(Game1.currentLocation == f ? Enumerable.Empty<Debris>() : Game1.currentLocation.debris)
+                .Count(d => d.item?.ItemId == id || d.itemId.Value == "(O)" + id);
+        }
+    }
+}

@@ -115,6 +115,11 @@ are what the scripts do, and the reference for the inputs file you write between
 `uv run tools/layer-build.py <UniqueID A> <UniqueID B>` builds the combination of two supported mods
 (step 9): both enabled together, every variant either mod has, the check, and the moved answers.
 
+Neither script builds or deploys The Longest Year: they run whatever `Mods\TheLongestYear` holds, and the answers
+they write follow that build's rules. Build and deploy the checkout you mean first
+(`dotnet build src/TheLongestYear -c Release -p:EnableModZip=false`, with the game closed), and check the deployed
+DLL's time before trusting a run.
+
 Two more tools go with them:
 
 - `uv run tools/lexicon-moves.py` lists every stored answer that differs from the committed files.
@@ -359,7 +364,23 @@ Two more tools go with them:
    `tly_lexicon write <A>+<B>` on a base farm and on one that owns Pierre's year 2 line (the name's ids are
    sorted ordinally, whatever order they are given in), adds the Mixed Seeds pool pass or a door-upgrade pass
    when either mod's layer has one, checks the result after a restart and lists the answers that moved.
+   When one mod fills the pool and the pair loads Item Extensions anyway (Sunberry Village requires it), every
+   game with both holds the pool, so only the `+mixed_seed_pool` variants are written; a game with Item
+   Extensions' Mixed Seeds switch off would read `base` and compute.
+   The check is clean only when the answers are served, a fresh build differs in nothing, and no availability
+   answer was built at load: `tly_lexicon diff` ignores the availability inputs stamp, and the first write
+   after a rule change that moves catch rates stores a stale one. A check that is not clean writes again (up to
+   three rounds); a pass still not clean is a question in the report, and its answers are not to be committed.
    Each mod needs its own layer first. Run it again after either mod's layer changes.
+   A pair that loads a third supported mod through a required dependency (Sword and Sorcery requires East
+   Scarp, so Sword and Sorcery with anything but East Scarp is three mods) is refused: such a game is served
+   only from a file naming the whole set, which the script does not build yet.
+   `uv run tools/layer_combinations.py` audits every pair of the supported mods installed in the Mods folder:
+   what either mod's files do only beside the other (patches to data the lexicon reads, `{{HasMod}}` lines
+   such as a trigger action's condition), patches naming two other supported mods, and whether the pair has a
+   file. It writes `test-output/layer-combinations/audit.md`. It reads data files only, never a mod's C# code.
+   A pair with no combination content still needs a file for the set to be served as shipped: any installed
+   pair without one is "not mapped yet", and the whole set is computed (then cached).
    The start-up line still lists a pair with no file under "pairs not mapped yet".
    Content of the pair that the game data does not describe (one mod's spawn groups on the other's maps, a doorway
    between their maps) is written by hand in `<A>+<B>.inputs.json`, with `"UniqueId": "<A>+<B>"` (ids sorted) and the

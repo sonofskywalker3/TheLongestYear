@@ -1,0 +1,248 @@
+{
+  "UniqueId": "Cornucopia.MoreCrops+skellady.SBVCP",
+  "CheckedVersion": "",
+  "Notes": "Content that exists only with Cornucopia More Crops 1.7.0 and Sunberry Village 1.1.2 both installed: Cornucopia's daily trigger actions spawn its Peppercorn (Spring and Summer), Raspberry (Summer) and Juniper Berries (Winter, Extended Crops Pack) groups on Sunberry maps when {{HasMod |contains=skellady.SBVCP}} holds, and its Chicken of the Woods (Fall) and Shiitake (Spring and Fall) triggers have one Sunberry line each, in Custom_SBV_SecretCave ([CP] Cornucopia More Crops/data/forage.json: Cornucopia.MoreCrops_Peppercorn_SBV at line 363, _Raspberry_SBV at 419, _JuniperBerries_SBV at 476, and the HasMod lines 500 and 511 of _ChickenoftheWoods and _Shiitake). | Each is a SpaceCore spawn group triggered by a daily RANDOM roll per map (15% to 25%), so every route is Chance, written exactly as the Cornucopia layer writes the same groups on vanilla maps and the East Scarp combination on East Scarp maps; a luck route moves no week. The map weeks are the Sunberry layer's: every map here is week 1 except Custom_SBV_SecretForest2 (the Ancient Grove), held to week 4 by its MapWeeks. | No week ruling changes. Cornucopia's own rulings stand (Shiitake 4, Chicken of the Woods 8, Raspberry 8, Juniper Berries 13): they come from each bush's first dependable harvest, not from forage, and the same mod's luck forage on vanilla maps (Raspberry 25% a day in the Forest from week 5) does not move them either. Shiitake in the Secret Cave from week 1 is the one change a player could notice; it was asked of Jeff, and is built without it. | Sunberry Village's own files never name Cornucopia. Sunberry requires Item Extensions and Cornucopia fills its Mixed Seeds pool, so every game with both holds the pool and only the +mixed_seed_pool variants exist.",
+  "ExtraSources": {
+    "(O)Cornucopia_Peppercorn": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryRoad"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_SBV_SunberryRoad, Spring/Summer, 15% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_ForestShortcut"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_SBV_ForestShortcut, Spring/Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryForest"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_SBV_SunberryForest, Spring/Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryVillage"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_SBV_SunberryVillage, Spring/Summer, 15% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x56,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryMountain"
+          ]
+        },
+        "Detail": "peppercorn forage at Custom_SBV_SunberryMountain, Spring/Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Peppercorn_SBV)"
+      }
+    ],
+    "(O)Cornucopia_Raspberry": [
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryRoad"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SunberryRoad, Summer, 15% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_ForestShortcut"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_ForestShortcut, Summer, 25% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryForest"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SunberryForest, Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryVillage"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SunberryVillage, Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryMountain"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SunberryMountain, Summer, 20% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretForest2"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SecretForest2, Summer, 25% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=29x29,+0x27,=0x56",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretForest1"
+          ]
+        },
+        "Detail": "raspberry forage at Custom_SBV_SecretForest1, Summer, 25% a day (Cornucopia data/forage.json, Cornucopia.MoreCrops_Raspberry_SBV)"
+      }
+    ],
+    "(O)Cornucopia_JuniperBerries": [
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryRoad"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SunberryRoad, Winter, 15% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_ForestShortcut"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_ForestShortcut, Winter, 25% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryForest"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SunberryForest, Winter, 20% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryVillage"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SunberryVillage, Winter, 20% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SunberryMountain"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SunberryMountain, Winter, 20% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretForest2"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SecretForest2, Winter, 25% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "=85x85,+0x27",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretForest1"
+          ]
+        },
+        "Detail": "juniper berry forage at Custom_SBV_SecretForest1, Winter, 25% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_JuniperBerries_SBV)"
+      }
+    ],
+    "(O)Cornucopia_ChickenoftheWoods": [
+      {
+        "Kind": "Forage",
+        "Lands": "=57x57,+0x27,=0x28",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretCave"
+          ]
+        },
+        "Detail": "chicken of the woods forage at Custom_SBV_SecretCave, Fall, 25% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_ChickenoftheWoods)"
+      }
+    ],
+    "(O)Cornucopia_Shiitake": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x28,=57x29,+0x27,=0x28",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:Custom_SBV_SecretCave"
+          ]
+        },
+        "Detail": "shiitake forage at Custom_SBV_SecretCave, Spring/Fall, 20% a day, with the Extended Crops Pack (Cornucopia data/forage.json, Cornucopia.MoreCrops_Shiitake)"
+      }
+    ]
+  }
+}

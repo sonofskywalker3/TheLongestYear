@@ -27,7 +27,7 @@ namespace TheLongestYear
             "forage [location] | seed <location> <n> (places n spawned Daffodils) | spawn <location> <n> (runs spawnObjects n times) | " +
             "liab (selection, drawbacks, the Random Pairings drawback for the current week) | nextpick <theme> | " +
             "pairings on|off (in memory) | exhaust (marks every theme picked this month) | " +
-            "greenrain | rod | stashfill | meta | " +
+            "greenrain | rod | stashfill [stacks] | meta | " + AfterWinUsage + " | " +
             "weatherprobe add|check (a location weather entry of a non-public type, like Unlockable Bundles keeps mid-day; the next save must survive it)";
 
         private void CmdFixCheck(string command, string[] args)
@@ -65,8 +65,9 @@ namespace TheLongestYear
                     this.Monitor.Log($"tly_fixcheck: SelectedThemesThisMonth = [{string.Join(",", _meta.Run.SelectedThemesThisMonth)}].", LogLevel.Info);
                     break;
                 case "greenrain": FixCheckGreenRain(); break;
+                case "afterwin": FixCheckAfterWin(args); break;
                 case "rod": FixCheckRod(); break;
-                case "stashfill": FixCheckStashFill(); break;
+                case "stashfill": FixCheckStashFill(args.Length > 1 && int.TryParse(args[1], out int stacks) ? stacks : 12); break;
                 case "weatherprobe": FixCheckWeatherProbe(args.Length > 1 ? args[1] : "add"); break;
                 case "meta":
                     this.Monitor.Log($"tly_fixcheck: BackupDone={_meta.State.BackupDone}, CompletedResets={_meta.State.CompletedResets}, " +
@@ -147,18 +148,19 @@ namespace TheLongestYear
             this.Monitor.Log($"tly_fixcheck stash: {_meta.State.StashItems.Count} record(s) in the stash data.", LogLevel.Info);
         }
 
-        private void FixCheckStashFill()
+        private void FixCheckStashFill(int stacks)
         {
             string[] ids = { "(O)388", "(O)390", "(O)382", "(O)378", "(O)380", "(O)384", "(O)330", "(O)771", "(O)767", "(O)766", "(O)92", "(O)709" };
             int stored = 0;
-            foreach (string id in ids)
+            // Past the list, the same items one quality higher, so no stack merges into another.
+            for (int i = 0; i < stacks; i++)
             {
-                Item left = _stashService?.TryDeposit(ItemRegistry.Create(id, 5));
+                Item left = _stashService?.TryDeposit(ItemRegistry.Create(ids[i % ids.Length], 5, quality: i / ids.Length));
                 if (left == null) stored++;
                 else break;
             }
             _stashService?.BankToMeta();
-            this.Monitor.Log($"tly_fixcheck stashfill: {stored} stack(s) deposited; stash data now {_meta.State.StashItems.Count} record(s).", LogLevel.Info);
+            this.Monitor.Log($"tly_fixcheck stashfill: {stored} of {stacks} stack(s) deposited; stash data now {_meta.State.StashItems.Count} record(s).", LogLevel.Info);
         }
 
         /// <summary>Plants grown oaks on open Farm tiles near the player and chops each with an

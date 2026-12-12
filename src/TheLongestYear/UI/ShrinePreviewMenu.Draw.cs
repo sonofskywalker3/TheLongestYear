@@ -127,6 +127,21 @@ namespace TheLongestYear.UI
                 case RowKind.FocusText:
                     DrawFocusRow(b, row, rowY);
                     break;
+                case RowKind.Upgrade when HasSwitch(row):
+                {
+                    bool on = AfterWinPowers.IsOn(_state, row.Def.Id);
+                    Utility.drawTextWithShadow(b, row.Def.DisplayName, Game1.smallFont,
+                        new Vector2(_listX + 24, rowY + 6), on ? OwnedGreen : LockedGray);
+                    Rectangle box = BoostButtonBounds(rowY);
+                    IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9),
+                        box.X, box.Y, box.Width, box.Height, on ? Color.White : Color.LightGray, 4f, drawShadow: false);
+                    string state = SwitchLabel(row);
+                    Vector2 stateSize = Game1.smallFont.MeasureString(state);
+                    Utility.drawTextWithShadow(b, state, Game1.smallFont,
+                        new Vector2(box.X + (box.Width - stateSize.X) / 2f, box.Y + (box.Height - stateSize.Y) / 2f),
+                        Game1.textColor);
+                    break;
+                }
                 case RowKind.Upgrade when row.IsOwned:
                 {
                     Utility.drawTextWithShadow(b, row.Def.DisplayName, Game1.smallFont,

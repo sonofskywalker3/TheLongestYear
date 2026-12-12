@@ -215,7 +215,7 @@ def finish_scene() -> bool:
 
 def new_farm() -> None:
     before = {p.name for p in lb.SAVES_DIR.iterdir() if p.is_dir()}
-    lb.run("tly_newgame standard skipintro layersession", lb.RUN_READY_PATTERN, lb.LOAD_TIMEOUT)
+    lb.run("tly_newgame standard skipintro ZZZLayerSession", lb.RUN_READY_PATTERN, lb.LOAD_TIMEOUT)
     time.sleep(SETTLE_SECONDS)
     finish_scene()
     # The save folder appears with the first night; until then the farm exists only in memory.

@@ -23,7 +23,23 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.69
+## What's New in 1.2.70
+
+**If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
+
+**New: your winning year is kept for Year 2.** When you win, the mod copies your save before you spend any JP or choose between Loop again and Keep playing. Nothing you do afterwards changes that copy. If you already won and chose Keep playing, the copy is made the next time you load that farm. The copies are in TheLongestYear/ClearSaves, beside your Saves folder. Please leave them there.
+
+**New: After the Win.** Win, choose Loop again, and the JP shop gets a new tab with 14 upgrades that would be far too strong for a normal run: Double JP, Half Price, Keep All Hearts, Keep Your Gold, Keep Every Recipe, Keep Your Backpack, Double Output, Overnight Machines, Evergreen, Giant's Harvest, Tireless, Untouchable, Lucky Every Day and Fleet Foot. You won, now go crazy. Each one you own can be switched on or off on the Active tab of the Junimo shrine. None of it carries into Year 2.
+
+**New: Junimo Stash IV and V.** The stash now goes up to 20 slots for 2,100 JP and 24 slots for 2,975 JP. Thanks to mjlol73.
+
+**New: three more mods are supported.** Yet Another Cooking Skill (Cooking Skill Redux), Apex Mastery and Visit Mount Vapius. The Longest Year knows what each one adds and when it can first be had in a year.
+
+**Changed: supported mods work better together.** Some mods add extra items, shop stock or forage only when another mod is installed too. Those extras now count for Cornucopia More Crops with Stardew Valley Expanded, Sunberry Village or Visit Mount Vapius, for Visit Mount Vapius with Archaeology Skill or Sunberry Village, and for Archaeology Skill with Yet Another Cooking Skill.
+
+**Fixed: the last slot of Junimo Stash III was drawn over your backpack.** The 16th slot sat below the chest, on top of your own items. The stash is now always drawn in full rows.
+
+## 1.2.69
 
 **New: shoulder buttons switch tabs at the Junimo shrine.** On the shrine on your farm, LB and RB on a controller move between the tabs. Thanks to mjlol73.
 
@@ -397,7 +413,7 @@ Older changes: see the [changelog](https://github.com/sonofskywalker3/TheLongest
 - **A story.** Play it to find out.
 - **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers — the cart carries **one item** per visit until you unlock more stalls with the **Cart Stall** upgrades (and Cart Whisperer previews what's coming). Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item: Garlic, Red Cabbage or Artichoke Seeds, Ginger Island crops and fish, Mr. Qi's goods, and the like.
 - **The town half-remembers.** Villagers you have spent a lot of time with across loops occasionally say something uncanny. From the second loop, festivals stir it up too. At most festivals one villager half-remembers something you did there in an earlier loop: the egg hunt you won, the dance you shared, what you put in the soup. Talk to people to find out who. Win the egg hunt and someone will bring it up at the next Egg Festival, and everyone you have danced with may remember it when you ask again. No gameplay effect, and it never explains itself. Toggle in Features.
-- **Break the loop.** Finish the Center in a year and the year ends the next morning. Then loop again or keep playing to the end of the year.
+- **Break the loop.** Finish the Center in a year and the year ends the next morning. Then loop again or keep playing to the end of the year. Loop again and the JP shop sells 14 After the Win upgrades that would be far too strong for a normal run.
 
 ---
 
@@ -425,6 +441,9 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 - Bog's Monster Mash
 - Cleaner Sewer
 - Archaeology Skill
+- Yet Another Cooking Skill (Cooking Skill Redux)
+- Apex Mastery
+- Visit Mount Vapius
 
 It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
 
@@ -456,7 +475,7 @@ Mods not on this list still load, but The Longest Year doesn't account for them:
 - **JP Boosts.** The Junimo statue on the farm sells this-loop edges for JP any day (weather, luck, a free late night, stacking bonuses, a temporary skill level, an elevator stop) and shows what is running on its Active tab.
 - **Carryover surfaces on the farm.** A **Cookbook** (kitchen) and **Craftbook** (table) let you bank recipes to keep; a **Junimo Stash** chest preserves a few items across resets.
 - **Restarting.** Want a fresh loop before the season runs out? The Junimo Shrine's **Restart the year** button ends the day and runs a Fail night without the Junimo scene: keep or reshuffle your bundles, spend JP, bank recipes, and wake on Spring 1. It counts as a loop, and it works after Keep playing too.
-- **Winning.** Restore the entire Community Center within a year to break the loop. The year ends the next morning; then loop again or keep playing to the end of the year.
+- **Winning.** Restore the entire Community Center within a year to break the loop. The year ends the next morning; then loop again or keep playing to the end of the year. Your winning year is copied first, and Year 2 will start from that copy. Loop again and the JP shop opens its After the Win tab.
 
 ---
 

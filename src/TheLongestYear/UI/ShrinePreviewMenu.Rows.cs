@@ -119,7 +119,7 @@ namespace TheLongestYear.UI
                     _rows.Add(new Row
                     {
                         Kind = RowKind.Upgrade, Def = def, IsOwned = true,
-                        Tooltip = Strings.Get("menu.shrine-preview.tooltip-owned",
+                        Tooltip = Strings.Get(cat == UpgradeCategory.AfterWin ? "menu.shrine-preview.tooltip-switch" : "menu.shrine-preview.tooltip-owned",
                             new Dictionary<string, string> { ["description"] = def.Description + Ladder(def) }),
                     });
             }
@@ -298,6 +298,23 @@ namespace TheLongestYear.UI
         /// <summary>The Crash Course parent row is a label; its five sub-rows carry the buttons.</summary>
         private static bool HasButton(Row row) => row.Kind == RowKind.Boost
             && (row.Boost.Id != BoostId.CrashCourse || row.Skill >= 0);
+
+        /// <summary>An owned After the Win power: its row has an On / Off button.</summary>
+        private static bool HasSwitch(Row row) => row.Kind == RowKind.Upgrade && row.IsOwned
+            && row.Def.Category == UpgradeCategory.AfterWin && Context.IsMainPlayer;
+
+        private string SwitchLabel(Row row)
+        {
+            bool on = AfterWinPowers.IsOn(_state, row.Def.Id);
+            return Strings.Get(on ? "shrine.active.on" : "shrine.active.off");
+        }
+
+        private void FlipSwitch(Row row)
+        {
+            AfterWinPowers.Toggle(_state, row.Def.Id);
+            Game1.playSound("drumkit6");
+            AfterWinLive.Changed?.Invoke(row.Def.Id);
+        }
 
         private Rectangle BoostButtonBounds(int rowY)
             => new(_listX + _listWidth - 64 - BoostButtonWidth, rowY + 4, BoostButtonWidth, BoostButtonHeight);
