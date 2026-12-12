@@ -67,31 +67,16 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 - **Seasonal time-loop.** Each season has a donation minimum. Miss it and the year unwinds to Spring 1.
 - **Junimo Points.** Donations earn JP — scaled by rarity and by how late in the year you give. JP banks across loops.
-- **Junimo Upgrades.** Spend JP on upgrades that let you hold on to some of what you gained: skill levels, tool tiers (the trash can too), recipes, buildings, a kept pet, the power books you have read, your wallet items and Stardrops, the Junimos' own gifts (greenhouse, quarry bridge, boulder, minecarts, bus), Pierre selling his year-two seeds in year one, and more.
+- **Junimo Upgrades.** Spend JP on upgrades that let you hold on to some of what you gained: skill levels, tools, recipes, buildings, a pet and more. Others help you level up faster.
 - **Focus cards.** At the start of each loop, pick one card from each of three hands: tools, buildings and knacks. Buy a picked card with JP any time that year, the Junimos deliver it, and you keep it for later loops.
-- **Animal powers.** The upgrade menu's **Animals** tab sells permanent animal upgrades. None of them makes a bundle ask for more. Your animal keeps (Keep Horse, Keep Pet, Keep Coop, Keep Barn, Keep Silo, the Start with animals and the Herd Book) live on the same tab.
-  - **Morning Rounds:** every animal on your farm gets petted each morning, like an Auto-Petter.
-  - **Warm Welcome I, II and III:** new animals arrive with 1, 2 or 3 hearts. Animals coming back from the Herd Book keep their own hearts.
-  - **Quick Growth:** a baby animal grows up after its first night with food.
-  - **Fast Hatch:** eggs in an incubator hatch in half the time.
-  - **Growing Herd:** cows, goats, sheep and pigs give birth about four times as often. Shows up once you've had a Big Barn.
-  - **Snug Barn:** your animals stay happy on rainy and Winter days they spend indoors.
-  - **Busy Coop:** ducks lay every day and rabbits every 2 days.
-  - **Busy Barn:** goats and sheep produce every day.
-  - **Molting Season:** ducks have an extra 25% chance to leave a Duck Feather instead of an egg. Shows up once you've owned a duck.
-  - **Lucky Rabbits:** rabbits always leave a Rabbit's Foot instead of Wool. Shows up once you've owned a rabbit.
-  - **Truffle Hog:** each truffle a pig digs up has a 25% chance to be two. Shows up once you've owned a pig.
-  - **Swift Horse:** your horse runs about 10% faster. Needs Keep Horse.
-  - **Horse Flute:** start every loop with a Horse Flute. Needs Keep Horse.
-  - **Loyal Pet:** your pet brings presents twice as often, starting at 3 hearts instead of 5.
-- **Gear.** The upgrade menu's **Gear** tab has nine chains that give your tools and weapons the effect of a Forge enchantment, no Volcano needed: faster swings, cheaper energy, harder hits, wider charges, a bigger watering can, a steadier fishing line, and weapon damage, speed and defense. Gear that already has the real enchantment gets the better of the two, never both.
-- **Exp Boost.** Exp Boost I to V in the Efficiency tab boosts all five skills at once, up to +150%. Mastery Boost I and II give +50% and double Mastery experience.
-- **JP Boosts.** The Junimo statue on your farm sells this-loop edges for JP: tomorrow's rain or a lucky day, a free late night, stacking forage/fish/crop/mine/drop chances, a faster walk, a season of cheaper shops, faster friendships, extra energy, a skill level on the spot, an elevator stop you have not earned yet, or a week of a past season's fish and forage. An Active tab shows what is running and a Plan tab shows what each keep still needs.
+- **Animal powers.** The upgrade menu's **Animals** tab sells permanent upgrades for your animals, and ways to bring them back next loop. None of them makes a bundle ask for more.
+- **Gear.** The upgrade menu's **Gear** tab gives your tools and weapons the effects of Forge enchantments, no Volcano needed. Gear that already has the real enchantment gets the better of the two, never both.
+- **JP Boosts.** The Junimo statue on your farm sells boosts for JP that last for this loop or less. An Active tab shows what is running and a Plan tab shows what each keep still needs.
 - **Weekly themes.** Each week, pick one of two themes (Foraging, Farming, Fishing, Mining, Mixed, Spelunking, Artisan, Kitchen) for a bonus and a paired liability. Goals follow the season gate and the weekly bonus is paid per goal. One goal on a theme card can carry an x2 badge: every item you donate to it earns twice the usual JP.
 - **Randomizer.** An optional settings section that adds chance to the weekly themes, goals, bundle rewards and the cart. Everything in it starts off.
 - **Carryover surfaces.** A **Bundle Log** that tracks each season's goals (a tab on the Collections page, so you can check it from anywhere), a Cookbook and Craftbook to bank recipes, a **Herd Book** that brings your registered animals back with their hearts, and a Junimo Stash chest that survives resets.
 - **A story.** Play it to find out.
-- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers — the cart carries **one item** per visit until you unlock more stalls with the **Cart Stall** upgrades (and Cart Whisperer previews what's coming). Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item: Garlic, Red Cabbage or Artichoke Seeds, Ginger Island crops and fish, Mr. Qi's goods, and the like.
+- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers — the cart carries **one item** per visit until you unlock more stalls with JP. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item.
 - **The town half-remembers.** Villagers you have spent a lot of time with across loops occasionally say something uncanny. From the second loop, festivals stir it up too. At most festivals one villager half-remembers something you did there in an earlier loop: the egg hunt you won, the dance you shared, what you put in the soup. Talk to people to find out who. Win the egg hunt and someone will bring it up at the next Egg Festival, and everyone you have danced with may remember it when you ask again. No gameplay effect, and it never explains itself. Toggle in Features.
 - **Break the loop.** Finish the Center in a year and the year ends the next morning. Then loop again or keep playing to the end of the year. Loop again and the JP shop sells 14 After the Win upgrades that would be far too strong for a normal run.
 
