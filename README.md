@@ -77,7 +77,6 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 - **Carryover surfaces.** A **Bundle Log** that tracks each season's goals (a tab on the Collections page, so you can check it from anywhere), a Cookbook and Craftbook to bank recipes, a **Herd Book** that brings your registered animals back with their hearts, and a Junimo Stash chest that survives resets.
 - **A story.** Play it to find out.
 - **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers — the cart carries **one item** per visit until you unlock more stalls with JP. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item.
-- **The town half-remembers.** Villagers you have spent a lot of time with across loops occasionally say something uncanny. From the second loop, festivals stir it up too. At most festivals one villager half-remembers something you did there in an earlier loop: the egg hunt you won, the dance you shared, what you put in the soup. Talk to people to find out who. Win the egg hunt and someone will bring it up at the next Egg Festival, and everyone you have danced with may remember it when you ask again. No gameplay effect, and it never explains itself. Toggle in Features.
 - **Break the loop.** Finish the Center in a year and the year ends the next morning. Then loop again or keep playing to the end of the year. Loop again and the JP shop sells 14 After the Win upgrades that would be far too strong for a normal run.
 
 ---
