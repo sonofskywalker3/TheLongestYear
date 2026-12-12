@@ -8,8 +8,6 @@ A roguelite time-loop for Stardew Valley (PC).
 
 **The Longest Year** turns Stardew Valley's first year into a roguelite loop. Each season asks you to give back enough of the land's bounty to the old Community Center hall. Fall short by a season's end and the Junimos turn time back to Spring 1 — the world resets, but the strength you've earned (and the power your offerings bank) can carry forward. Restore the whole Center inside one year to break the loop for good.
 
-**Version 1.1.** The full first year, story and all. Bug reports and balance feedback are still very welcome; see [Giving feedback](#giving-feedback) below.
-
 ---
 
 ## See it played
@@ -73,11 +71,11 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 - **Animal powers.** The JP shop's **Animals** tab sells permanent upgrades for your animals, and ways to bring them back next loop. None of them makes a bundle ask for more.
 - **Gear.** The JP shop's **Gear** tab gives your tools and weapons the effects of Forge enchantments, no Volcano needed. Gear that already has the real enchantment gets the better of the two, never both.
 - **Keeping Book and Junimo Stash.** The **Keeping Book** banks recipes and brings your registered animals back with their hearts. The **Junimo Stash** is a chest that keeps a few items through the rewind.
-- **Focus cards.** At the start of each loop, pick one card from each of three hands: tools, buildings and knacks. Buy a picked card with JP from the Focus tab of the Junimo shrine on your farm, any time that year. The Junimos deliver it then and there, and you keep it for later loops. A card you don't buy stays in the JP shop at the end of the year.
+- **Focus cards.** At the start of each loop, pick one card from each of three hands: tools, buildings and knacks. Buy a picked card with JP from the Focus tab of the Junimo shrine on your farm, any time that year. The Junimos deliver it right away (house upgrades are ready the next morning), and you keep it for later loops. A card you don't buy stays in the JP shop at the end of the year.
 - **JP Boosts.** The Junimo shrine on your farm sells boosts for JP that last for this loop or less. Its Active tab shows what is running, and its Plan tab shows what each keep still needs.
-- **Restart the year.** Want a fresh loop before the season runs out? This button on the Junimo shrine ends the day and runs a Fail night without the Junimo scene: keep or reshuffle your bundles, spend JP, and wake on Spring 1. It counts as a loop, and it works after Keep playing too.
-- **Winning.** Restore the entire Community Center within a year to break the loop. The year ends the next morning, and then you loop again or keep playing to the end of the year. Your winning year is copied first, and Year 2 will start from that copy. Loop again and the JP shop opens its After the Win tab, with 14 upgrades that would be far too strong for a normal run.
-- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers, so the cart carries **one item** per visit until you unlock more stalls with JP. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item.
+- **Restart the year.** Want a fresh loop before the season runs out? This button on the Junimo shrine runs a Fail night without the Junimo scene: keep or reshuffle your bundles, spend JP, then the day ends and you wake on Spring 1. It counts as a loop, and it works after Keep playing too. It's hidden on day 28, when the season is decided anyway.
+- **Winning.** Restore the entire Community Center within a year to break the loop. The ending plays the next morning. Then you spend JP and choose: loop again, or keep playing to the end of the year. Your winning year is copied first, and Year 2 will start from that copy. Loop again and the JP shop opens its After the Win tab, with 14 upgrades that would be far too strong for a normal run.
+- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers, so the cart carries **one item** per visit until you unlock more stalls with JP. Each visit has a 1 in 10 chance that one slot holds a Year 2 item. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`.
 - **Randomizer.** An optional settings section that adds chance to the weekly themes, goals, bundle rewards and the cart. Everything in it starts off.
 - **A story.** A new game starts with the mod's own opening, which explains the loop. Play it to find out the rest.
 
@@ -113,7 +111,7 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 
 It also works with Cart Catalog, Stardew Access (screen reader), Generic Mod Config Menu, and Custom or Challenging Community Center Bundles.
 
-Mods not on this list still load, but The Longest Year doesn't account for them: their items are never asked for, and what they change can make some asks easier or harder than intended. Want one added? Ask on the posts tab.
+Mods not on this list still load, but The Longest Year doesn't account for them: TLY Custom bundles never ask for their items, and what they change can make some asks easier or harder than intended. Want one added? Ask on the posts tab.
 
 ---
 
@@ -122,7 +120,7 @@ Mods not on this list still load, but The Longest Year doesn't account for them:
 1. Install [SMAPI](https://smapi.io/) (4.0.0+).
 2. Download the latest `TheLongestYear` release and unzip it into your `Stardew Valley/Mods` folder, so you have `Mods/TheLongestYear/TheLongestYear.dll`.
 3. Launch the game through SMAPI.
-4. **Start a new game** on any farm type. Leave **Skip intro** off the first time: the mod's own opening plays in place of the vanilla one and explains the loop. Tick it on later farms to go straight to the theme picker.
+4. **Start a new game** on any farm type. Leave **Skip intro** off the first time: the mod's own opening plays in place of the vanilla one and explains the loop. Tick it on later farms to go straight to picking your focus cards and first theme.
 5. **Community Center Bundles** under **New → Advanced Options** defaults to **TLY Custom**: every loop rolls a fresh board from the vanilla + remix pools plus the mod's own authored bundles, using vanilla items only unless you turn on Allow mod items in custom bundles. Prefer the game's own board (or another bundle mod's)? Pick **Normal** or **Remixed** there instead. The mod keeps that board and re-rolls it the same way on every reset. With other mods installed, those bundles may not reshuffle each loop and may ask for items you can't get. (You can change this later: `Bundle source` in GMCM switches an existing save between all three, applying at its next loop.)
 
    ![New game → Advanced Options → Community Center Bundles showing TLY Custom](docs/images/advanced-options-tly-custom.png)
@@ -139,7 +137,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 
 **What the bundles ask for**
 
-- **Stack size.** How many of an item a slot asks for, as a share of what a week of going after it actually yields: Easy 10 to 30%, Normal 20 to 50%, Hard 50 to 65%, Extreme 65 to 80%, and never above 80%. Fish, forage, crops, crab pots, monster drops, the mines, animals and machines each have their own yield behind that number, and a yield is capped at one stack of 99 (Slime, Bat Wings and the like), so an Extreme ask of 80 is a stack, not a share. Artifacts stay at one. Money bundles are never affected.
+- **Stack size.** How many of an item a slot asks for, as a share of what a week of going after it actually yields: Easy 10 to 30%, Normal 20 to 50%, Hard 50 to 65%, Extreme 65 to 80%, and never above 80%. Fish, forage, crops, crab pots, monster drops, the mines, animals and machines each have their own yield behind that number, and a yield is capped at one stack of 99 (Slime, Bat Wings and the like), so an Extreme ask of 80 is a stack, not a share. One-offs like books and artifacts stay at one. Money bundles are never affected.
 - **Once-per-loop items ask for one.** On by default. The five legendary fish, the two books hidden around town and the Golden Pumpkin can only be had once in a loop, so a bundle never asks for more than one of them whatever Stack size says. Off, they scale like everything else. Takes effect at the next reset.
 - **Quality asks.** How often a slot wants a silver or gold star. Items the game never gives a star to are still never asked for at quality, at any step.
 - **Required slots.** How many of a bundle's shown items you must actually donate. Hard asks for one more, Easy one fewer, Extreme asks for all of them.
@@ -149,7 +147,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 **What you carry between loops**
 
 - **Junimo Points earned.** Scales every JP award, so progress across loops is faster or slower. The season ramp keeps its shape, so late-season donating is still worth the most.
-- **Upgrade prices.** Scales what upgrades cost in the upgrade menu.
+- **Upgrade prices.** Scales what upgrades cost in the JP shop.
 - **Starting gold.** Scales the `StartingMoney` value rather than replacing it. Extreme starts you with nothing.
 - **Starting cart slots.** How many items the Traveling Cart offers before you buy any Cart Stall upgrade. On Hard and Extreme the cart is empty until you buy Cart Stall II.
 - **Hold prices.** Scales the JP price of keeping your board on a Fail night. The first hold stays free at every step.
@@ -180,7 +178,7 @@ Like the difficulty dials, a switch applies at your **next loop**, not straight 
 
 ## Configuration
 
-The **Features** section of the settings menu turns individual parts of the mod off or tunes them, and changes there apply straight away:
+The **Features** section of the settings menu turns individual parts of the mod off or tunes them, and most changes there apply straight away. Starting gold applies from your next loop, and Gil's Trophies gear slots from your next board:
 
 ![The Features section of the settings menu](docs/images/settings-features.png)
 
@@ -190,7 +188,7 @@ All knobs live in `Mods/TheLongestYear/config.json` (created on first run). The 
 - `Jp.SeasonMultipliers` (default `[1.0, 1.5, 2.5, 4.0]`): Per-season JP multiplier (Spring→Winter)
 - `Jp.BundleCompletionBonus` / `RoomCompletionBonus` / `WeeklyQuestCompletionBonus` (default 15 / 60 / 30): Bonus JP for milestones (×season multiplier)
 - `StartingMoney` (default 500): Gold at the start of each loop
-- `BundleQuotas` (default per-bundle): How much each percentage-bundle asks for
+- `BundleQuotas` (default empty): Your own season minimums for a bundle that only needs some of its items, as four running totals (Spring, Summer, Fall, Winter). Empty lets the mod work them out from the bundle's items
 - `StashTileX/Y` (default `0,0`, auto): Where the Junimo Stash chest is placed (`0,0` = auto-pick near the farmhouse). The Keeping Book (Cookbook, Craftbook and Herd Book) is placeable furniture you can put anywhere.
 - `LimitTravelingCartStock` (default `true`): Cap the Traveling Cart to the stalls unlocked by the Cart Stall upgrades (one item until Cart Stall II). `false` = full vanilla cart
 - `BundleSource` (default `Engine`): One setting, three values: `Engine` (the mod's own board every loop, the new-game **TLY Custom** choice), `Normal` or `Remixed` (the game's own board of that kind, or another bundle mod's, re-rolled the same way each loop). Only the default a new game starts on: each save keeps its own choice, which the in-game settings menu changes, and it takes effect at the next loop. See [Switching bundle source later](#switching-bundle-source-later)
@@ -213,7 +211,7 @@ That is the mod, working as intended. His scene plays once per playthrough; from
 
 **The Traveling Cart only has one item.**
 
-Also intended. Joja is squeezing the merchant's suppliers, and the Cart Stall upgrades in the upgrade menu add slots back. If you would rather have the full cart, turn off LimitTravelingCartStock in the config.
+Also intended. Joja is squeezing the merchant's suppliers, and the Cart Stall upgrades in the JP shop add slots back. If you would rather have the full cart, turn off LimitTravelingCartStock in the config.
 
 **I did the Egg Hunt and now Lewis will not let me do it again today.**
 
@@ -231,13 +229,13 @@ Fixed in 0.14.0. Finishing a bundle that only needs some of its listed items use
 
 Intended. The gift keeps the bus and the desert open from day 1; the Vault bundles are still part of restoring the Center, still have to be paid, and still earn JP. Completing them again does not replay the repair scene. Every Gift of the Junimos works this way.
 
-**The skill level I bought at the statue was gone after the rewind.**
+**The skill level I bought at the Junimo shrine was gone after the rewind.**
 
 Intended. Crash Course levels are temporary: they last the loop, never reach level 10, and cannot be kept. Only levels you earn open the Keep Level rows on a Fail night.
 
 **Elevator Pass says "Enter the mine first", or a weather boost says "Not now".**
 
-Both intended. The pass extends the elevator from wherever it already reaches, so it needs one trip into the mine first. Rain Dance and Storm Call are refused on day 28 and the day before a festival, because the game forces sunshine on those mornings and the JP would be wasted.
+Both intended. The pass extends the elevator from wherever it already reaches, so it needs one trip into the mine first. Rain Dance and Storm Call are refused on day 28, the day before a festival and the day before green rain, because the game sets the weather on those mornings and the JP would be wasted. Storm Call is also refused all Winter.
 
 **My enchanted sword lost its enchantments in the Junimo Stash.**
 
@@ -253,7 +251,7 @@ Anything not on this list, please do report - the bugs tab on Nexus is read.
 - **Mods not on the supported list are not accounted for.** TLY Custom boards ask only for vanilla items unless you turn on Allow mod items in custom bundles (off on new games; saves from before 0.19.4 start with it on), so by default other mods' items are left out and the balance holds. Normal or Remixed with other mods (including other bundle mods) is allowed, but the bundles may not reshuffle each loop and may ask for items you can't get. If something goes wrong with a specific mod, report it and I will take a look.
 - **Farm types are balanced as a set, not individually.** The bundle asks are sized from Standard farm yields. Each other type trades one thing for another (Riverland and Beach: more fish, less field; Forest: more forage; Hilltop: more ore; Wilderness: more monsters; Meadowlands: easier animals), so the year is a little easier in some bundles and a little harder in others. Beach farm's no-sprinklers rule makes its crop bundles a real step harder. Custom farm maps that replace a vanilla slot load fine but are untested for balance.
 - **Start on a new save.** A run can only begin from a new game; other saves load normally and are left untouched.
-- Multiplayer is untested.
+- Multiplayer isn't supported yet.
 
 ---
 
@@ -264,7 +262,7 @@ What helps most right now:
 1. **Difficulty**: do the seasonal minimums feel fair? Too punishing, too easy? Which season wall hit hardest?
 2. **Pricing**: are JP earnings and upgrade costs well-balanced? What did you save for first, and did it feel worth it?
 3. **Pacing**: how many loops before the run "clicked"? Did the carryover make later loops feel meaningfully stronger?
-4. **Bugs / crashes**: include your `SMAPI-latest.txt` (`Stardew Valley/ErrorLogs/`).
+4. **Bugs / crashes**: include your `SMAPI-latest.txt` (on Windows it's in `%appdata%\StardewValley\ErrorLogs`, or upload it at [smapi.io/log](https://smapi.io/log) and share the link).
 
 ---
 
