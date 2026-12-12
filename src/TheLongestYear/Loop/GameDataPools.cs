@@ -124,10 +124,10 @@ namespace TheLongestYear.Loop
                     if (loc == null) continue;
                     locationSeasons[kv.Key] = SeasonSourceFor(kv.Key);
                     // A row gated to year 2 or later never spawns in a loop (YearOneCondition).
-                    foreach (SpawnForageData f in (loc.Forage ?? new List<SpawnForageData>()).Where(r => !PastSeasonSpawn.IsCopy(r?.Id) && YearOneCondition.Allows(r?.Condition, closedRules)))
+                    foreach (SpawnForageData f in (loc.Forage ?? new List<SpawnForageData>()).Where(r => !PastSeasonSpawn.IsCopy(r?.Id) && YearOneCondition.Allows(r?.Condition, closedRules, KnownData.ClosedQueries)))
                         foreach (string id in OfferedObjectIds(f.ItemId, f.RandomItemId, f.PerItemCondition))
                             forage.Add(new RawSpawnEntry(id, MapSeason(f.Season), f.Condition, kv.Key));
-                    foreach (SpawnFishData f in (loc.Fish ?? new List<SpawnFishData>()).Where(r => !PastSeasonSpawn.IsCopy(r?.Id) && YearOneCondition.Allows(r?.Condition, closedRules)))
+                    foreach (SpawnFishData f in (loc.Fish ?? new List<SpawnFishData>()).Where(r => !PastSeasonSpawn.IsCopy(r?.Id) && YearOneCondition.Allows(r?.Condition, closedRules, KnownData.ClosedQueries)))
                     {
                         // How deep the water gets where this row bites decides whether its fish can carry a star.
                         int? depth = FishCatchSpots.MaxClearWater(kv.Key, f, _monitor);
@@ -200,7 +200,7 @@ namespace TheLongestYear.Loop
                         if (entry == null || string.IsNullOrEmpty(entry.ItemId)) continue;
                         // Read the line the way the game does (item queries, RandomItemId,
                         // PerItemCondition), and keep a year-2 line as a known but closed route.
-                        bool locked = !YearOneCondition.Allows(entry.Condition, closedRules);
+                        bool locked = !YearOneCondition.Allows(entry.Condition, closedRules, KnownData.ClosedQueries);
                         foreach ((string id, bool randomPick) in OfferedShopIds(entry.ItemId, entry.RandomItemId, entry.PerItemCondition))
                         {
                             bool lockedHere = locked
@@ -354,7 +354,7 @@ namespace TheLongestYear.Loop
                 {
                     if (spawnRule.IsClosedPlace(kv.Key, tuning.ExcludedLocationMarkers)) continue;
                     foreach (ArtifactSpotDropData spot in (kv.Value?.ArtifactSpots ?? new List<ArtifactSpotDropData>())
-                                 .Where(s => YearOneCondition.Allows(s?.Condition, closedRules)))
+                                 .Where(s => YearOneCondition.Allows(s?.Condition, closedRules, KnownData.ClosedQueries)))
                     {
                         foreach (string id in QueryIds(spot?.ItemId, spot?.PerItemCondition)) MarkSpawn(id);
                         foreach (string raw in spot?.RandomItemId ?? new List<string>())

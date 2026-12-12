@@ -77,6 +77,22 @@ public static class SeasonClauses
 
     private static readonly Season[] AllSeasons = { Season.Spring, Season.Summer, Season.Fall, Season.Winter };
 
+    /// <summary>True when the condition has an un-negated top-level clause whose query key is one of
+    /// <paramref name="closedQueries"/> (a layer's ClosedQueries): the row can never hold in a loop. A
+    /// negated clause and a clause inside an <c>ANY</c> are left alone, so this only ever removes a row.</summary>
+    public static bool NamesClosedQuery(string? condition, IReadOnlySet<string>? closedQueries)
+    {
+        if (string.IsNullOrWhiteSpace(condition) || closedQueries == null || closedQueries.Count == 0) return false;
+        foreach (string clause in Split(condition))
+        {
+            string trimmed = clause.Trim();
+            if (trimmed.Length == 0 || trimmed[0] == NegationPrefix) continue;
+            string[] tokens = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+            if (closedQueries.Contains(tokens[0])) return true;
+        }
+        return false;
+    }
+
     /// <summary>Splits a Condition into its top-level clauses on commas outside double quotes,
     /// keeping quotes and escapes (GameStateQuery.SplitRaw). A backslash-escaped quote (\") does
     /// not open or close a quoted section, so a quoted ANY argument never leaks into the outer AND.</summary>

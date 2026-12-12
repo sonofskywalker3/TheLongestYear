@@ -115,6 +115,11 @@ are what the scripts do, and the reference for the inputs file you write between
 `uv run tools/layer-build.py <UniqueID A> <UniqueID B>` builds the combination of two supported mods
 (step 9): both enabled together, every variant either mod has, the check, and the moved answers.
 
+Neither script builds or deploys The Longest Year: they run whatever `Mods\TheLongestYear` holds, and the answers
+they write follow that build's rules. Build and deploy the checkout you mean first
+(`dotnet build src/TheLongestYear -c Release -p:EnableModZip=false`, with the game closed), and check the deployed
+DLL's time before trusting a run.
+
 Two more tools go with them:
 
 - `uv run tools/lexicon-moves.py` lists every stored answer that differs from the committed files.

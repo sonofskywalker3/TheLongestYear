@@ -51,6 +51,13 @@ public static class PinnedRecipeUnlocks
     /// <summary>The "s" the rules read in front of a skill unlock ("s Fishing 2").</summary>
     private const string SkillUnlockPrefix = "s ";
 
+    /// <summary>A skill level every farmer has from the first day. SpaceCore teaches a recipe of that
+    /// level on load (Cooking Skill Redux writes the Cookout Kit as "moonslime.Cooking 0"), so it is read
+    /// as the game's own "default" unlock, known from day 1, not as a level the player has to reach.</summary>
+    private const int KnownFromTheStartLevel = 0;
+
+    private const string KnownFromTheStart = "default";
+
     /// <summary>A copy of the recipe rows with every unlock that names a level of a skill another mod
     /// adds through SpaceCore ("moonslime.Archaeology 3") written as the rules read a vanilla skill
     /// unlock ("s moonslime.Archaeology 3"). SpaceCore teaches such a recipe when the player reaches
@@ -74,8 +81,8 @@ public static class PinnedRecipeUnlocks
             string[] fields = row.Split('/');
             if (fields.Length <= field) continue;
             string[] tokens = fields[field].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            if (tokens.Length != BareSkillUnlockTokens || !skills.Contains(tokens[0]) || !int.TryParse(tokens[1], out _)) continue;
-            fields[field] = SkillUnlockPrefix + tokens[0] + " " + tokens[1];
+            if (tokens.Length != BareSkillUnlockTokens || !skills.Contains(tokens[0]) || !int.TryParse(tokens[1], out int level)) continue;
+            fields[field] = level <= KnownFromTheStartLevel ? KnownFromTheStart : SkillUnlockPrefix + tokens[0] + " " + tokens[1];
             read ??= new Dictionary<string, string>(live, live.Comparer);
             read[key] = string.Join("/", fields);
         }

@@ -66,6 +66,7 @@ namespace TheLongestYear.Loop
             KnownData.DataFields = layers.DataFields;
             KnownData.RecipeUnlocks = layers.RecipeUnlocks;
             KnownData.CookingStations = layers.CookingStations;
+            KnownData.ClosedQueries = layers.ClosedQueries;
             YearTwoCartPool.LayerRuling = layers.Ids.Count > 0 ? layers.YearRuling : null;
             if (layers.Ids.Count > 0)
                 _monitor.Log(
