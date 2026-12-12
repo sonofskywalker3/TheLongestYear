@@ -3,6 +3,25 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.70 - 2026-12-12
+
+**If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
+
+### Added
+
+- **New: your winning year is kept for Year 2.** When you win, the mod copies your save before you spend any JP or choose between Loop again and Keep playing. Nothing you do afterwards changes that copy. If you already won and chose Keep playing, the copy is made the next time you load that farm. The copies are in TheLongestYear/ClearSaves, beside your Saves folder. Please leave them there.
+- **New: After the Win.** Win, choose Loop again, and the JP shop gets a new tab with 14 upgrades that would be far too strong for a normal run: Double JP, Half Price, Keep All Hearts, Keep Your Gold, Keep Every Recipe, Keep Your Backpack, Double Output, Overnight Machines, Evergreen, Giant's Harvest, Tireless, Untouchable, Lucky Every Day and Fleet Foot. You won, now go crazy. Each one you own can be switched on or off on the Active tab of the Junimo shrine. None of it carries into Year 2.
+- **New: Junimo Stash IV and V.** The stash now goes up to 20 slots for 2,100 JP and 24 slots for 2,975 JP. Thanks to mjlol73.
+- **New: three more mods are supported.** Yet Another Cooking Skill (Cooking Skill Redux), Apex Mastery and Visit Mount Vapius. The Longest Year knows what each one adds and when it can first be had in a year.
+
+### Changed
+
+- **Changed: supported mods work better together.** Some mods add extra items, shop stock or forage only when another mod is installed too. Those extras now count for Cornucopia More Crops with Stardew Valley Expanded, Sunberry Village or Visit Mount Vapius, for Visit Mount Vapius with Archaeology Skill or Sunberry Village, and for Archaeology Skill with Yet Another Cooking Skill.
+
+### Fixed
+
+- **Fixed: the last slot of Junimo Stash III was drawn over your backpack.** The 16th slot sat below the chest, on top of your own items. The stash is now always drawn in full rows.
+
 ## 1.2.69 - 2026-12-12
 
 ### Added
