@@ -65,19 +65,21 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ## Features
 
-- **Seasonal time-loop.** Each season has a donation minimum. Miss it and the year unwinds to Spring 1.
-- **Junimo Points.** Donations earn JP — scaled by rarity and by how late in the year you give. JP banks across loops.
-- **Junimo Upgrades.** Spend JP on upgrades that let you hold on to some of what you gained: skill levels, tools, recipes, buildings, a pet and more. Others help you level up faster.
-- **Focus cards.** At the start of each loop, pick one card from each of three hands: tools, buildings and knacks. Buy a picked card with JP any time that year, the Junimos deliver it, and you keep it for later loops.
-- **Animal powers.** The upgrade menu's **Animals** tab sells permanent upgrades for your animals, and ways to bring them back next loop. None of them makes a bundle ask for more.
-- **Gear.** The upgrade menu's **Gear** tab gives your tools and weapons the effects of Forge enchantments, no Volcano needed. Gear that already has the real enchantment gets the better of the two, never both.
-- **JP Boosts.** The Junimo statue on your farm sells boosts for JP that last for this loop or less. An Active tab shows what is running and a Plan tab shows what each keep still needs.
-- **Weekly themes.** Each week, pick one of two themes (Foraging, Farming, Fishing, Mining, Mixed, Spelunking, Artisan, Kitchen) for a bonus and a paired liability. Goals follow the season gate and the weekly bonus is paid per goal. One goal on a theme card can carry an x2 badge: every item you donate to it earns twice the usual JP.
+- **Seasonal goals.** Each season has a minimum you must donate to the Community Center before it ends. Miss it and the year unwinds to Spring 1. The **Bundle Log** tracks what each season needs: it's a tab on the Collections page, or press P or L3.
+- **Weekly themes.** At the start of each week, pick one of two themes for a JP bonus and a drawback. The bonus is paid goal by goal, and the drawback lifts when every goal is done. Foraging, Farming, Fishing and Mining take goals from their Community Center room, Spelunking, Artisan and Kitchen take them by kind of item from any room, and Mixed takes anything. One goal on a card can carry an x2 badge: every item you donate to it earns twice the usual JP.
+- **Junimo Points (JP).** Donations earn JP, scaled by rarity and by how late in the year you give. JP banks across loops.
+- **Fail night.** When a season's minimum is missed, the Junimos rewind the year. First they ask whether to keep the same bundle board for the next loop or let time reshuffle it. The first hold is free. Each further hold in a row costs 50, 100, 200, then 300 JP, and reshuffling resets the price. This works on every bundle source.
+- **Junimo Upgrades.** On every rewind, and after a win, the JP shop sells upgrades that let you hold on to some of what you gained: skill levels, tools, recipes, buildings, a pet and more. Others help you level up faster.
+- **Animal powers.** The JP shop's **Animals** tab sells permanent upgrades for your animals, and ways to bring them back next loop. None of them makes a bundle ask for more.
+- **Gear.** The JP shop's **Gear** tab gives your tools and weapons the effects of Forge enchantments, no Volcano needed. Gear that already has the real enchantment gets the better of the two, never both.
+- **Keeping Book and Junimo Stash.** The **Keeping Book** banks recipes and brings your registered animals back with their hearts. The **Junimo Stash** is a chest that keeps a few items through the rewind.
+- **Focus cards.** At the start of each loop, pick one card from each of three hands: tools, buildings and knacks. Buy a picked card with JP from the Focus tab of the Junimo shrine on your farm, any time that year. The Junimos deliver it then and there, and you keep it for later loops. A card you don't buy stays in the JP shop at the end of the year.
+- **JP Boosts.** The Junimo shrine on your farm sells boosts for JP that last for this loop or less. Its Active tab shows what is running, and its Plan tab shows what each keep still needs.
+- **Restart the year.** Want a fresh loop before the season runs out? This button on the Junimo shrine ends the day and runs a Fail night without the Junimo scene: keep or reshuffle your bundles, spend JP, and wake on Spring 1. It counts as a loop, and it works after Keep playing too.
+- **Winning.** Restore the entire Community Center within a year to break the loop. The year ends the next morning, and then you loop again or keep playing to the end of the year. Your winning year is copied first, and Year 2 will start from that copy. Loop again and the JP shop opens its After the Win tab, with 14 upgrades that would be far too strong for a normal run.
+- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers, so the cart carries **one item** per visit until you unlock more stalls with JP. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item.
 - **Randomizer.** An optional settings section that adds chance to the weekly themes, goals, bundle rewards and the cart. Everything in it starts off.
-- **Carryover surfaces.** A **Bundle Log** that tracks each season's goals (a tab on the Collections page, so you can check it from anywhere), a Cookbook and Craftbook to bank recipes, a **Herd Book** that brings your registered animals back with their hearts, and a Junimo Stash chest that survives resets.
-- **A story.** Play it to find out.
-- **A starved Traveling Cart.** Joja has squeezed the merchant's suppliers — the cart carries **one item** per visit until you unlock more stalls with JP. Prefer the full vanilla cart? Turn off `LimitTravelingCartStock`. Each visit also has a 1 in 10 chance that one slot holds a Year 2 item.
-- **Break the loop.** Finish the Center in a year and the year ends the next morning. Then loop again or keep playing to the end of the year. Loop again and the JP shop sells 14 After the Win upgrades that would be far too strong for a normal run.
+- **A story.** A new game starts with the mod's own opening, which explains the loop. Play it to find out the rest.
 
 ---
 
@@ -124,22 +126,6 @@ Mods not on this list still load, but The Longest Year doesn't account for them:
 5. **Community Center Bundles** under **New → Advanced Options** defaults to **TLY Custom**: every loop rolls a fresh board from the vanilla + remix pools plus the mod's own authored bundles, using vanilla items only unless you turn on Allow mod items in custom bundles. Prefer the game's own board (or another bundle mod's)? Pick **Normal** or **Remixed** there instead. The mod keeps that board and re-rolls it the same way on every reset. With other mods installed, those bundles may not reshuffle each loop and may ask for items you can't get. (You can change this later: `Bundle source` in GMCM switches an existing save between all three, applying at its next loop.)
 
    ![New game → Advanced Options → Community Center Bundles showing TLY Custom](docs/images/advanced-options-tly-custom.png)
-
----
-
-## How it works
-
-- **The opening.** A new game starts with the mod's own opening, which explains the loop. You wake on Spring 1 and pick your first **weekly theme**.
-- **Weekly themes.** Each week you choose one of two offered themes. Room themes (Foraging, Farming, Fishing, Mining) take goals from their Community Center room; Spelunking, Artisan and Kitchen take goals by item kind from anywhere on the board, and Mixed takes anything. Goals follow what the season gate demands first; the weekly JP bonus is paid goal by goal and the drawback lifts when every goal is done. The planning hub opens at the start of each week.
-- **Seasonal goals.** The **Bundle Log** (the side tab on the Collections page, or press P or L3) tracks each season's required donations. Each season has a minimum you must donate to the Center before the season turns. **Miss it and the year unwinds to Spring 1.**
-- **Fail night.** When a season's minimum is missed, the Junimos rewind the year. Before the upgrade menu opens, they ask whether to keep the same bundle board for the next loop or let time reshuffle it. The first hold is free; each further hold in a row costs 50, 100, 200, then 300 JP, and reshuffling resets the price. This works on every bundle source.
-- **Junimo Points (JP).** Donations earn JP, scaled by rarity and by how late in the year you give (later seasons are worth much more). JP banks across loops.
-- **Junimo Upgrades.** On every loop reset (and on a win), spend banked JP on upgrades that let you *hold on to some of what you gained* next loop — skill levels, tool tiers, recipes, buildings, a kept pet, the power books you have read, your wallet items and Stardrops, and more.
-- **Focus cards.** Before the first planning hub of every loop, the Junimos offer three hands of cards in turn (tools, buildings, knacks) and you pick one from each. Buy a picked card with JP from the farm statue's Focus tab any time that year. The Junimos deliver it then and there, and you keep it for later loops. A card you don't buy stays in the upgrade menu at the end of the year.
-- **JP Boosts.** The Junimo statue on the farm sells this-loop edges for JP any day (weather, luck, a free late night, stacking bonuses, a temporary skill level, an elevator stop) and shows what is running on its Active tab.
-- **Carryover surfaces on the farm.** A **Cookbook** (kitchen) and **Craftbook** (table) let you bank recipes to keep; a **Junimo Stash** chest preserves a few items across resets.
-- **Restarting.** Want a fresh loop before the season runs out? The Junimo Shrine's **Restart the year** button ends the day and runs a Fail night without the Junimo scene: keep or reshuffle your bundles, spend JP, bank recipes, and wake on Spring 1. It counts as a loop, and it works after Keep playing too.
-- **Winning.** Restore the entire Community Center within a year to break the loop. The year ends the next morning; then loop again or keep playing to the end of the year. Your winning year is copied first, and Year 2 will start from that copy. Loop again and the JP shop opens its After the Win tab.
 
 ---
 
