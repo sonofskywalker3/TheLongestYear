@@ -3,7 +3,7 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
-## 1.2.69 - unreleased
+## 1.2.69 - 2026-12-12
 
 ### Added
 
