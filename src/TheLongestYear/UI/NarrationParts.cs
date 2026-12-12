@@ -22,6 +22,10 @@ namespace TheLongestYear.UI
                 ["total"] = total.ToString(),
             });
 
+        /// <summary>", normally 22" after a goal this week lowered, so the two numbers are told apart.</summary>
+        public static string FullAsk(int full)
+            => Strings.Get("narrate.goal-full", new Dictionary<string, string> { ["full"] = full.ToString() });
+
         /// <summary>A scroll button, with the rows now shown: the range is what changes when the
         /// button is pressed, so the press is heard.</summary>
         public static string Scroll(bool up, int start, int rowsPerPage, int total)

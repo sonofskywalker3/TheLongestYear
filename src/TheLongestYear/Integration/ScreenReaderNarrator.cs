@@ -52,6 +52,10 @@ namespace TheLongestYear.Integration
         private readonly NarrationTracker _tracker = new NarrationTracker();
         private IStardewAccessApi _api;
 
+        /// <summary>True once Stardew Access is found: text it reads off vanilla pages (the quest log)
+        /// is then written to be heard.</summary>
+        public static bool Active { get; private set; }
+
         public ScreenReaderNarrator(IMonitor monitor)
         {
             _monitor = monitor;
@@ -68,6 +72,7 @@ namespace TheLongestYear.Integration
                     _monitor.Log("Stardew Access is installed but its API could not be read; The Longest Year's menus will not be spoken.", LogLevel.Warn);
                     return;
                 }
+                Active = true;
                 int menus = 0;
                 foreach (System.Type type in typeof(INarratedMenu).Assembly.GetTypes())
                 {

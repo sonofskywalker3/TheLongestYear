@@ -73,7 +73,7 @@ namespace TheLongestYear.UI
                 parts.Add(Strings.Get("menu.hub.card-mult", new Dictionary<string, string> { ["mult"] = mult }));
             parts.Add(goals.Count == 0
                 ? Strings.Get("menu.hub.bonus-none")
-                : Strings.Get("menu.hub.bonus-week") + " " + NarrateGoals(goals, favoured, fullAsks));
+                : Strings.Get("narrate.hub.bonus-goals") + " " + NarrateGoals(goals, favoured, fullAsks));
             return NarrationText.Sentences(parts);
         }
 
@@ -91,7 +91,8 @@ namespace TheLongestYear.UI
             _ => Strings.Get("narrate.quality.4"),
         };
 
-        /// <summary>"5 Parsnip, 13 (27) gold Wood, The Junimos want this one..." in icon order.</summary>
+        /// <summary>"5 Parsnip", "13 gold Wood, normally 27": one line a goal, in icon order, so each is
+        /// spoken as its own sentence. The screen's "13 (27)" is heard as two bare numbers (mongalongwen).</summary>
         private static string NarrateGoals(List<Item> goals, List<bool> favoured, List<int?> fullAsks)
         {
             var lines = new List<string>();
@@ -99,17 +100,19 @@ namespace TheLongestYear.UI
             {
                 Item item = goals[i];
                 if (item == null) continue;
-                string count = item.Stack + FullTag(fullAsks, i);
+                string count = item.Stack.ToString();
                 string line = item.Quality > Object.lowQuality
                     ? Strings.Get("narrate.goal-quality", new Dictionary<string, string>
                         { ["count"] = count, ["quality"] = QualityWord(item.Quality), ["name"] = item.DisplayName })
                     : Strings.Get("narrate.goal", new Dictionary<string, string>
                         { ["count"] = count, ["name"] = item.DisplayName });
+                if (i < fullAsks.Count && fullAsks[i] is int full)
+                    line += NarrationParts.FullAsk(full);
                 if (i < favoured.Count && favoured[i])
-                    line += " (" + Strings.Get("goal.favoured-line") + ")";
+                    line += "\n" + Strings.Get("goal.favoured-line");
                 lines.Add(line);
             }
-            return string.Join(", ", lines);
+            return string.Join("\n", lines);
         }
     }
 }

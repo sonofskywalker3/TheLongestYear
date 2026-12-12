@@ -3,6 +3,20 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.69 - unreleased
+
+### Added
+
+- **New: shoulder buttons switch tabs at the Junimo shrine.** On the shrine on your farm, LB and RB on a controller move between the tabs. Thanks to mjlol73.
+
+### Changed
+
+- **Changed: weekly goals are clearer with a screen reader.** When a goal asks for fewer than usual this week, the spoken text now says so, like "16 Dandelion, normally 22". Before, it read the two numbers one after the other. Each goal is now its own sentence, on the weekly screen and in the Bundle Log, and the weekly quest says it the same way. Thanks to mongalongwen.
+
+### Fixed
+
+- **Fixed: bundles could ask for Cloth too early.** Cloth was dated from week 4 because a Recycling Machine sometimes turns a Soggy Newspaper into one. A machine result that depends on luck no longer counts as a way to get an item. Cloth is now asked for from week 9, or week 6 with Cornucopia. Cork Bobber and Tent Kit, which need Cloth, are asked for from week 9.
+
 ## 1.2.68 - 2026-12-04
 
 ### Added
