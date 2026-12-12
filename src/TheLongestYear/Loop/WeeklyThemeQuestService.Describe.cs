@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using StardewModdingAPI;
 using StardewValley;
 using TheLongestYear.Core;
+using TheLongestYear.Integration;
+using TheLongestYear.UI;
 
 namespace TheLongestYear.Loop
 {
@@ -37,7 +39,9 @@ namespace TheLongestYear.Loop
                 : "";
             // A line the theme week discount lowered names its full ask too: " x13 (27)".
             if (LoweredAsk.FullAsk(slot) is int full)
-                qty += Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
+                qty += ScreenReaderNarrator.Active
+                    ? NarrationParts.FullAsk(full)
+                    : Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
             string quality = QualityTags.For(slot.Quality);
             string described = Strings.Get("quest.weekly.slot", new Dictionary<string, string>
             {

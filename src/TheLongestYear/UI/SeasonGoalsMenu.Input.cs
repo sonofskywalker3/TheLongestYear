@@ -54,8 +54,9 @@ namespace TheLongestYear.UI
                 ? Strings.Get("menu.goals.vault-hover-met")
                 : Strings.Get("menu.goals.vault-hover-unmet");
 
-        /// <summary>A missing ingredient's hover text: its name, how many and the quality asked.</summary>
-        private string MissingItemText(BundleEntry e, int k)
+        /// <summary>A missing ingredient's hover text: its name, how many and the quality asked.
+        /// <paramref name="spoken"/> puts a lowered line's full ask in words for a screen reader.</summary>
+        private string MissingItemText(BundleEntry e, int k, bool spoken = false)
         {
             string itemId = e.MissingItems[k];
             int stack = StackFor(e.Bundle, itemId);
@@ -65,10 +66,13 @@ namespace TheLongestYear.UI
                 ? Strings.Get("menu.goals.qty-suffix", new Dictionary<string, string> { ["count"] = stack.ToString() })
                 : "";
             // A line this theme week lowered names its full ask too: " x13 (27)".
+            string fullAsk = "";
             if (LoweredAsk.ForItem(LoweredAsk.WeekSlots(_run), e.Bundle.BundleIndex, itemId, quality, stack) is int full)
-                qty += Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
+                fullAsk = spoken
+                    ? NarrationParts.FullAsk(full)
+                    : Strings.Get("goal.full-tag", new Dictionary<string, string> { ["full"] = full.ToString() });
             string qStr = QualityTags.For(quality);
-            return (probe?.DisplayName ?? itemId) + qty + qStr
+            return (probe?.DisplayName ?? itemId) + qty + (spoken ? qStr + fullAsk : fullAsk + qStr)
                 + (IsThisWeeksGoal(e, k) ? "\n" + Strings.Get("menu.goals.week-goal") : "");
         }
 

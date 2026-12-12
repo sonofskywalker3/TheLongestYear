@@ -38,7 +38,7 @@ namespace TheLongestYear.UI
             {
                 int index = _scrollIndex + iconRow;
                 return index < _entries.Count && icon < _entries[index].MissingItems.Count
-                    ? MissingItemText(_entries[index], icon)
+                    ? NarrationText.Sentences(MissingItemText(_entries[index], icon, spoken: true))
                     : "";
             }
             if (id == ScrollUpId) return NarrationParts.Scroll(true, _scrollIndex, _rowsPerPage, _entries.Count);
@@ -54,8 +54,8 @@ namespace TheLongestYear.UI
             if (e.IsMet || e.MissingItems.Count == 0) return null;
             var items = new List<string>();
             for (int k = 0; k < e.MissingItems.Count; k++)
-                items.Add(MissingItemText(e, k));
-            return Strings.Get("narrate.goals.missing", new Dictionary<string, string> { ["items"] = string.Join(", ", items) });
+                items.Add(MissingItemText(e, k, spoken: true));
+            return Strings.Get("narrate.goals.missing", new Dictionary<string, string> { ["items"] = string.Join("\n", items) });
         }
     }
 }

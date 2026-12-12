@@ -56,6 +56,8 @@ namespace TheLongestYear.UI
         {
             if (b == Microsoft.Xna.Framework.Input.Buttons.Y && TryPinSnappedRow())
                 return;
+            if (b == Microsoft.Xna.Framework.Input.Buttons.LeftShoulder) { StepTab(-1); return; }
+            if (b == Microsoft.Xna.Framework.Input.Buttons.RightShoulder) { StepTab(+1); return; }
             if (b == Microsoft.Xna.Framework.Input.Buttons.A && currentlySnappedComponent != null)
             {
                 int id = currentlySnappedComponent.myID;
@@ -71,6 +73,15 @@ namespace TheLongestYear.UI
                 }
             }
             base.receiveGamePadButton(b);
+        }
+
+        /// <summary>The shoulder buttons: the tab beside the open one, wrapping at both ends (mjlol73).
+        /// The cursor goes to it only with controller-style menus on; a free cursor stays put.</summary>
+        private void StepTab(int step)
+        {
+            int count = _tabOrder.Count;
+            SetTab(_tabOrder[(_tabOrder.IndexOf(_tab) + step + count) % count]);
+            if (GameMovesSnap) snapToDefaultClickableComponent();
         }
 
         public override void receiveScrollWheelAction(int direction)
