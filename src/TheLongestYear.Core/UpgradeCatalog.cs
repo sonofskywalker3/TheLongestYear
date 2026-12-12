@@ -433,6 +433,7 @@ public static class UpgradeCatalog
         entries.AddRange(UpgradeCatalogGenerators.CarryoverStardropKeeps());
         entries.AddRange(UpgradeCatalogGenerators.EfficiencyExpBoosts());
         entries.AddRange(GearPowers.Rows());
+        entries.AddRange(AfterWinPowers.Rows());
         return entries;
     }
 }

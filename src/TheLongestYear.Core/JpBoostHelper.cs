@@ -34,8 +34,10 @@ public static class JpBoostHelper
     {
         if (meta == null || baseAmount <= 0) return baseAmount;
         int tier = HighestTier(meta);
-        if (tier == 0) return baseAmount;
         double mult = 1.0 + BonusPerTier * tier;
+        // Double JP multiplies on top of Favor: with Favor V a gain is 2.5 times its base.
+        if (AfterWinPowers.IsOn(meta, AfterWinPowers.DoubleJp)) mult *= AfterWinPowers.JpFactor;
+        if (mult == 1.0) return baseAmount;
         return (long)Math.Round(baseAmount * mult, MidpointRounding.AwayFromZero);
     }
 

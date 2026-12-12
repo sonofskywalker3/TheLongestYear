@@ -63,7 +63,10 @@ namespace TheLongestYear.Loop
             IReadOnlyList<string> craftbookRecipes,
             IReadOnlyList<string> seenEventsEver)
         {
+            // Keep Your Gold: what the farmer holds comes along, with the starting gold on top.
+            int keptGold = AfterWinLive.On(AfterWinPowers.KeepGold) ? p.Money : 0;
             p.Money = baseline.StartingGold;
+            p.Money += keptGold;
             // The other wallets rewind with the gold. The Farmer object survives the rewind, so
             // anything not cleared here carries over: Qi gems bought last loop were still there
             // (sarahwinchester97, 1.1.x), and so were Casino coins.
@@ -251,9 +254,12 @@ namespace TheLongestYear.Loop
             // Relationships, mail, events, quests. A marriage ends with the rewind
             // (FarmerReset.Marriage.cs): spouse and mod caches first, while friendshipData still says
             // who was married, then the world side once the entries are gone.
+            Dictionary<string, int> keptHearts = CaptureHearts(p);
             IReadOnlyList<string> formerPartners = ClearMarriageState(p);
             p.friendshipData.Clear();
             ClearMarriageWorld(p, formerPartners);
+            foreach (KeyValuePair<string, int> kept in keptHearts)
+                p.friendshipData[kept.Key] = new Friendship(kept.Value);
             p.mailReceived.Clear();
 
             // Kept wallet items / Stardrop source markers (spec 2026-08-27 keep-wallet-stardrops):
@@ -401,6 +407,12 @@ namespace TheLongestYear.Loop
             // never cooked"). Done AFTER clearing mail/events so no "you learned a recipe" pop-up fires
             // (the pop-up reads mailReceived for the "gotRecipe_X" flags). NetStringDictionary does not
             // implement IDictionary<string,int> — GrantBankedRecipes uses ContainsKey + indexer.
+            // Keep Every Recipe: what the farmer knows comes along, beside the two books.
+            if (AfterWinLive.On(AfterWinPowers.KeepRecipes))
+            {
+                cookbookRecipes = cookbookRecipes.Union(p.cookingRecipes.Keys).ToList();
+                craftbookRecipes = craftbookRecipes.Union(p.craftingRecipes.Keys).ToList();
+            }
             p.cookingRecipes.Clear();
             p.craftingRecipes.Clear();
             p.LearnDefaultRecipes();

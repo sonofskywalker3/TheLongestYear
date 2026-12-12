@@ -173,6 +173,8 @@ namespace TheLongestYear.Loop
                 _stashService?.PlaceChest();
                 _stashService?.PopulateFromMeta();
             });
+            // 13-bag. Keep Your Backpack, after the stash is placed: a tool with no room goes there.
+            RestoreStep("backpack", () => BackpackKeep.Restore(ctx.KeptBackpack, Game1.player, _stashService, _monitor));
             RestoreStep("planning shrine", () => _planningShrine?.Place(_stashService?.LastPlacedTile));
 
             // 13a. Keep Farm Decor back on its tiles, after kept buildings, the stash chest and the

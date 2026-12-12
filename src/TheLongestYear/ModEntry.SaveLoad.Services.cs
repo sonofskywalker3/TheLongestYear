@@ -378,6 +378,7 @@ namespace TheLongestYear
                 if (id.StartsWith("ward_circle_", System.StringComparison.Ordinal))
                     _circles.Reconcile();
                 TheLongestYear.Loop.GearRefresh.AfterPurchase(id);
+                TheLongestYear.Loop.AfterWinLive.Changed?.Invoke(id);
             };
             _focus = new TheLongestYear.Focus.FocusService(this.Monitor, _meta, _config, _purchases);
             _launcher = new MenuLauncher(this.Monitor, _config, _meta, _runController, _purchases, _focus);
@@ -387,6 +388,7 @@ namespace TheLongestYear
             _planningShrine.AttachState(() => _meta.State);
             _planningShrine.AttachPriceFactor(() => _meta.State.EffectiveDifficulty(_config).ShrinePriceFactor);
             _boostEffects = new TheLongestYear.Loop.BoostEffectsService(this.Monitor, _meta);
+            TheLongestYear.Loop.AfterWinLive.Changed = id => _boostEffects?.OnAfterWinChanged(id);
             _witness = new TheLongestYear.Loop.WitnessDialogueService(this.Monitor, _meta);
             _boostPurchases = new BoostPurchaseService(this.Monitor, _meta, _boostEffects);
             _boostPurchases.Bought = id =>

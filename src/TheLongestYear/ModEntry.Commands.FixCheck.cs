@@ -27,7 +27,7 @@ namespace TheLongestYear
             "forage [location] | seed <location> <n> (places n spawned Daffodils) | spawn <location> <n> (runs spawnObjects n times) | " +
             "liab (selection, drawbacks, the Random Pairings drawback for the current week) | nextpick <theme> | " +
             "pairings on|off (in memory) | exhaust (marks every theme picked this month) | " +
-            "greenrain | rod | stashfill [stacks] | meta | " +
+            "greenrain | rod | stashfill [stacks] | meta | " + AfterWinUsage + " | " +
             "weatherprobe add|check (a location weather entry of a non-public type, like Unlockable Bundles keeps mid-day; the next save must survive it)";
 
         private void CmdFixCheck(string command, string[] args)
@@ -65,6 +65,7 @@ namespace TheLongestYear
                     this.Monitor.Log($"tly_fixcheck: SelectedThemesThisMonth = [{string.Join(",", _meta.Run.SelectedThemesThisMonth)}].", LogLevel.Info);
                     break;
                 case "greenrain": FixCheckGreenRain(); break;
+                case "afterwin": FixCheckAfterWin(args); break;
                 case "rod": FixCheckRod(); break;
                 case "stashfill": FixCheckStashFill(args.Length > 1 && int.TryParse(args[1], out int stacks) ? stacks : 12); break;
                 case "weatherprobe": FixCheckWeatherProbe(args.Length > 1 ? args[1] : "add"); break;

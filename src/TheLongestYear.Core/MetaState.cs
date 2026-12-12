@@ -284,6 +284,17 @@ public sealed class MetaState
     /// update. Cleared, with VictoryAcknowledged, when the wall's Loop again runs.</summary>
     public bool Year2WallArmed { get; set; }
 
+    /// <summary>Folder name of this farm's clear save: the won run as it stood before the player chose to
+    /// loop again or keep playing, which Year 2 starts from. Empty until a win. Made once, never replaced.</summary>
+    public string ClearSaveName { get; set; } = "";
+
+    /// <summary>The player has won, has a clear save, and chose to loop on: the After the Win powers
+    /// are for sale (<see cref="AfterWinPowers.TryUnlock"/>).</summary>
+    public bool LoopedAfterWin { get; set; }
+
+    /// <summary>After the Win powers the player owns but has switched off.</summary>
+    public HashSet<string> SwitchedOffPowers { get; set; } = new();
+
     /// <summary>Reserved for the Year 2 update. Never set by this version.</summary>
     public bool Year2Started { get; set; }
 
@@ -478,6 +489,7 @@ public sealed class MetaState
             "quest"   => CompletedQuestsEver.Contains(value, StringComparer.Ordinal),
             "mail"    => MailFlagsEverReceived.Contains(value, StringComparer.OrdinalIgnoreCase),
             // "season" = run number (CompletedResets), NOT the in-game calendar season.
+            "won"     => value == "looped" && LoopedAfterWin,
             "season"  => int.TryParse(value, out int threshold) && CompletedResets >= threshold,
             _ => false
         };

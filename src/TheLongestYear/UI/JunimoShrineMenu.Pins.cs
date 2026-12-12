@@ -28,7 +28,7 @@ namespace TheLongestYear.UI
             => new ClickableTextureComponent(
                 name: "tab-pinned",
                 bounds: new Rectangle(xPositionOnScreen + PanelPadding,
-                    yPositionOnScreen + 80 + (index * (TabHeight + TabSpacing)), TabWidth, TabHeight),
+                    yPositionOnScreen + 80 + (index * (_tabHeight + TabSpacing)), TabWidth, _tabHeight),
                 label: null,
                 hoverText: Strings.Get("menu.shrine.tab.pinned"),
                 texture: Game1.mouseCursors,

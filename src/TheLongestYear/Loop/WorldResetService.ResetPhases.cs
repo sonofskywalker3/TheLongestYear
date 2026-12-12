@@ -33,6 +33,8 @@ namespace TheLongestYear.Loop
             public FarmDecorSnapshot KeptDecor;
             public FarmhouseFurnitureCarryover.Snapshot KeptHouseFurniture;
             public RunBaseline Baseline;
+            /// <summary>Keep Your Backpack: what the farmer carried, by slot; null without the power.</summary>
+            public BackpackKeep.Snapshot KeptBackpack;
         }
 
         /// <summary>Reset phase: resolve this loop's difficulty stamp and rebuild the availability model for its rarity step.</summary>
@@ -258,6 +260,7 @@ namespace TheLongestYear.Loop
             // wipes it. Gated on the keep_pet upgrade — owners get a sentimental pet-survives-
             // resets carryover; non-owners skip the snapshot and the pet is wiped normally.
             PetCarryoverService.SnapshotPet(_meta, _monitor);
+            ctx.KeptBackpack = BackpackKeep.Capture(Game1.player);
 
             // 0b. Capture the player's stable tile + horse (name/hat) BEFORE loadForNewGame wipes the
             // buildings. Gated on early_horse ("Keep Horse"); restored after the rebuild at the same

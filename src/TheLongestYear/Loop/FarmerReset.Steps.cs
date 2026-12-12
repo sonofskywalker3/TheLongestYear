@@ -23,6 +23,18 @@ namespace TheLongestYear.Loop
             }
         }
 
+        /// <summary>Keep All Hearts: each villager's friendship points for the next loop, capped where a
+        /// villager you are not dating stops. Empty without the power. Children are not villagers.</summary>
+        private static Dictionary<string, int> CaptureHearts(Farmer p)
+        {
+            var kept = new Dictionary<string, int>();
+            if (!AfterWinLive.On(AfterWinPowers.KeepHearts)) return kept;
+            foreach (string name in p.friendshipData.Keys)
+                if (NPC.TryGetData(name, out StardewValley.GameData.Characters.CharacterData data))
+                    kept[name] = AfterWinPowers.KeptFriendship(p.friendshipData[name].Points, data.CanBeRomanced);
+            return kept;
+        }
+
         private static void SetSkillLevel(Farmer p, int skillIndex, int level)
         {
             switch (skillIndex)

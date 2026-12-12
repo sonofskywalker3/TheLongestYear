@@ -117,7 +117,7 @@ namespace TheLongestYear.UI
                 // button, and a screen reader's click key clicks there: the row stands for its button.
                 bool onSnappedRow = GameMovesSnap && currentlySnappedComponent?.myID == RowIdBase + i
                     && _rowSlots[i].containsPoint(x, y);
-                if ((HasButton(row) || HasFocusButton(row)) && (onSnappedRow || BoostButtonBounds(rowY).Contains(x, y)))
+                if ((HasButton(row) || HasFocusButton(row) || HasSwitch(row)) && (onSnappedRow || BoostButtonBounds(rowY).Contains(x, y)))
                 {
                     ActivateRow(row);
                     return;
@@ -142,6 +142,11 @@ namespace TheLongestYear.UI
                 Game1.playSound("shwip");
                 BuildRows();
                 ClampScroll();
+                return;
+            }
+            if (HasSwitch(row))
+            {
+                FlipSwitch(row);
                 return;
             }
             if (row.Kind == RowKind.FocusCard)

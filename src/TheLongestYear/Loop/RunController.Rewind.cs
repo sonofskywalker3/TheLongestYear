@@ -97,6 +97,8 @@ namespace TheLongestYear.Loop
                     StartRewindChain();
                     break;
                 case Day28Branch.Restart:
+                    // Before the won-run flag goes: restarting after Keep playing is looping on after a win.
+                    if (_store.State.VictoryAcknowledged) UnlockAfterWinPowers();
                     // Voluntary restart: the Fail chain without the scene (the driver skipped it).
                     // After "Keep playing" the won-run flag silences later wins; a restart starts a
                     // loop that can be won again. FinalizeReset's _store.Save() persists the clear.
@@ -135,6 +137,8 @@ namespace TheLongestYear.Loop
             // The loop is over: hand the retired XP upgrades over now, before the hold question and
             // the upgrade menu, so the refund is spendable on Exp Boost at this very shrine.
             HandOverRetiredXpUpgrades("rewind chain");
+            // Restarting after Keep playing is looping on after a win.
+            if (_store.State.VictoryAcknowledged) UnlockAfterWinPowers();
             // No HUD hiding here: on a Fail night RewindSpringPaint already holds the date at
             // Spring 1 through this window, and FinalizeReset no longer turns the HUD back on.
             // Vanilla mode's reset regenerates the board via loadForNewGame and never
@@ -216,6 +220,12 @@ namespace TheLongestYear.Loop
             if (player == null || meta == null || _launcher == null) { onContinue(); return; }
 
             string bookName = isCooking ? "Cookbook" : "Craftbook";
+            if (AfterWinLive.On(AfterWinPowers.KeepRecipes))
+            {
+                _monitor.Log($"{bookName} not offered before the reset: every recipe is kept.", LogLevel.Trace);
+                onContinue();
+                return;
+            }
             int slots = isCooking
                 ? UpgradeCatalog.CookbookSlotCount(meta.HighestKeptTier("cookbook_", maxTier: UpgradeCatalog.BookMaxTier))
                 : UpgradeCatalog.CraftbookSlotCount(meta.HighestKeptTier("craftbook_", maxTier: UpgradeCatalog.BookMaxTier));
