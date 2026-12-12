@@ -218,9 +218,9 @@ namespace TheLongestYear.Loop
 
     /// <summary>
     /// Caps the stash chest's <see cref="Chest.GetActualCapacity"/> at the current
-    /// <see cref="MetaState.StashSlotCount"/> (4 base + 4 per stash_1/2/3 upgrade owned). This is
+    /// <see cref="MetaState.StashSlotCount"/> (4 base + 4 per stash_1 to stash_5 upgrade owned). This is
     /// what controls how many slots ItemGrabMenu draws on open — a non-upgraded stash shows 4
-    /// slots, fully upgraded shows 16. Without this patch the chest opens with the full vanilla
+    /// slots, fully upgraded shows 24. Without this patch the chest opens with the full vanilla
     /// 36-slot grid (the JunimoStashCapPatch still REJECTS over-cap deposits, but the UI lies
     /// about the available space).
     /// </summary>

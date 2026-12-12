@@ -18,7 +18,6 @@ public static class FocusChains
     private const int WeatherSageRungs = 6;
     private const int CartSlotFirstTier = 2;
     private const int CartSlotLastTier = 10;
-    private const int StashRungs = 3;
     private const int BackpackRungs = 2;
 
     private static readonly IReadOnlyList<FocusChain> _all = Build();
@@ -54,7 +53,7 @@ public static class FocusChains
             list.Add(new FocusChain(slug, FocusTheme.Knacks, Numbered(slug, 1, KnackRungs)));
         list.Add(new FocusChain("weather_sage", FocusTheme.Knacks, Numbered("weather_sage", 1, WeatherSageRungs)));
         list.Add(new FocusChain("cart_slot", FocusTheme.Knacks, Numbered("cart_slot", CartSlotFirstTier, CartSlotLastTier)));
-        list.Add(new FocusChain("stash", FocusTheme.Knacks, Numbered("stash", 1, StashRungs)));
+        list.Add(new FocusChain("stash", FocusTheme.Knacks, Numbered("stash", 1, UpgradeCatalog.StashMaxTier)));
         list.Add(new FocusChain("backpack", FocusTheme.Knacks, Numbered("backpack", 1, BackpackRungs)));
         return list;
     }

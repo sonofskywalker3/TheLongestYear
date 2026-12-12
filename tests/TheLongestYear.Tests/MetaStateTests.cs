@@ -286,32 +286,43 @@ public class MetaStateTests
         Assert.Equal(4, restored.StashItems[1].Quality);
     }
 
-    [Fact]
-    public void StashSlotCount_returns_4_when_no_stash_upgrade_owned()
+    [Theory]
+    [InlineData(0, 4)]
+    [InlineData(1, 8)]
+    [InlineData(2, 12)]
+    [InlineData(3, 16)]
+    [InlineData(4, 20)]
+    [InlineData(5, 24)]
+    public void StashSlotCount_is_4_free_plus_4_per_tier(int tiersOwned, int slots)
     {
         var s = new MetaState();
-        Assert.Equal(4, s.StashSlotCount);
+        for (int tier = 1; tier <= tiersOwned; tier++)
+            s.OwnedUpgrades.Add($"stash_{tier}");
+        Assert.Equal(slots, s.StashSlotCount);
     }
 
-    [Fact]
-    public void StashSlotCount_returns_8_when_stash_1_owned()
+    [Theory]
+    [InlineData(4, 1, 1)]
+    [InlineData(12, 3, 3)]
+    [InlineData(16, 3, 2)]
+    [InlineData(20, 3, 2)]
+    [InlineData(24, 3, 3)]
+    public void StashGrid_rows_hold_every_slot(int capacity, int gameRows, int rows)
     {
-        var s = new MetaState { OwnedUpgrades = { "stash_1" } };
-        Assert.Equal(8, s.StashSlotCount);
+        Assert.Equal(rows, StashGrid.Rows(capacity, gameRows));
+        Assert.Equal(0, capacity % rows);
     }
 
-    [Fact]
-    public void StashSlotCount_returns_12_when_stash_2_owned()
+    [Theory]
+    [InlineData(0, 20, 2, 10)]
+    [InlineData(5, 20, 2, 14)]
+    [InlineData(11, 20, 2, 19)]
+    [InlineData(0, 24, 3, 16)]
+    [InlineData(11, 24, 3, 23)]
+    [InlineData(5, 4, 1, 1)]
+    public void StashGrid_up_from_the_players_row_reaches_the_bottom_row(int playerColumn, int capacity, int rows, int slot)
     {
-        var s = new MetaState { OwnedUpgrades = { "stash_1", "stash_2" } };
-        Assert.Equal(12, s.StashSlotCount);
-    }
-
-    [Fact]
-    public void StashSlotCount_returns_16_when_stash_3_owned()
-    {
-        var s = new MetaState { OwnedUpgrades = { "stash_1", "stash_2", "stash_3" } };
-        Assert.Equal(16, s.StashSlotCount);
+        Assert.Equal(slot, StashGrid.SlotAbove(playerColumn, playerColumns: 12, capacity, rows));
     }
 
     [Fact]

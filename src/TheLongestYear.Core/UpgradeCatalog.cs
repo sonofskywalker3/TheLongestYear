@@ -114,6 +114,9 @@ public static class UpgradeCatalog
     /// Jeff, 2026-09-16, a book handed over with no pages "doesn't fit".</summary>
     public const int BookBaseSlots = 4;
 
+    /// <summary>Highest Junimo Stash tier the shrine sells (4 free slots, 4 more per tier, so 24).</summary>
+    public const int StashMaxTier = 5;
+
     /// <summary>Slots each owned Cookbook / Craftbook tier adds on top of the free ones.</summary>
     public const int BookSlotsPerTier = 4;
 
@@ -334,6 +337,8 @@ public static class UpgradeCatalog
         new UpgradeDefinition("stash_1", UpgradeCategory.Stash, 300),
         new UpgradeDefinition("stash_2", UpgradeCategory.Stash, 675, "stash_1"),
         new UpgradeDefinition("stash_3", UpgradeCategory.Stash, 1200, "stash_2"),
+        new UpgradeDefinition("stash_4", UpgradeCategory.Stash, 2100, "stash_3"),
+        new UpgradeDefinition("stash_5", UpgradeCategory.Stash, 2975, "stash_4"),
 
         // (The Coop / Barn chains and Keep Silo moved to the Animals tab, UpgradeCatalogAnimals, 2026-10-09.)
         // Fish Pond (elaineofshalott, Nexus 2026-09-27; Jeff: one pond, back EMPTY). Priced off the

@@ -411,9 +411,9 @@ public sealed class MetaState
     /// <summary>
     /// Current slot capacity of the Junimo Stash. Every save gets 4 slots from day 1
     /// (the Junimos bring the chest with them); each owned stash_N upgrade adds 4 more.
-    /// stash_1 / stash_2 / stash_3 → 8 / 12 / 16 slots total.
+    /// stash_1 to stash_5 → 8 / 12 / 16 / 20 / 24 slots total.
     /// </summary>
-    public int StashSlotCount => 4 + HighestKeptTier("stash_", 3) * 4;
+    public int StashSlotCount => 4 + HighestKeptTier("stash_", UpgradeCatalog.StashMaxTier) * 4;
 
     public bool HasUpgrade(string id) => OwnedUpgrades.Contains(id);
 

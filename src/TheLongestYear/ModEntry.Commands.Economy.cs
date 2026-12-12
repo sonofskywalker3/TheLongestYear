@@ -37,7 +37,7 @@ namespace TheLongestYear
 
             this.Monitor.Log(
                 $"JP={s.JunimoPoints}, " +
-                $"StashTier={s.HighestKeptTier("stash_", 3)} ({stashSlots} slots, {stashItems} items banked, tile {stashTile}), " +
+                $"StashTier={s.HighestKeptTier("stash_", UpgradeCatalog.StashMaxTier)} ({stashSlots} slots, {stashItems} items banked, tile {stashTile}), " +
                 $"Upgrades=[{string.Join(", ", s.OwnedUpgrades)}]",
                 LogLevel.Info);
         }
