@@ -66,6 +66,14 @@ namespace TheLongestYear.Integration
             _reopenNextTick = false;
         }
 
+        /// <summary>Debug (tly_settings): open this mod's settings page scrolled to a row.</summary>
+        public void OpenPageAt(int row)
+        {
+            _gmcm.OpenModMenu(_manifest);
+            SetPageTopRow(row);
+            _monitor.Log($"tly_settings: page open at row {GetPageTopRow()?.ToString() ?? "?"}.", LogLevel.Info);
+        }
+
         private void OnFieldChanged(string fieldId, object value)
         {
             if (fieldId != FieldId)

@@ -134,6 +134,7 @@ namespace TheLongestYear
                 (cmd, a) => TheLongestYear.DebugCommands.BundleCountDebugCommand.Run(this.Monitor, _config, a));
             yield return new DebugCommand(TheLongestYear.DebugCommands.MenuShotCommand.Name, TheLongestYear.DebugCommands.MenuShotCommand.Usage,
                 (cmd, a) => TheLongestYear.DebugCommands.MenuShotCommand.Run(this.Monitor, a));
+            yield return new DebugCommand("tly_settings", "Debug: open this mod's settings page scrolled to a row (title screen or in a save). Usage: tly_settings [row]", this.CmdSettings);
             yield return new DebugCommand(TheLongestYear.DebugCommands.WorldShotCommand.Name, TheLongestYear.DebugCommands.WorldShotCommand.Usage,
                 (cmd, a) => TheLongestYear.DebugCommands.WorldShotCommand.Run(this.Monitor, this.Helper, a));
             yield return new DebugCommand("tly_wallet", TheLongestYear.DebugCommands.WalletDebugCommand.Usage,
