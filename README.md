@@ -203,45 +203,16 @@ Upgrade prices are defined in the upgrade catalog (e.g. Cookbook/Craftbook tiers
 
 ## Is this a bug?
 
-A few things get reported often enough to be worth answering up front.
+These come up often, and they're all intended.
 
-**Demetrius never shows up about the cave, I just get a popup asking mushrooms or bats.**
+- **Demetrius never shows up about the cave.** His scene plays once. From the second loop on, walking into the farm cave asks you mushrooms or bats directly, and you choose again every loop.
+- **The Traveling Cart only has one item.** Cart Stall upgrades in the JP shop add more. For the full cart, turn off Limit Traveling Cart stock in the settings.
+- **Lewis won't let me do the Egg Hunt again today.** Festivals don't end your day here, so you can leave and come back, but the main event runs once a day. The stalls and shop stay open, and next loop you can do it again.
+- **I bought Keep Bus Unlocked and the Vault bundles are still there.** The bus runs from day 1, but the Vault is still part of restoring the Center. Its bundles still have to be paid and still earn JP. Every Gift of the Junimos works this way.
+- **The skill level I bought was gone after the rewind.** Crash Course levels last for the loop and never reach level 10. Only levels you earn can be kept.
+- **A boost says "Enter the mine first" or "Not now".** Elevator Pass needs one trip into the mine first. Rain Dance and Storm Call can't be bought on day 28 or the day before a festival or green rain, because the game sets the weather for those mornings. Storm Call is also off all Winter.
 
-That is the mod, working as intended. His scene plays once per playthrough; from the second loop on, walking into the farm cave gives you the choice directly instead of replaying a cutscene you have already watched. The mushrooms-or-bats decision is re-offered every loop because the rewind clears it.
-
-**The Traveling Cart only has one item.**
-
-Also intended. Joja is squeezing the merchant's suppliers, and the Cart Stall upgrades in the JP shop add slots back. If you would rather have the full cart, turn off LimitTravelingCartStock in the config.
-
-**I did the Egg Hunt and now Lewis will not let me do it again today.**
-
-Since 0.14.1, a festival's main event runs once per day. Festivals in this mod do not end your day, so you can walk out and back in - which used to restart the whole festival and let the hunt be repeated for the prize. The stalls, the shop and everyone at the festival still work on a repeat visit. A new loop is a clean slate: as far as the valley is concerned the festival has not happened yet, so you get to do it again.
-
-**A bundle is asking for silver or gold on something that cannot have a quality.**
-
-That was a bug and it is fixed. Quality is only ever asked for on things the game itself gives quality to (crop harvests, rod-caught fish, spawned forage). Existing boards pick the change up at the next reset.
-
-**A weekly goal ticked off without me donating anything.**
-
-Fixed in 0.14.0. Finishing a bundle that only needs some of its listed items used to mark the rest as filled, which credited goals you never handed in. A goal now waits for the real donation.
-
-**I bought Keep Bus Unlocked and the Vault bundles are still on the board.**
-
-Intended. The gift keeps the bus and the desert open from day 1; the Vault bundles are still part of restoring the Center, still have to be paid, and still earn JP. Completing them again does not replay the repair scene. Every Gift of the Junimos works this way.
-
-**The skill level I bought at the Junimo shrine was gone after the rewind.**
-
-Intended. Crash Course levels are temporary: they last the loop, never reach level 10, and cannot be kept. Only levels you earn open the Keep Level rows on a Fail night.
-
-**Elevator Pass says "Enter the mine first", or a weather boost says "Not now".**
-
-Both intended. The pass extends the elevator from wherever it already reaches, so it needs one trip into the mine first. Rain Dance and Storm Call are refused on day 28, the day before a festival and the day before green rain, because the game sets the weather on those mornings and the JP would be wasted. Storm Call is also refused all Winter.
-
-**My enchanted sword lost its enchantments in the Junimo Stash.**
-
-Fixed since 0.16.7. Tools and weapons in the stash keep their enchantments, forged gems, bait and tackle across the rewind.
-
-Anything not on this list, please do report - the bugs tab on Nexus is read.
+Anything else, please report it on the Nexus bugs tab.
 
 ---
 
