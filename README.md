@@ -121,7 +121,7 @@ Mods not on this list still load, but The Longest Year doesn't account for them:
 2. Download the latest `TheLongestYear` release and unzip it into your `Stardew Valley/Mods` folder, so you have `Mods/TheLongestYear/TheLongestYear.dll`.
 3. Launch the game through SMAPI.
 4. **Start a new game** on any farm type. Leave **Skip intro** off the first time: the mod's own opening plays in place of the vanilla one and explains the loop. Tick it on later farms to go straight to picking your focus cards and first theme.
-5. **Community Center Bundles** under **New → Advanced Options** defaults to **TLY Custom**: every loop rolls a fresh board from the vanilla + remix pools plus the mod's own authored bundles, using vanilla items only unless you turn on Allow mod items in custom bundles. Prefer the game's own board (or another bundle mod's)? Pick **Normal** or **Remixed** there instead. The mod keeps that board and re-rolls it the same way on every reset. With other mods installed, those bundles may not reshuffle each loop and may ask for items you can't get. (You can change this later: `Bundle source` in GMCM switches an existing save between all three, applying at its next loop.)
+5. **Community Center Bundles** under **New → Advanced Options** defaults to **TLY Custom**: every loop rolls a fresh board from the vanilla + remix pools plus the mod's own authored bundles. Prefer the game's own board (or another bundle mod's)? Pick **Normal** or **Remixed** there instead. You can switch later too: see Switching bundle source later.
 
    ![New game → Advanced Options → Community Center Bundles showing TLY Custom](docs/images/advanced-options-tly-custom.png)
 
@@ -137,7 +137,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 
 **What the bundles ask for**
 
-- **Stack size.** How many of an item a slot asks for, as a share of what a week of going after it actually yields: Easy 10 to 30%, Normal 20 to 50%, Hard 50 to 65%, Extreme 65 to 80%, and never above 80%. Fish, forage, crops, crab pots, monster drops, the mines, animals and machines each have their own yield behind that number, and a yield is capped at one stack of 99 (Slime, Bat Wings and the like), so an Extreme ask of 80 is a stack, not a share. One-offs like books and artifacts stay at one. Money bundles are never affected.
+- **Stack size.** How many of an item a slot asks for, as a share of what you could gather in a week of trying: Easy 10 to 30%, Normal 20 to 50%, Hard 50 to 65%, Extreme 65 to 80%. One-offs like books and artifacts stay at one. Money bundles are never affected.
 - **Once-per-loop items ask for one.** On by default. The five legendary fish, the two books hidden around town and the Golden Pumpkin can only be had once in a loop, so a bundle never asks for more than one of them whatever Stack size says. Off, they scale like everything else. Takes effect at the next reset.
 - **Quality asks.** How often a slot wants a silver or gold star. Items the game never gives a star to are still never asked for at quality, at any step.
 - **Required slots.** How many of a bundle's shown items you must actually donate. Hard asks for one more, Easy one fewer, Extreme asks for all of them.
@@ -182,20 +182,14 @@ The **Features** section of the settings menu turns individual parts of the mod 
 
 ![The Features section of the settings menu](docs/images/settings-features.png)
 
-All knobs live in `Mods/TheLongestYear/config.json` (created on first run). The values most worth tuning:
+Anything in the settings menu is easiest to change there. The most useful ones that aren't in the menu are in `Mods/TheLongestYear/config.json` (created on first run):
 
 - `Jp.CommonJp` / `UncommonJp` / `RareJp` / `VeryRareJp` (default 1 / 3 / 10 / 25): JP awarded per donated item by rarity
 - `Jp.SeasonMultipliers` (default `[1.0, 1.5, 2.5, 4.0]`): Per-season JP multiplier (Spring→Winter)
 - `Jp.BundleCompletionBonus` / `RoomCompletionBonus` / `WeeklyQuestCompletionBonus` (default 15 / 60 / 30): Bonus JP for milestones (×season multiplier)
-- `StartingMoney` (default 500): Gold at the start of each loop
 - `BundleQuotas` (default empty): Your own season minimums for a bundle that only needs some of its items, as four running totals (Spring, Summer, Fall, Winter). Empty lets the mod work them out from the bundle's items
 - `StashTileX/Y` (default `0,0`, auto): Where the Junimo Stash chest is placed (`0,0` = auto-pick near the farmhouse). The Keeping Book (Cookbook, Craftbook and Herd Book) is placeable furniture you can put anywhere.
-- `LimitTravelingCartStock` (default `true`): Cap the Traveling Cart to the stalls unlocked by the Cart Stall upgrades (one item until Cart Stall II). `false` = full vanilla cart
-- `BundleSource` (default `Engine`): One setting, three values: `Engine` (the mod's own board every loop, the new-game **TLY Custom** choice), `Normal` or `Remixed` (the game's own board of that kind, or another bundle mod's, re-rolled the same way each loop). Only the default a new game starts on: each save keeps its own choice, which the in-game settings menu changes, and it takes effect at the next loop. See [Switching bundle source later](#switching-bundle-source-later)
-- `AllowModItemsInCustomBundles` (default `false`): Whether TLY Custom bundles may ask for and give other mods' items. Only the default a new game starts on: each save keeps its own choice (saves from before 0.19.4 start with it on), which the in-game settings menu changes, and it takes effect at the next loop. With it on, bundles ask only for items from the supported mods listed above. Items from any other mod are still left out
 - `BundleHoldCosts` (default `[0, 50, 100, 200, 300]`): JP cost of keeping the same bundle board on a Fail night, by how many holds you have taken in a row (first is free; the last value repeats). Reshuffling resets the count
-- `BundleLogHotkey` (default `P, LeftStick`): Keys that open the Bundle Log (P or L3). Empty turns the hotkey off
-- `Enabled` (default `true`): Master switch: turn the whole mod off to play vanilla
 
 Upgrade prices are defined in the upgrade catalog (e.g. Cookbook/Craftbook tiers at 150 / 350 / 700 / 1200 JP). Feedback on these is welcome.
 
@@ -219,8 +213,8 @@ Anything else, please report it on the Nexus bugs tab.
 ## Limitations
 
 - **PC only.** No Android port yet.
-- **Mods not on the supported list are not accounted for.** TLY Custom boards ask only for vanilla items unless you turn on Allow mod items in custom bundles (off on new games; saves from before 0.19.4 start with it on), so by default other mods' items are left out and the balance holds. Normal or Remixed with other mods (including other bundle mods) is allowed, but the bundles may not reshuffle each loop and may ask for items you can't get. If something goes wrong with a specific mod, report it and I will take a look.
-- **Farm types are balanced as a set, not individually.** The bundle asks are sized from Standard farm yields. Each other type trades one thing for another (Riverland and Beach: more fish, less field; Forest: more forage; Hilltop: more ore; Wilderness: more monsters; Meadowlands: easier animals), so the year is a little easier in some bundles and a little harder in others. Beach farm's no-sprinklers rule makes its crop bundles a real step harder. Custom farm maps that replace a vanilla slot load fine but are untested for balance.
+- **Mods not on the supported list are not accounted for.** See Supported mods. If something goes wrong with a specific mod, report it and I will take a look.
+- **Any farm type works,** but I haven't balanced each one separately. Beach is harder for crops, because sprinklers don't work on most of it.
 - **Start on a new save.** A run can only begin from a new game; other saves load normally and are left untouched.
 - Multiplayer isn't supported yet.
 
@@ -241,13 +235,11 @@ What helps most right now:
 
 The mod leans on vanilla sprites for most things. New and changed artwork, and how each piece was made (some of it with AI, because I'm not an artist), is listed in [ART-SOURCES.md](ART-SOURCES.md). If anyone would enjoy making some custom **sprite artwork** (the shrine, the stash chest, the Circle of Warding), I'd genuinely love to use it instead and credit you in full. Drop a note in the comments.
 
-*Banner art by **cwybabiesucks**. Book art by **supercam19**. Thank you both!*
-
 ---
 
 ## Translations
 
-As of 0.11.60, every player-visible string in the mod lives in a JSON file (`i18n/default.json`) — the mod is fully translatable with no DLL edits or rebuilds. See [TRANSLATING.md](docs/TRANSLATING.md) for how to add a language. If you translate it, let us know (Nexus DM or GitHub issue) and we'll link your work from the mod page.
+All the mod's text is in one file (`i18n/default.json`), so you can translate it without touching the code. See [TRANSLATING.md](docs/TRANSLATING.md) for how to add a language. If you translate it, let me know (Nexus DM or GitHub issue) and I'll link your work from the mod page.
 
 ---
 
@@ -259,7 +251,7 @@ This mod is shaped by the players who report bugs and suggest ideas. Every one o
 - **tanky24u**: suggested the Herd Book, Restart the year and the Junimo Points earned on the shrine, and reported twelve bugs and balance problems.
 - **FayGabi**: rings in the Dye bundle, Friendship 101 in the Book bundle, Chests Anywhere in the stash, once-per-loop items, and a new farm quit before its first night.
 - **ChaoticMindset**: Willy's letter, quest scenes and Gunther's Rusty Key coming back every loop, and the Joja Mart bundle.
-- **Emmalution**: played the whole loop on YouTube; her stream found the villager first-meeting lines and the weekly goals that ticked for free.
+- **Emmalution**: played the whole loop on YouTube, and her feedback shaped 0.16 and 0.17; her stream found the villager first-meeting lines and the weekly goals that ticked for free.
 - **Dummy Dog Ben**: played it on YouTube; the stream turned up the shrine restart order, week 1 quality and artifact goals, the Dye bundle, Marnie's pet visit and tooltips running off the screen.
 - **gazumbrado**: Golden Egg and legendary fish asks, fish quantities, Keep Bus Unlocked, and the Skip intro checkbox.
 - **Thrippa**: eggs in the Foraging bundles and year-2 seeds from other mods.
@@ -307,7 +299,7 @@ I design The Longest Year and test it, but I'm not a programmer: the code and th
 
 Open source (MIT) — [github.com/sonofskywalker3/TheLongestYear](https://github.com/sonofskywalker3/TheLongestYear)
 
-*By sonofskywalker3. Deja-vu villager dialogue idea by u/Gribbleby. Thanks to Emmalution for playing it on YouTube and for the feedback that shaped 0.16 and 0.17. Built on SMAPI and HarmonyX. Stardew Valley is a trademark of ConcernedApe.*
+*By sonofskywalker3. Built on SMAPI and HarmonyX. Stardew Valley is a trademark of ConcernedApe.*
 
 ---
 
