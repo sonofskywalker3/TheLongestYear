@@ -377,6 +377,7 @@ namespace TheLongestYear.Loop
                         var outputs = new List<string>();
                         foreach (var output in rule?.OutputItem ?? new List<StardewValley.GameData.Machines.MachineItemOutput>())
                         {
+                            if (ArtisanAvailability.IsChanceOutput(output?.Condition)) continue;   // a roll is luck, not a route
                             outputs.AddRange(QueryIds(output?.ItemId, output?.PerItemCondition));
                             foreach (string raw in output?.RandomItemId ?? new List<string>())
                                 outputs.AddRange(QueryIds(raw, output?.PerItemCondition));

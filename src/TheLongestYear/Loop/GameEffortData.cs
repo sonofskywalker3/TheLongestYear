@@ -128,6 +128,7 @@ namespace TheLongestYear.Loop
                     foreach (MachineOutputRule rule in kv.Value?.OutputRules ?? new List<MachineOutputRule>())
                     {
                         var outputs = (rule.OutputItem ?? new List<MachineItemOutput>())
+                            .Where(o => !ArtisanAvailability.IsChanceOutput(o?.Condition))   // a roll is luck, not a route
                             .SelectMany(o => SpawnIds(o?.ItemId, o?.RandomItemId, o?.PerItemCondition))
                             .Distinct(StringComparer.Ordinal)
                             .ToList();
