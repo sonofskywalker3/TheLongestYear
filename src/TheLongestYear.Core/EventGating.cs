@@ -117,11 +117,7 @@ public sealed class EventGatingTables
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(key)) continue;
             var saw = new List<string>();
             foreach (string seg in key.Split('/'))
-            {
-                if (!seg.StartsWith("e ", StringComparison.Ordinal)) continue;
-                foreach (string tok in seg.Substring(2).Split(' ', StringSplitOptions.RemoveEmptyEntries))
-                    saw.Add(tok);
-            }
+                saw.AddRange(SawEventIds(seg));
             if (saw.Count > 0) deps.Add((id, saw));
         }
         bool changed = true;
@@ -143,6 +139,15 @@ public sealed class EventGatingTables
         }
     }
 
+    /// <summary>The ids a "saw event" condition names: <c>e 1 2</c>, or the long <c>SawEvent 1 2</c>.</summary>
+    private static string[] SawEventIds(string segment)
+    {
+        string[] args = segment.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        bool sawEvent = args.Length > 1
+            && (args[0] == "e" || string.Equals(args[0], "SawEvent", StringComparison.OrdinalIgnoreCase));
+        return sawEvent ? args[1..] : Array.Empty<string>();
+    }
+
     /// <summary>One step back from <paramref name="seeds"/>: every event a seed's precondition key
     /// names with <c>e &lt;id&gt;</c> is added to <paramref name="flagged"/>. Stardew Valley Expanded
     /// hangs an unlock's real requirement (the Skull Key, a friendship) on the scene BEFORE the one
@@ -161,8 +166,7 @@ public sealed class EventGatingTables
             if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(key) || !seeds.Contains(id)) continue;
             foreach (string seg in key.Split('/'))
             {
-                if (!seg.StartsWith("e ", StringComparison.Ordinal)) continue;
-                foreach (string tok in seg.Substring(2).Split(' ', StringSplitOptions.RemoveEmptyEntries))
+                foreach (string tok in SawEventIds(seg))
                 {
                     if (exclude != null && exclude.Contains(tok)) continue;
                     if (flagged.Add(tok)) added++;

@@ -87,7 +87,7 @@ public class ReplayableDetectionTests
             ("3918601", "3918601/e 3918600/O Sam/t 610 1700/A samJob1/p Sam/L"),
             ("3918602", "3918602/e 3918601/O Sam/t 610 1700/A samJob2/p Sam/L"),
             ("3918603", "3918603/e 3918602/O Sam/t 610 1700/A samJob3/p Sam/L"),
-            ("777", "777/e 3918603/e 191393"),          // chains onto the chain AND a suppressed id
+            ("777", "777/SawEvent 3918603/e 191393"),   // chains onto the chain (long spelling) AND a suppressed id
             ("191394", "191394/e 191393"),               // chains only onto a suppressed id: not flagged
             ("100", "100/t 600 1200"),                   // no chain
         };

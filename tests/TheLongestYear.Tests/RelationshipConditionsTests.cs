@@ -17,6 +17,13 @@ public class RelationshipConditionsTests
     [InlineData("5/o Edward/e 90905264", false)]     // not married
     [InlineData("6/!Dating Sam", false)]
     [InlineData("7/Rf", false)]                      // no roommate
+    [InlineData("9/!o Edward", true)]                // not "not married"
+    [InlineData("10/!Rf", true)]
+    [InlineData("11/!NotSpouse Sam", true)]
+    [InlineData("12/G PLAYER_HEARTS Any Naveen 3/G SYNCED_RANDOM day x 0.2", true)]
+    [InlineData("13/G IS_PASSIVE_FESTIVAL_TODAY X, PLAYER_NPC_RELATIONSHIP Current Isis Divorced", true)]
+    [InlineData("14/G !PLAYER_NPC_RELATIONSHIP Current Any Dating", false)]
+    [InlineData("15/!G PLAYER_HEARTS Current Sam 3", false)]
     [InlineData("8/d Mon Tue/r 0.5", false)]         // weekday and random chance, not D and R
     [InlineData("D Edward", false)]                  // the id itself is not a condition
     [InlineData("", false)]
