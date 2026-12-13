@@ -7,7 +7,7 @@ using Xunit;
 namespace TheLongestYear.Tests;
 
 /// <summary>Night Fishing re-roll (Jeff, 2026-08-28): only fish that are NOT catchable before
-/// 6pm anywhere, plus the Night Market's fish, at most one of those per bundle. Flounder
+/// 6pm anywhere, plus the fish only the Night Market has, at most one of those per bundle. Flounder
 /// (6am to 8pm) was landing in Night Fishing because the bundle's vanilla ingredients span
 /// every water, so the habitat rule let the whole ocean in.</summary>
 public class NightFishingCandidatesTests
@@ -18,7 +18,7 @@ public class NightFishingCandidatesTests
     private static PoolItem Fish(string id, int category = -4, params string[] locations)
         => new(id, 50, 3, Array.Empty<Season>(), locations, category);
 
-    private static readonly string[] NightMarketIds = { "(O)800", "(O)799", "(O)798", "(O)149" };
+    private static readonly string[] NightMarketIds = { "(O)800", "(O)799", "(O)798" };
 
     private static ItemPools Pools() => new()
     {
@@ -31,10 +31,11 @@ public class NightFishingCandidatesTests
             Fish("(O)267", -4, "Beach"),                    // Flounder 600-2000: day fish
             Fish("(O)148", -4, "Beach"),                    // Eel 1600-2600: catchable before 6pm
             Fish("(O)140", -4, "Forest"),                   // Walleye 1200-2600
-            Fish("(O)800", -4, "Beach", "Submarine"),       // Blobfish: Night Market
-            Fish("(O)799", -4, "Beach", "Submarine"),       // Spook Fish: Night Market
-            Fish("(O)798", -4, "Beach", "Submarine"),       // Midnight Squid: Night Market
+            Fish("(O)800", -4, "Submarine"),                // Blobfish: Night Market
+            Fish("(O)799", -4, "Submarine"),                // Spook Fish: Night Market
+            Fish("(O)798", -4, "Submarine"),                // Midnight Squid: Night Market
             Fish("(O)149", -4, "Beach", "Submarine"),       // Octopus: day fish also sold at the market
+            Fish("(O)154", -4, "Beach", "Submarine"),       // Sea Cucumber: day fish also sold at the market
             Fish("(O)152", 0, "Beach", "Submarine"),        // Seaweed: not a fish (category 0)
         },
         FishRows = new Dictionary<string, RawFishEntry>
@@ -50,6 +51,7 @@ public class NightFishingCandidatesTests
             ["799"] = RawFishEntry.Parse("799", Row("Spook Fish", "600 2600")),
             ["798"] = RawFishEntry.Parse("798", Row("Midnight Squid", "600 2600")),
             ["149"] = RawFishEntry.Parse("149", Row("Octopus", "600 1300")),
+            ["154"] = RawFishEntry.Parse("154", Row("Sea Cucumber", "600 1900")),
             ["152"] = RawFishEntry.Parse("152", Row("Seaweed", "600 2600")),
         },
     };
@@ -79,7 +81,7 @@ public class NightFishingCandidatesTests
                 new DomainMatch(PoolDomain.Fish, null), pools, new BundleGenerationTuning(), new Random(seed));
             var ids = filled.Slots.Select(s => s.ItemId).ToList();
             Assert.Equal(3, ids.Count);
-            Assert.DoesNotContain(ids, id => id is "(O)267" or "(O)148" or "(O)140" or "(O)152");
+            Assert.DoesNotContain(ids, id => id is "(O)267" or "(O)148" or "(O)140" or "(O)152" or "(O)149" or "(O)154");
             Assert.True(ids.Count(NightMarketIds.Contains) <= 1, string.Join(",", ids));
             marketSeen |= ids.Any(NightMarketIds.Contains);
             breamSeen |= ids.Contains("(O)132");

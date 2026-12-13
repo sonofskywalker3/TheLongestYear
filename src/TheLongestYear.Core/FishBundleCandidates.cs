@@ -23,8 +23,10 @@ namespace TheLongestYear.Core;
 ///   <item><see cref="ForNightFishing"/> (Jeff, 2026-08-28): Night Fishing's vanilla ingredients
 ///   span every water, so the habitat rule let daytime ocean fish like Flounder in. It now
 ///   asks only for fish that are NOT catchable before 6pm anywhere (every Data/Fish biting
-///   window opens at or after 1800), plus the Night Market's fish, which the filler caps at
-///   <see cref="NightMarketFishPerBundle"/> per bundle.</item>
+///   window opens at or after 1800), plus the fish only the Night Market has
+///   (<see cref="IsNightMarketOnlyFish"/>), which the filler caps at
+///   <see cref="NightMarketFishPerBundle"/> per bundle. Octopus and Sea Cucumber bite at the
+///   submarine too, but they are daytime beach fish, so they are out (Jeff, 2026-12-13).</item>
 /// </list>
 /// A Night Market fish is a real fish (Data/Objects category -4, so Seaweed does not count)
 /// that spawns in the Submarine and is not already night-only by its own hours. The trio the
@@ -36,6 +38,7 @@ public static class FishBundleCandidates
     public const string NightFishingBundleName = "Night Fishing";
     public const string SpecialtyFishBundleName = "Specialty Fish";
     public const string NightMarketLocation = "Submarine";
+    private const string NightMarketBeachLocation = "BeachNightMarket";
     public const int NightMarketFishPerBundle = 1;
     private const int FishCategory = -4;
     private const string ObjectQualifier = "(O)";
@@ -52,8 +55,11 @@ public static class FishBundleCandidates
     public static readonly IReadOnlySet<string> HardToReachLocations = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     {
         "Woods", "Desert", "DesertFestival", "UndergroundMine", "Mine", "SkullCave", "Sewer",
-        NightMarketLocation, "BeachNightMarket", "Caldera",
+        NightMarketLocation, NightMarketBeachLocation, "Caldera",
     };
+
+    private static readonly IReadOnlySet<string> NightMarketLocations =
+        new HashSet<string>(StringComparer.OrdinalIgnoreCase) { NightMarketLocation, NightMarketBeachLocation };
 
     /// <summary>Farm-type maps (Farm_Forest, Farm_Beach, ...) fish only on that one farm layout,
     /// so they say nothing about whether a fish is hard to reach: Woodskip also bites on the
@@ -138,7 +144,13 @@ public static class FishBundleCandidates
 
     public static IReadOnlyList<PoolItem> ForNightFishing(
         IReadOnlyList<PoolItem> fishPool, IReadOnlyDictionary<string, RawFishEntry> fishRows)
-        => fishPool.Where(p => IsNightOnly(p, fishRows) || IsNightMarketFish(p, fishRows)).ToList();
+        => fishPool.Where(p => IsNightOnly(p, fishRows) || IsNightMarketOnlyFish(p, fishRows)).ToList();
+
+    /// <summary>A Night Market fish with no spawn place outside the market. The pool builder keeps
+    /// only the market rows of Midnight Squid, Spook Fish and Blobfish, whose Beach rows the game
+    /// gates in code, so their locations read as the market alone.</summary>
+    public static bool IsNightMarketOnlyFish(PoolItem item, IReadOnlyDictionary<string, RawFishEntry> fishRows)
+        => IsNightMarketFish(item, fishRows) && item.Locations.All(NightMarketLocations.Contains);
 
     public static bool IsNightMarketFish(PoolItem item, IReadOnlyDictionary<string, RawFishEntry> fishRows)
         => item.Category == FishCategory
