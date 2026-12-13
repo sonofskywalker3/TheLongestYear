@@ -8,6 +8,7 @@ aims to follow [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - **Night Fishing no longer asks for Sea Cucumber or Octopus.** Both can be caught at the Night Market's submarine, but they are daytime fish at the beach. Its one Night Market fish is now always Midnight Squid, Spook Fish or Blobfish (or a modded fish found only at the market). A board you already have keeps its bundles until your next loop. Thanks to Tintenklexs.
+- **Defense Division's story no longer starts ahead after a loop.** If you dated or married someone in one loop, scenes that need that relationship were still marked as seen in the next one, so Defense Division thought you were still together and moved its story on. Those scenes now start over with your relationships, for any mod that uses them. Thanks to mjlol73.
 
 ### Added
 
