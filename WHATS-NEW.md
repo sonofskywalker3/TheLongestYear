@@ -2,6 +2,12 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.71
+
+**Fixed: Night Fishing asked for daytime fish.** Sea Cucumber and Octopus can be caught at the Night Market's submarine, but at the beach they are daytime fish. Night Fishing no longer asks for either. Bundles you already have stay as they are until your next loop. Thanks to Tintenklexs.
+
+**Fixed: some scenes about dating or marriage didn't start over with the loop.** If you dated or married someone, scenes that depend on it could stay marked as seen in the next loop. With Defense Division installed, that moved its story ahead. Those scenes now start over with your relationships. Thanks to mjlol73.
+
 ## 1.2.70
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.

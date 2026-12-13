@@ -21,41 +21,13 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.70
+## What's New in 1.2.71
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
-<details>
-<summary><b>Everything new in 1.2.70</b></summary>
+**Fixed: Night Fishing asked for daytime fish.** Sea Cucumber and Octopus can be caught at the Night Market's submarine, but at the beach they are daytime fish. Night Fishing no longer asks for either. Bundles you already have stay as they are until your next loop. Thanks to Tintenklexs.
 
-**New: your winning year is kept for Year 2.** When you win, the mod copies your save before you spend any JP or choose between Loop again and Keep playing. Nothing you do afterwards changes that copy. If you already won and chose Keep playing, the copy is made the next time you load that farm. The copies are in TheLongestYear/ClearSaves, beside your Saves folder. Please leave them there.
-
-**New: After the Win.** Win, choose Loop again, and the JP shop gets a new tab with 14 upgrades that would be far too strong for a normal run. You won, now go crazy. Each one you own can be switched on or off on the Active tab of the Junimo shrine. None of these 14 carry into Year 2.
-
-- **Double JP** (2,000 JP): All Junimo Point gains are increased by 100%. Adds to Junimo Favor.
-- **Half Price** (2,000 JP): Everything in the JP shop costs half as much.
-- **Keep All Hearts** (2,500 JP): Villagers keep their friendship with you every loop. Up to 10 hearts, or 8 for anyone you can date.
-- **Keep Your Gold** (2,000 JP): Start each loop with the gold you had at the end of the last one.
-- **Keep Every Recipe** (1,500 JP): Every cooking and crafting recipe you know stays known.
-- **Keep Your Backpack** (1,500 JP): Everything you are carrying comes with you, tools and backpack size included. Quest items stay behind.
-- **Double Output** (2,000 JP): Machines and tappers have a 50% chance to make double.
-- **Overnight Machines** (2,500 JP): Machines and tappers are ready the next morning, casks included. Not incubators.
-- **Evergreen** (3,000 JP): Crops and fruit trees grow in any season on your farm. If you switch this off, crops that are out of season die overnight.
-- **Giant's Harvest** (2,500 JP): Every crop you harvest gives double, giant crops included.
-- **Tireless** (1,500 JP): Nothing you do uses energy.
-- **Untouchable** (2,000 JP): Nothing can hurt you.
-- **Lucky Every Day** (750 JP): Every day is as lucky as a day can be.
-- **Fleet Foot** (1,000 JP): You run 50% faster.
-
-**New: Junimo Stash IV and V.** The stash now goes up to 20 slots for 2,100 JP and 24 slots for 2,975 JP. Thanks to mjlol73.
-
-**New: three more mods are supported.** Yet Another Cooking Skill (Cooking Skill Redux), Apex Mastery and Visit Mount Vapius. The Longest Year knows what each one adds and when it can first be had in a year.
-
-**Changed: supported mods work better together.** Some mods add extra items, shop stock or forage only when another mod is installed too. Those extras now count for Cornucopia More Crops with Stardew Valley Expanded, Sunberry Village or Visit Mount Vapius, for Visit Mount Vapius with Archaeology Skill or Sunberry Village, and for Archaeology Skill with Yet Another Cooking Skill.
-
-**Fixed: the last slot of Junimo Stash III was drawn over your backpack.** The 16th slot sat below the chest, on top of your own items. The stash is now always drawn in full rows.
-
-</details>
+**Fixed: some scenes about dating or marriage didn't start over with the loop.** If you dated or married someone, scenes that depend on it could stay marked as seen in the next loop. With Defense Division installed, that moved its story ahead. Those scenes now start over with your relationships. Thanks to mjlol73.
 
 **Older versions:** see [What's New in each release](WHATS-NEW.md) on GitHub.
 
