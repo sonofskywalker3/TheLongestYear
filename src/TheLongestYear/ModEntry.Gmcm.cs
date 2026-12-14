@@ -21,6 +21,21 @@ namespace TheLongestYear
 {
     public sealed partial class ModEntry
     {
+        /// <summary>The settings page glue; null without GMCM.</summary>
+        private DifficultyLever _difficultyLever;
+
+        /// <summary>tly_settings [row]: open the settings page with no mouse, for tly_menushot.</summary>
+        private void CmdSettings(string command, string[] args)
+        {
+            if (_difficultyLever == null)
+            {
+                this.Monitor.Log("tly_settings: GMCM is not installed.", LogLevel.Warn);
+                return;
+            }
+            int row = args.Length > 0 && int.TryParse(args[0], out int parsed) ? parsed : 0;
+            _difficultyLever.OpenPageAt(row);
+        }
+
         /// <summary>Register every config option with Generic Mod Config Menu, when it is installed.</summary>
         private void RegisterGmcm()
         {
@@ -44,6 +59,7 @@ namespace TheLongestYear
                     this.WriteConfigWithBackup();
                 });
             difficultyLever = new DifficultyLever(this.Helper, gmcm, this.ModManifest, this.Monitor);
+            _difficultyLever = difficultyLever;
 
             gmcm.AddSectionTitle(this.ModManifest, () => Strings.Get("gmcm.section"));
             gmcm.AddParagraph(this.ModManifest,

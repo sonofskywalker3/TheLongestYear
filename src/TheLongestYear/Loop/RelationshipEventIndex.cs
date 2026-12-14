@@ -1,18 +1,18 @@
 using System;
 using System.Collections.Generic;
 using StardewValley;
+using TheLongestYear.Core;
 
 namespace TheLongestYear.Loop
 {
     /// <summary>
-    /// Identifies relationship/heart events — those whose Data/Events key carries a
-    /// friendship precondition ("f &lt;npc&gt; &lt;points&gt;"). These must RESET each loop: the player
+    /// Identifies relationship/heart events — those whose Data/Events key needs friendship points,
+    /// dating, marriage or a roommate (<see cref="RelationshipConditions"/>). These must RESET each loop: the player
     /// rebuilds every friendship from zero on a reset, so a heart event watched in a prior run should
     /// be re-watchable as the relationship is rebuilt. <see cref="FarmerReset"/> therefore excludes
     /// these ids from the cross-loop seen re-seed rather than preserving them.
     ///
-    /// Built once from content (lazily) and cached. The friendship gate is detected per the vanilla
-    /// event-precondition format: a "/"-separated key segment beginning with "f " (f-space).
+    /// Built once from content (lazily) and cached.
     /// </summary>
     internal static class RelationshipEventIndex
     {
@@ -31,7 +31,7 @@ namespace TheLongestYear.Loop
         private static HashSet<string> _ids;
         private static Dictionary<string, string> _npcByEvent;
 
-        /// <summary>Friendship-gated event ids, built lazily from Data/Events and cached.</summary>
+        /// <summary>Relationship-gated event ids, built lazily from Data/Events and cached.</summary>
         public static HashSet<string> Ids => _ids ??= Build();
 
         public static bool Contains(string eventId) => Ids.Contains(eventId);
@@ -85,12 +85,13 @@ namespace TheLongestYear.Loop
                 {
                     string[] segs = key.Split('/');
                     if (segs.Length == 0) continue;
+                    if (RelationshipConditions.NeedsRelationship(key))
+                        set.Add(segs[0]);
                     for (int i = 1; i < segs.Length; i++)
                     {
-                        // A friendship precondition segment is "f <npc> <points>".
+                        // The heart-event villager, for the deja-vu rollup: "f <npc> <points>".
                         if (segs[i].StartsWith("f ", StringComparison.Ordinal))
                         {
-                            set.Add(segs[0]);
                             string[] parts = segs[i].Split(' ', StringSplitOptions.RemoveEmptyEntries);
                             if (parts.Length >= 2 && !byEvent.ContainsKey(segs[0]))
                                 byEvent[segs[0]] = parts[1];

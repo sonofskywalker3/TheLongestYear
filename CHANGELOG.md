@@ -3,6 +3,17 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.71 - 2026-12-14
+
+### Fixed
+
+- **Night Fishing no longer asks for Sea Cucumber or Octopus.** Both can be caught at the Night Market's submarine, but they are daytime fish at the beach. Its one Night Market fish is now always Midnight Squid, Spook Fish or Blobfish (or a modded fish found only at the market). A board you already have keeps its bundles until your next loop. Thanks to Tintenklexs.
+- **Defense Division's story no longer starts ahead after a loop.** If you dated or married someone in one loop, scenes that need that relationship were still marked as seen in the next one, so Defense Division thought you were still together and moved its story on. Those scenes now start over with your relationships, for any mod that uses them. Thanks to mjlol73.
+
+### Added
+
+- Debug console command `tly_settings [row]` opens the settings page without a mouse, for screenshots.
+
 ## 1.2.70 - 2026-12-12
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
