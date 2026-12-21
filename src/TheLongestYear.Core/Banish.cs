@@ -48,9 +48,13 @@ public static class BanishLadder
     /// <summary>The next banish's price at the run's shrine price factor (rounded away from zero,
     /// like <see cref="UpgradePricing"/>).</summary>
     public static long CostFor(int honouredSoFar, double factor = 1.0)
+        => CostFor(honouredSoFar, factor, PriceOverrides.Current);
+
+    /// <summary>The same, with each step's price read through <paramref name="prices"/>.</summary>
+    internal static long CostFor(int honouredSoFar, double factor, PriceTable prices)
     {
         int index = Math.Clamp(honouredSoFar, 0, Costs.Count - 1);
-        long cost = Costs[index];
+        long cost = prices.BaseFor(PriceKeys.Banish(index + 1), Costs[index]);
         if (factor == 1.0) return cost;
         long scaled = (long)Math.Round(cost * factor, MidpointRounding.AwayFromZero);
         return scaled < 0 ? 0 : scaled;

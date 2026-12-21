@@ -10,9 +10,15 @@ public static class RerollPricing
     private const int MaxDoublings = 40;
 
     public static long CostOf(RerollMode mode, int rerollsAlreadyThisWeek)
+        => CostOf(mode, rerollsAlreadyThisWeek, PriceOverrides.Current);
+
+    /// <summary>The same, with the first re-roll's price read through <paramref name="prices"/>.</summary>
+    internal static long CostOf(RerollMode mode, int rerollsAlreadyThisWeek, PriceTable prices)
     {
         if (mode != RerollMode.CostsJp) return 0;
+        long first = prices.BaseFor(PriceKeys.Reroll, BaseCost);
+        if (first >= MaxCost) return MaxCost;
         int n = System.Math.Clamp(rerollsAlreadyThisWeek, 0, MaxDoublings);
-        return System.Math.Min(MaxCost, BaseCost << n);
+        return System.Math.Min(MaxCost, first << n);
     }
 }
