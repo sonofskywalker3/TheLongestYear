@@ -25,13 +25,14 @@ public static class UpgradePricing
         => EffectiveCost(definition, factor, state, PriceOverrides.Current);
 
     /// <summary>The same, read through <paramref name="prices"/>: a price the player set in the price
-    /// file stands in for the row's Normal price (a Gift so priced leaves the shared ladder), and the
-    /// factor applies to it like any other.</summary>
+    /// file stands in for the row's Normal price (for a Gift, the ladder's first step, and it still climbs
+    /// with every Gift owned), and the factor applies to it like any other.</summary>
     internal static long EffectiveCost(UpgradeDefinition definition, double factor, MetaState state, PriceTable prices)
     {
         if (definition == null) throw new ArgumentNullException(nameof(definition));
-        long normal = state != null && GiftLadder.IsGift(definition) ? GiftLadder.CostFor(state) : definition.Cost;
-        long baseCost = prices.BaseFor(definition.Id, normal);
+        long baseCost = state != null && GiftLadder.IsGift(definition)
+            ? GiftLadder.CostFor(state, prices.BaseFor(definition.Id, GiftLadder.BaseCost))
+            : prices.BaseFor(definition.Id, definition.Cost);
         if (factor == 1.0) return baseCost;
         long scaled = (long)Math.Round(baseCost * factor, MidpointRounding.AwayFromZero);
         return scaled < 0 ? 0 : scaled;

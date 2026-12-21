@@ -28,7 +28,7 @@ public class PriceTableTests
     }
 
     [Fact]
-    public void A_gift_priced_in_the_file_leaves_the_shared_ladder_and_the_other_gifts_stay_on_it()
+    public void A_gift_priced_in_the_file_climbs_from_that_price_and_the_other_gifts_are_untouched()
     {
         var state = new MetaState();
         state.OwnedUpgrades.Add(GiftLadder.KeepMinecartsId);
@@ -36,7 +36,7 @@ public class PriceTableTests
         UpgradeDefinition bridge = UpgradeCatalog.TryGet(GiftLadder.KeepQuarryBridgeId)!;
         PriceTable table = Table((GiftLadder.KeepGreenhouseId, 400));
 
-        Assert.Equal(400, UpgradePricing.EffectiveCost(greenhouse, Normal, state, table));
+        Assert.Equal(800, UpgradePricing.EffectiveCost(greenhouse, Normal, state, table));
         Assert.Equal(GiftLadder.CostFor(state), UpgradePricing.EffectiveCost(bridge, Normal, state, table));
     }
 

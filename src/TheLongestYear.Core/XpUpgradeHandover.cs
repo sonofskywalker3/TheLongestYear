@@ -70,10 +70,11 @@ public static class XpUpgradeHandover
         return RetiredPerSkillCosts[tier];
     }
 
-    /// <summary>The refund for one retired row at this price factor, rounded like a purchase.</summary>
+    /// <summary>The refund for one retired row at this price factor, rounded like a purchase. What the
+    /// row cost then, so the player's price file is not read.</summary>
     public static long RefundOf(string id, double priceFactor)
         => UpgradePricing.EffectiveCost(
-            new UpgradeDefinition(id, UpgradeCategory.Efficiency, BaseCostOf(id)), priceFactor);
+            new UpgradeDefinition(id, UpgradeCategory.Efficiency, BaseCostOf(id)), priceFactor, state: null!, PriceTable.Empty);
 
     public sealed class Result
     {

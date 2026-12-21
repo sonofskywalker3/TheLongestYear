@@ -53,7 +53,7 @@ namespace TheLongestYear.Integration
                 {
                     text = File.ReadAllText(path);
                 }
-                catch (IOException ex)
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
                 {
                     _monitor.Log($"{FileName} could not be opened ({ex.Message}). Every price is the normal one.", LogLevel.Warn);
                     text = null;
@@ -102,8 +102,8 @@ namespace TheLongestYear.Integration
             text.AppendLine();
             text.AppendLine("Then restart the game. The price you set is the Normal price: the difficulty price setting still");
             text.AppendLine("raises or lowers it. 0 makes a row free. A ring power still costs more with each one you buy in a loop,");
-            text.AppendLine("and each re-roll in a week still costs double the last. A Gift of the Junimos you price here stops");
-            text.AppendLine("climbing with the other Gifts. Crash Course and Elevator Pass follow the normal price of the keep");
+            text.AppendLine("and each re-roll in a week still costs double the last. A Gift of the Junimos still costs that much");
+            text.AppendLine("again for every Gift you own. Crash Course and Elevator Pass follow the normal price of the keep");
             text.AppendLine("they stand in for and cannot be set. The cost of keeping your board is in config.json (BundleHoldCosts).");
             text.AppendLine();
             foreach (PriceReferenceRow row in PriceKeys.Reference())

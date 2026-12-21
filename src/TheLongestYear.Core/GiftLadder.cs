@@ -47,7 +47,10 @@ public static class GiftLadder
     }
 
     /// <summary>The next Gift's base price for this player: BaseCost x (owned + 1), capped at MaxStep.</summary>
-    public static long CostFor(MetaState state) => BaseCost * Math.Min(MaxStep, OwnedCount(state) + 1);
+    public static long CostFor(MetaState state) => CostFor(state, BaseCost);
+
+    /// <summary>The same ladder climbed from <paramref name="firstStep"/> (a Gift's price in the player's price file).</summary>
+    public static long CostFor(MetaState state, long firstStep) => firstStep * Math.Min(MaxStep, OwnedCount(state) + 1);
 
     /// <summary>Completion mails to put back after a reset, one per owned Gift.</summary>
     public static List<string> KeptMails(MetaState state)
