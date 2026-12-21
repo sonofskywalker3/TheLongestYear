@@ -71,6 +71,33 @@ namespace TheLongestYear.Loop
         }
     }
 
+    /// <summary>Slime Charmer's damage block, done here as well. Farmer.takeDamage asks
+    /// isWearingRing("520") for it, and in the game that one call does not reach
+    /// <see cref="RingPowerWornPatch"/> (seen 2026-12-21: 40 of 40 slime hits hurt with the power,
+    /// none with the ring, while the Thorns and Yoba questions later in the same method were
+    /// answered). So a slime's hit is turned away before the method runs.</summary>
+    [HarmonyPatch(typeof(Farmer), nameof(Farmer.takeDamage), new Type[] { typeof(int), typeof(bool), typeof(Monster) })]
+    internal static class RingPowerSlimeCharmPatch
+    {
+        private const string SlimeCharmerRingId = "520";
+
+        // ReSharper disable once InconsistentNaming
+        private static bool Prefix(Farmer __instance, Monster damager)
+        {
+            if (!RingPowerService.AnyHeld || !(damager is GreenSlime || damager is BigSlime)) return true;
+            try
+            {
+                List<Ring> rings = RingPowerService.InEffect(__instance);
+                for (int i = 0; i < rings.Count; i++)
+                {
+                    if (rings[i].GetsEffectOfRing(SlimeCharmerRingId)) return false;
+                }
+            }
+            catch (Exception ex) { PatchLog.WarnOnce("ringpower.charm", $"Ring power slime check failed: {ex}"); }
+            return true;
+        }
+    }
+
     /// <summary>The count form of the same question. A ring power adds one, and only while no worn
     /// ring gives its effect, so a worn ring and its power never both count.</summary>
     [HarmonyPatch(typeof(Farmer), nameof(Farmer.GetEffectsOfRingMultiplier))]
