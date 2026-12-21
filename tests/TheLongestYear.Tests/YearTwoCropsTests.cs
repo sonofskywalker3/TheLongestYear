@@ -48,6 +48,20 @@ public class YearTwoCropsTests
         Assert.Empty(YearTwoCrops.ExcludedFor(_ => false, DifficultyStep.Normal));
     }
 
+    // Row ids as the two packs write them (data/shop_pierre.json and data/shop_joja.json). The
+    // Joja rows have the same ids, and are kept shut by the shop: only SeedShop rows are tested.
+    [Theory]
+    [InlineData("Cornucopia.MoreCrops_CropSeedsSpringRare", true)]
+    [InlineData("Cornucopia.MoreFlowers_CropSeedsSpringRare", true)]
+    [InlineData("Cornucopia.MoreFlowers_CropSeedsWinterRare", true)]
+    [InlineData("Cornucopia.MoreFlowers_CropSeedsSpringCommon", false)]
+    [InlineData("Cornucopia.MoreFlowers_BushSeeds", false)]
+    [InlineData("Cornucopia.MoreFlowers_FruitTreeSaplings", false)]
+    [InlineData("Cornucopia.ArtisanMachines_CropSeedsSpringRare", false)]
+    [InlineData(null, false)]
+    public void Pierre_upgrade_opens_the_rare_seed_rows_of_both_cornucopia_packs(string? rowId, bool opened)
+        => Assert.Equal(opened, YearTwoCrops.IsCornucopiaRareSeedRow(rowId));
+
     [Fact]
     public void Both_cultivation_upgrades_exist_cost_the_same_and_undercut_pierre()
     {

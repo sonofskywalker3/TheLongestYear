@@ -24,8 +24,6 @@ namespace TheLongestYear.Loop
         public const string ShopAssetName = "Data/Shops";
         private const string SeedShopId = "SeedShop";
         private static readonly string[] Year2SeedIds = { "(O)476", "(O)485", "(O)489" };
-        private const string CornucopiaSeedRowPrefix = "Cornucopia.MoreCrops_CropSeeds";
-        private const string CornucopiaRareRowSuffix = "Rare";
         private static readonly Regex YearClause = new Regex(
             @"\s*,?\s*\bYEAR\s+\d+\b", RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
@@ -67,14 +65,12 @@ namespace TheLongestYear.Loop
             }, AssetEditPriority.Late);
         }
 
-        /// <summary>Cornucopia More Crops' four seasonal "rare seeds" rows at Pierre's, its only
-        /// year-2 lines (Jeff, 2026-11-05: the same purchase opens them). Each sells that season's
-        /// whole seed list and skips what the year-1 row already stocks, so opening it adds only the
-        /// rare seeds. Shop access only: the bundle board still treats those crops as year 2.</summary>
+        /// <summary>The four seasonal "rare seeds" rows at Pierre's of Cornucopia More Crops and of
+        /// Cornucopia More Flowers, their only year-2 lines (Jeff, 2026-11-05 and 2026-12-21: the
+        /// same purchase opens them). The rule is <see cref="Core.YearTwoCrops.IsCornucopiaRareSeedRow"/>.
+        /// Pierre's rows only: the Joja rows stay closed.</summary>
         internal static bool IsCornucopiaYear2Row(string rowId)
-            => rowId != null
-               && rowId.StartsWith(CornucopiaSeedRowPrefix, StringComparison.Ordinal)
-               && rowId.EndsWith(CornucopiaRareRowSuffix, StringComparison.Ordinal);
+            => Core.YearTwoCrops.IsCornucopiaRareSeedRow(rowId);
 
         /// <summary>Remove every <c>YEAR n</c> clause from a comma-separated game-state query;
         /// returns null when nothing else remains (null condition = always available).</summary>

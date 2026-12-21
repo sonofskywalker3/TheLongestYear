@@ -54,6 +54,25 @@ public static class YearTwoCrops
     public static readonly IReadOnlySet<string> TlyUnlockedSeedIds =
         new HashSet<string>(StringComparer.Ordinal) { "(O)476", "(O)485", "(O)489" };
 
+    /// <summary>The Cornucopia packs whose seasonal "rare seeds" rows at Pierre's the same purchase
+    /// opens (Jeff, 2026-11-05 for More Crops, 2026-12-21 for More Flowers). Both packs name the
+    /// rows <c>&lt;UniqueID&gt;_CropSeeds&lt;Season&gt;Rare</c>.</summary>
+    private static readonly string[] CornucopiaSeedRowPrefixes =
+    {
+        "Cornucopia.MoreCrops_CropSeeds",
+        "Cornucopia.MoreFlowers_CropSeeds",
+    };
+    private const string CornucopiaRareRowSuffix = "Rare";
+
+    /// <summary>True for a Cornucopia pack's year-2 "rare seeds" row at Pierre's, its only year-2
+    /// lines. Each sells that season's whole seed list and skips what the year-1 row already
+    /// stocks, so opening it adds only the rare seeds. The year-1 "Common" rows and every other
+    /// shop row are left alone.</summary>
+    public static bool IsCornucopiaRareSeedRow(string? rowId)
+        => rowId != null
+           && rowId.EndsWith(CornucopiaRareRowSuffix, StringComparison.Ordinal)
+           && CornucopiaSeedRowPrefixes.Any(prefix => rowId.StartsWith(prefix, StringComparison.Ordinal));
+
     /// <summary>Qualified ids to keep out of every pool for a player with these upgrades, on this
     /// difficulty step. Only Easy still refuses year-2 crops outright once the pools carry them at
     /// weight 1 (spec 2026-08-28-obtainable-board, section 3); Normal and above ask for them like
