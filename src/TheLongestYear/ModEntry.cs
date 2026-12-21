@@ -369,6 +369,8 @@ namespace TheLongestYear
             // (TLY's board has to win over the one it writes at load), normal otherwise.
             helper.Events.GameLoop.SaveLoaded += this.OnSaveLoadedNormal;
             helper.Events.GameLoop.SaveLoaded += this.OnSaveLoadedLate;
+            // After the two above: the price reference lists the rows a save adds (other mods' skills and books).
+            PriceFile.Hook(helper, this.Monitor);
             helper.Events.Player.Warped += this.OnWarpedForFarmArrivalScene;
             TheLongestYear.Loop.WillyRodQuest.Init(this.Monitor);
             helper.Events.Player.Warped += TheLongestYear.Loop.WillyRodQuest.OnWarped;

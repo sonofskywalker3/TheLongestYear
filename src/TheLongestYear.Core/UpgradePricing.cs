@@ -16,24 +16,23 @@ public static class UpgradePricing
     /// <summary>The JP price charged and displayed for an upgrade. Rounded away from zero, floor
     /// 0. A free upgrade stays free at every step, because zero times anything is zero.</summary>
     public static long EffectiveCost(UpgradeDefinition definition, double factor)
-    {
-        if (definition == null) throw new ArgumentNullException(nameof(definition));
-        if (factor == 1.0)
-            return definition.Cost;
-
-        long scaled = (long)Math.Round(definition.Cost * factor, MidpointRounding.AwayFromZero);
-        return scaled < 0 ? 0 : scaled;
-    }
+        => EffectiveCost(definition, factor, state: null!, PriceOverrides.Current);
 
     /// <summary>Convenience overload for callers holding the run's stamped profile.</summary>
     /// <summary>Price for THIS player: Gifts of the Junimos read the shared ladder
     /// (<see cref="GiftLadder.CostFor"/>) instead of their catalog cost, then the factor applies.</summary>
     public static long EffectiveCost(UpgradeDefinition definition, double factor, MetaState state)
+        => EffectiveCost(definition, factor, state, PriceOverrides.Current);
+
+    /// <summary>The same, read through <paramref name="prices"/>: a price the player set in the price
+    /// file stands in for the row's Normal price (for a Gift, the ladder's first step, and it still climbs
+    /// with every Gift owned), and the factor applies to it like any other.</summary>
+    internal static long EffectiveCost(UpgradeDefinition definition, double factor, MetaState state, PriceTable prices)
     {
         if (definition == null) throw new ArgumentNullException(nameof(definition));
-        if (state == null || !GiftLadder.IsGift(definition))
-            return EffectiveCost(definition, factor);
-        long baseCost = GiftLadder.CostFor(state);
+        long baseCost = state != null && GiftLadder.IsGift(definition)
+            ? GiftLadder.CostFor(state, prices.BaseFor(definition.Id, GiftLadder.BaseCost))
+            : prices.BaseFor(definition.Id, definition.Cost);
         if (factor == 1.0) return baseCost;
         long scaled = (long)Math.Round(baseCost * factor, MidpointRounding.AwayFromZero);
         return scaled < 0 ? 0 : scaled;

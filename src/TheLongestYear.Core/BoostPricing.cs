@@ -12,14 +12,19 @@ public static class BoostPricing
     public const int DeepestElevatorFloor = 120;
     private const double TwinFraction = 0.2;
 
-    public static long CostOf(BoostDefinition def, RunState run, BoostContext ctx) => def.Id switch
+    public static long CostOf(BoostDefinition def, RunState run, BoostContext ctx)
+        => CostOf(def, run, ctx, PriceOverrides.Current);
+
+    /// <summary>The same, read through <paramref name="prices"/>. The two computed rows follow the
+    /// keep they twin at its Normal price and have no price of their own to set.</summary>
+    internal static long CostOf(BoostDefinition def, RunState run, BoostContext ctx, PriceTable prices) => def.Id switch
     {
         BoostId.CrashCourse => ctx.Skill >= 0 && ctx.Skill < ctx.SkillLevels.Count
             ? CrashCourseCost(ctx.SkillLevels[ctx.Skill] + 1, run.SkillLevelsBoughtTotal)
             : 0,
         BoostId.ElevatorPass => ElevatorPassCost(ElevatorLanding(ctx.MineFloor)),
-        _ when def.RingId != null => RingPowers.Cost(def.Cost, RingPowers.BoughtThisLoop(run)),
-        _ => def.Cost,
+        _ when def.RingId != null => RingPowers.Cost(prices.BaseFor(PriceKeys.Boost(def), def.Cost), RingPowers.BoughtThisLoop(run)),
+        _ => prices.BaseFor(PriceKeys.Boost(def), def.Cost),
     };
 
     /// <summary>0.2 x keepCost(target) x 3^(boughtSoFar): 10 / 60 / 90 for the ruling's worked example.</summary>

@@ -136,7 +136,7 @@ Eleven difficulty dials live in the mod's settings menu (GMCM) under **Difficult
 
 You are not locked into the board you picked when you started. **Bundle source** in the mod's settings menu (GMCM) is one setting with three choices, and you can move an existing save between any of them:
 
-- **TLY Custom** - the mod composes a fresh board every loop from the vanilla and remix pools plus its own authored bundles. It asks only for vanilla items and gives only vanilla rewards: other mods' items are left out so the balance holds. **Allow mod items in custom bundles**, next to Bundle source, lets other mods' items in. It is off on new games, and saves from before 0.19.4 start with it on. With it on, bundles ask only for items from the supported mods listed above. Items from any other mod are still left out.
+- **TLY Custom** - the mod composes a fresh board every loop from the vanilla and remix pools plus its own authored bundles. It asks only for vanilla items and gives only vanilla rewards: other mods' items are left out so the balance holds. **Mod items in custom bundles**, next to Bundle source, lets other mods' items in. It is off on new games, and saves from before 0.19.4 start with it on. With it on, bundles ask only for items from the supported mods listed above. Items from any other mod are still left out.
 - **Normal** - the game's own standard bundle layout, re-rolled the same way each loop.
 - **Remixed** - the game's own remixed layout, likewise.
 
@@ -163,7 +163,7 @@ Anything in the settings menu is easiest to change there. The most useful ones t
 - `StashTileX/Y` (default `0,0`, auto): Where the Junimo Stash chest is placed (`0,0` = auto-pick near the farmhouse). The Keeping Book (Cookbook, Craftbook and Herd Book) is placeable furniture you can put anywhere.
 - `BundleHoldCosts` (default `[0, 50, 100, 200, 300]`): JP cost of keeping the same bundle board on a Fail night, by how many holds you have taken in a row (first is free; the last value repeats). Reshuffling resets the count
 
-Upgrade prices are defined in the upgrade catalog (e.g. Cookbook/Craftbook tiers at 150 / 350 / 700 / 1200 JP). Feedback on these is welcome.
+To change what something costs, make a file called `prices.json` in `Mods/TheLongestYear` holding only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. The price you set for an upgrade is its Normal price, so the Upgrade prices difficulty setting still raises or lowers it. Feedback on the normal prices is welcome.
 
 ---
 

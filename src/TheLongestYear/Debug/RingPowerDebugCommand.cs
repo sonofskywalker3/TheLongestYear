@@ -19,7 +19,9 @@ namespace TheLongestYear.DebugCommands
             "Debug: the ring powers. Usage: tly_rings list | record <ringId> (owned this loop: locked until the next) | " +
             "earlier <ringId|all> (owned in an earlier loop: unlocked now) | forget <ringId|all> | buy <ringId|boostId> | stats | " +
             "wear <ringId|off> (put a real ring in the left slot the way the inventory does, or take it off) | " +
-            "kill (from half health, a Green Slime beside you, killed by you: the on-kill rings fire)";
+            "kill (from half health, a Green Slime beside you, killed by you: the on-kill rings fire) | " +
+            "hit [slime|bat] [times] (that monster beside you deals contact damage: the on-hit rings fire) | " +
+            "debuff (how long a new Slimed debuff would last)";
 
         private const int MinArgsWithTarget = 2;
         private const string AllRings = "all";
@@ -68,6 +70,12 @@ namespace TheLongestYear.DebugCommands
                     break;
                 case "kill":
                     Kill(monitor);
+                    break;
+                case "hit":
+                    Hit(monitor, target ?? SlimeAttacker, args.Length > MinArgsWithTarget && int.TryParse(args[2], out int times) && times > 0 ? times : 1);
+                    break;
+                case "debuff":
+                    monitor.Log($"tly_rings: a new Slimed debuff would last {new Buff(SlimedBuffId).millisecondsDuration} ms.", LogLevel.Info);
                     break;
                 default:
                     monitor.Log(Description, LogLevel.Warn);
@@ -134,13 +142,54 @@ namespace TheLongestYear.DebugCommands
             int healthBefore = p.health;
             float speedBefore = p.buffs.Speed;
             int debrisBefore = here.debris.Count;
+            int spritesBefore = here.temporarySprites.Count;
             bool hit = here.damageMonster(slime.GetBoundingBox(), KillDamage, KillDamage, false, p);
             monitor.Log(
                 $"tly_rings: kill {(hit ? "landed" : "missed")}, slime {(here.characters.Contains(slime) ? "still here" : "gone")}; " +
                 $"health {healthBefore} -> {p.health}/{p.maxHealth}, speed buff {speedBefore} -> {p.buffs.Speed}, " +
-                $"debris {debrisBefore} -> {here.debris.Count}, buffs: {string.Join(", ", p.buffs.AppliedBuffIds.DefaultIfEmpty("none"))}.",
+                $"debris {debrisBefore} -> {here.debris.Count}, sprites {spritesBefore} -> {here.temporarySprites.Count}, buffs: {string.Join(", ", p.buffs.AppliedBuffIds.DefaultIfEmpty("none"))}.",
                 LogLevel.Info);
         }
+
+        private const string SlimeAttacker = "slime";
+        private const string SlimedBuffId = "13";
+        private const int HitDamage = 20;
+        private const int HitStartHealth = 60;
+
+        /// <summary>A monster one tile to the player's right deals contact damage through
+        /// <see cref="Farmer.takeDamage"/>, the call a monster's touch makes, so the on-hit rings are asked.
+        /// Each hit starts from the same health with the invincibility window cleared.</summary>
+        private static void Hit(IMonitor monitor, string kind, int times)
+        {
+            Farmer p = Game1.player;
+            GameLocation here = p.currentLocation;
+            var spot = new Microsoft.Xna.Framework.Vector2(p.Position.X + TileSize, p.Position.Y);
+            StardewValley.Monsters.Monster monster = kind.Equals(SlimeAttacker, StringComparison.OrdinalIgnoreCase)
+                ? new StardewValley.Monsters.GreenSlime(spot, 0)
+                : new StardewValley.Monsters.Bat(spot);
+            here.characters.Add(monster);
+            monster.currentLocation = here;   // a slime's touch plays a sound there
+            int hurt = 0, blocked = 0, monsterStart = monster.Health;
+            for (int i = 0; i < times; i++)
+            {
+                p.health = Math.Min(p.maxHealth, HitStartHealth);
+                p.temporarilyInvincible = false;
+                p.buffs.Remove(YobaBuffId);
+                bool hadBlessing = p.hasBuff(YobaBuffId);
+                p.takeDamage(HitDamage, false, monster);
+                if (p.health < HitStartHealth) hurt++;
+                else if (!hadBlessing && p.hasBuff(YobaBuffId)) blocked++;
+            }
+            monitor.Log(
+                $"tly_rings: {times} hit(s) from a {monster.GetType().Name}: hurt {hurt}, blessed instead {blocked}, " +
+                $"untouched {times - hurt - blocked}; last health {p.health}/{p.maxHealth}; monster health {monsterStart} -> {monster.Health}.",
+                LogLevel.Info);
+            here.characters.Remove(monster);
+            p.temporarilyInvincible = false;
+            p.health = p.maxHealth;
+        }
+
+        private const string YobaBuffId = "21";
 
         /// <summary>The numbers the stat rings change, and the by-id checks, as the game reads them now.</summary>
         private static void Stats(IMonitor monitor)
