@@ -3,6 +3,19 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.72 - 2026-12-21
+
+### Added
+
+- **Your own prices.** A file called `prices.json` in `Mods/TheLongestYear` sets the price of any upgrade, shrine boost, the weekly re-roll or a banish step. It holds only the prices you change, for example `{ "keep_coop": 300, "reroll": 25 }`, and is read when the game starts. `prices-reference.txt` in the same folder lists every id with its normal price. An upgrade price you set is its Normal price: the Upgrade prices setting still raises or lowers it. A Gift of the Junimos still costs that much again for every Gift you own, a ring power still climbs with each one bought in a loop, and each re-roll in a week still doubles. Crash Course and Elevator Pass follow the normal price of the keep they stand in for and cannot be set.
+- Debug console commands `tly_rings hit [slime|bat] [times]` and `tly_rings debuff`, and a sprite count on `tly_rings kill`.
+
+### Fixed
+
+- **Residual Charm stops slime damage.** It stopped slimes sliming you, but their hits still did damage. It now works like the Slime Charmer Ring.
+- **The settings page no longer says every change applies straight away.** Starting gold waits for your next loop and Gil's Trophies gear slots for your next board.
+- **Two settings labels no longer run under their controls in a small window.** "Bundles per room (TLY Custom only)" is now "Bundles per room", and "Allow mod items in custom bundles" is now "Mod items in custom bundles".
+
 ## 1.2.71 - 2026-12-14
 
 ### Fixed
