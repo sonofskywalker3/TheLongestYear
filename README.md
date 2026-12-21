@@ -21,13 +21,17 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.71
+## What's New in 1.2.72
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
-**Fixed: Night Fishing asked for daytime fish.** Sea Cucumber and Octopus can be caught at the Night Market's submarine, but at the beach they are daytime fish. Night Fishing no longer asks for either. Bundles you already have stay as they are until your next loop. Thanks to Tintenklexs.
+**New: set your own prices.** Make a file called `prices.json` in `Mods/TheLongestYear` with only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. An upgrade price you set is its Normal price, so the Upgrade prices setting still raises or lowers it.
 
-**Fixed: some scenes about dating or marriage didn't start over with the loop.** If you dated or married someone, scenes that depend on it could stay marked as seen in the next loop. With Defense Division installed, that moved its story ahead. Those scenes now start over with your relationships. Thanks to mjlol73.
+**Fixed: Residual Charm didn't stop slimes from hurting you.** It stopped them sliming you, but their hits still did damage. Now it works like the Slime Charmer Ring.
+
+**Fixed: the settings page said every change applies straight away.** Starting gold waits for your next loop and Gil's Trophies gear slots for your next board, and the page now says so.
+
+**Fixed: two settings labels ran under their controls in a small window.** "Bundles per room (TLY Custom only)" is now "Bundles per room", and "Allow mod items in custom bundles" is now "Mod items in custom bundles".
 
 **Older versions:** see [What's New in each release](WHATS-NEW.md) on GitHub.
 

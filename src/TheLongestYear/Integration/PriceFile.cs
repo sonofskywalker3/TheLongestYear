@@ -100,7 +100,7 @@ namespace TheLongestYear.Integration
             text.AppendLine("    \"reroll\": 25");
             text.AppendLine("}");
             text.AppendLine();
-            text.AppendLine("Then restart the game. The price you set is the Normal price: the difficulty price setting still");
+            text.AppendLine("Then restart the game. An upgrade price you set is its Normal price: the Upgrade prices setting still");
             text.AppendLine("raises or lowers it. 0 makes a row free. A ring power still costs more with each one you buy in a loop,");
             text.AppendLine("and each re-roll in a week still costs double the last. A Gift of the Junimos still costs that much");
             text.AppendLine("again for every Gift you own. Crash Course and Elevator Pass follow the normal price of the keep");

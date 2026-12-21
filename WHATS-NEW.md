@@ -2,6 +2,16 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.72
+
+**New: set your own prices.** Make a file called `prices.json` in `Mods/TheLongestYear` with only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. An upgrade price you set is its Normal price, so the Upgrade prices setting still raises or lowers it.
+
+**Fixed: Residual Charm didn't stop slimes from hurting you.** It stopped them sliming you, but their hits still did damage. Now it works like the Slime Charmer Ring.
+
+**Fixed: the settings page said every change applies straight away.** Starting gold waits for your next loop and Gil's Trophies gear slots for your next board, and the page now says so.
+
+**Fixed: two settings labels ran under their controls in a small window.** "Bundles per room (TLY Custom only)" is now "Bundles per room", and "Allow mod items in custom bundles" is now "Mod items in custom bundles".
+
 ## 1.2.71
 
 **Fixed: Night Fishing asked for daytime fish.** Sea Cucumber and Octopus can be caught at the Night Market's submarine, but at the beach they are daytime fish. Night Fishing no longer asks for either. Bundles you already have stay as they are until your next loop. Thanks to Tintenklexs.
