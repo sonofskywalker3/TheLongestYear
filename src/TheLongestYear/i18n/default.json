@@ -1127,7 +1127,7 @@
     "reach.special_orders": "unlocked once the Special Orders board opens (Fall 2)",
     "gmcm.auto-detect.tooltip": "Re-fire any mod cutscene that grants a recipe / mail flag / quest each loop, so wiped mod unlocks (e.g. SVE's guild) can be regained. Off = only vanilla furnace/cave scenes replay. Takes effect on next save load.",
     "gmcm.features.section": "Features",
-    "gmcm.features.blurb": "Turn individual parts of the mod off, or tune them. Changes apply straight away; nothing here needs a restart.",
+    "gmcm.features.blurb": "Turn individual parts of the mod off, or tune them. Most changes apply straight away. An option that waits for the next loop or the next board says so. Nothing here needs a restart.",
     "gmcm.festival-time.name": "Festivals cost hours, not the day",
     "gmcm.festival-time.tooltip": "On: time runs normally inside a festival and leaving just leaves, so a festival costs you the hours you spend there. Off: vanilla, where walking into a festival ends your day.",
     "gmcm.festival-clock.name": "Night festival clock speed",
@@ -1195,7 +1195,7 @@
     "gmcm.difficulty.darkness.name": "Darkness",
     "gmcm.difficulty.darkness.tooltip": "How hard the darkness hits from Summer on. Sets how many crops or stored items a blight night takes, and whether the darkness checks that you can still get an item back before it undoes a donation or changes what a bundle asks for. Easy and Normal only take what you can replace in time. Hard and Extreme can take anything once a loop, and on Extreme a blight night can also reach tools and machines. The three switches under Features still turn each front off.",
     "gmcm.difficulty.hold-prices.tooltip": "Scales the JP price of keeping your bundle board on a Fail night. The first hold stays free at every step: this makes repeat holds expensive, it does not tax your first mistake.",
-    "gmcm.difficulty.bundle-count.name": "Bundles per room (TLY Custom only)",
+    "gmcm.difficulty.bundle-count.name": "Bundles per room",
     "gmcm.difficulty.bundle-count.tooltip": "How many bundles each Community Center room has. Easy has one or two fewer, never below 2. Normal is the usual count. Hard has one or two more. Extreme fills every room to 9. Extra bundles come from the same pool as the rest and are due in their own season. The Vault follows too: Easy drops its most expensive bundle, Hard adds one at twice that price, Extreme adds another at 1.6 times the Hard one. The Missing Bundle never changes. Takes effect when a new board is rolled, so a board you keep on a Fail night keeps its count. Does nothing on vanilla Standard or Remixed boards.",
 
     "notice.xp-handover": "These upgrades are retired: {{list}}. You got {{jp}} JP back for them. Exp Boost in the Efficiency tab replaces them.",
