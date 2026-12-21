@@ -163,7 +163,7 @@ Anything in the settings menu is easiest to change there. The most useful ones t
 - `StashTileX/Y` (default `0,0`, auto): Where the Junimo Stash chest is placed (`0,0` = auto-pick near the farmhouse). The Keeping Book (Cookbook, Craftbook and Herd Book) is placeable furniture you can put anywhere.
 - `BundleHoldCosts` (default `[0, 50, 100, 200, 300]`): JP cost of keeping the same bundle board on a Fail night, by how many holds you have taken in a row (first is free; the last value repeats). Reshuffling resets the count
 
-Upgrade prices are defined in the upgrade catalog (e.g. Cookbook/Craftbook tiers at 150 / 350 / 700 / 1200 JP). Feedback on these is welcome.
+To change what something costs, make a file called `prices.json` in `Mods/TheLongestYear` holding only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. The price you set for an upgrade is its Normal price, so the Upgrade prices difficulty setting still raises or lowers it. Feedback on the normal prices is welcome.
 
 ---
 
