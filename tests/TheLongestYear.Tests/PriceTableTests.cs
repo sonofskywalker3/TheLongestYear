@@ -89,6 +89,31 @@ public class PriceTableTests
     }
 
     [Fact]
+    public void The_file_is_read_with_comments_and_anything_that_is_not_a_whole_number_is_refused()
+    {
+        const string text = "{ // my prices\n \"keep_coop\": 300, \"keep_barn\": \"cheap\", \"keep_silo\": 1.5, \"reroll\": 20, }";
+
+        PriceTable table = PriceTable.Parse(text, out IReadOnlyList<string> refused, out string? error);
+
+        Assert.Null(error);
+        Assert.Equal(300, table.BaseFor("keep_coop", 0));
+        Assert.Equal(2, table.Count);
+        Assert.Equal(new[] { "keep_barn", "keep_silo" }, refused.OrderBy(k => k));
+    }
+
+    [Theory]
+    [InlineData("{ \"keep_coop\": 300")]
+    [InlineData("[300]")]
+    [InlineData("")]
+    public void A_file_that_cannot_be_read_changes_no_price_and_says_why(string text)
+    {
+        PriceTable table = PriceTable.Parse(text, out _, out string? error);
+
+        Assert.Same(PriceTable.Empty, table);
+        Assert.False(string.IsNullOrEmpty(error));
+    }
+
+    [Fact]
     public void A_key_that_names_nothing_sold_is_reported_and_a_real_one_is_not()
     {
         PriceTable table = Table(("keep_coop", 300), ("keep_cooop", 300), (PriceKeys.Reroll, 20));

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 
 namespace TheLongestYear.Core;
 
@@ -45,6 +46,49 @@ public sealed class PriceTable
         refused = bad;
         return kept.Count == 0 ? Empty : new PriceTable(kept);
     }
+
+    /// <summary>Reads the text of <c>prices.json</c>: one object, each key a row and each value a whole
+    /// number of JP. Comments and a trailing comma are allowed. A value that is not a whole number is
+    /// refused like a price out of range. Text that is not such an object gives the empty table and says
+    /// why in <paramref name="error"/>; nothing is thrown, because a bad file must not stop the game.</summary>
+    public static PriceTable Parse(string json, out IReadOnlyList<string> refused, out string? error)
+    {
+        error = null;
+        var entries = new List<KeyValuePair<string, long>>();
+        var notNumbers = new List<string>();
+        try
+        {
+            using JsonDocument doc = JsonDocument.Parse(json ?? "", ReadOptions);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                refused = notNumbers;
+                error = "the file must hold one { } block of \"id\": price lines";
+                return Empty;
+            }
+            foreach (JsonProperty line in doc.RootElement.EnumerateObject())
+            {
+                if (line.Value.ValueKind == JsonValueKind.Number && line.Value.TryGetInt64(out long price))
+                    entries.Add(new KeyValuePair<string, long>(line.Name, price));
+                else
+                    notNumbers.Add(line.Name);
+            }
+        }
+        catch (JsonException ex)
+        {
+            refused = notNumbers;
+            error = ex.Message;
+            return Empty;
+        }
+        PriceTable table = From(entries, out IReadOnlyList<string> outOfRange);
+        refused = notNumbers.Concat(outOfRange).ToList();
+        return table;
+    }
+
+    private static readonly JsonDocumentOptions ReadOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
 
     /// <summary>The keys in the file that name nothing sold right now (a typo, a renamed or removed
     /// row, or a row of a mod that is not installed), sorted. They do nothing; the caller says so.</summary>
