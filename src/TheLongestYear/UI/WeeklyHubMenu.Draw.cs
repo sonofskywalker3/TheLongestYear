@@ -24,9 +24,9 @@ namespace TheLongestYear.UI
             IClickableMenu.drawTextureBox(b, xPositionOnScreen, yPositionOnScreen, width, height, Color.White);
 
             int panelCenterX = xPositionOnScreen + width / 2;
-            int drawY = yPositionOnScreen + 24;
+            int drawY = yPositionOnScreen + (_compact ? CompactTitleTop : 24);
 
-            if (_junimoTexture != null)
+            if (_junimoTexture != null && !_compact)
             {
                 b.Draw(_junimoTexture,
                     new Rectangle(panelCenterX - JunimoSpriteSize / 2, drawY, JunimoSpriteSize, JunimoSpriteSize),
@@ -36,20 +36,23 @@ namespace TheLongestYear.UI
 
             SpriteText.drawStringHorizontallyCenteredAt(b, _double ? Strings.Get("menu.hub.double-week") : Strings.Get("menu.hub.pick-theme"), panelCenterX, drawY);
 
-            drawY += 48;
-            string bankingTip = Strings.Get("menu.hub.banking-tip");
-            Vector2 tipSize = Game1.smallFont.MeasureString(bankingTip);
-            Utility.drawTextWithShadow(b, bankingTip, Game1.smallFont,
-                new Vector2(panelCenterX - tipSize.X / 2f, drawY),
-                Game1.textColor);
+            if (!_compact)
+            {
+                drawY += 48;
+                string bankingTip = Strings.Get("menu.hub.banking-tip");
+                Vector2 tipSize = Game1.smallFont.MeasureString(bankingTip);
+                Utility.drawTextWithShadow(b, bankingTip, Game1.smallFont,
+                    new Vector2(panelCenterX - tipSize.X / 2f, drawY),
+                    Game1.textColor);
 
-            drawY += SeasonMultLineHeight;
-            string multTip = Strings.Get("menu.hub.season-mult",
-                new Dictionary<string, string> { ["mult"] = SeasonMultiplierDisplay() });
-            Vector2 multSize = Game1.smallFont.MeasureString(multTip);
-            Utility.drawTextWithShadow(b, multTip, Game1.smallFont,
-                new Vector2(panelCenterX - multSize.X / 2f, drawY),
-                Game1.textColor);
+                drawY += SeasonMultLineHeight;
+                string multTip = Strings.Get("menu.hub.season-mult",
+                    new Dictionary<string, string> { ["mult"] = SeasonMultiplierDisplay() });
+                Vector2 multSize = Game1.smallFont.MeasureString(multTip);
+                Utility.drawTextWithShadow(b, multTip, Game1.smallFont,
+                    new Vector2(panelCenterX - multSize.X / 2f, drawY),
+                    Game1.textColor);
+            }
 
             DrawCard(b, _leftCard, _offer.Count > 0 ? (Theme?)_offer[0] : null, _leftBonus, _leftBonusBounds, LeftSlot);
             DrawCard(b, _rightCard, _offer.Count > 1 ? (Theme?)_offer[1] : null, _rightBonus, _rightBonusBounds, RightSlot);
