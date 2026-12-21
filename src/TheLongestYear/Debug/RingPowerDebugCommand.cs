@@ -168,6 +168,7 @@ namespace TheLongestYear.DebugCommands
                 ? new StardewValley.Monsters.GreenSlime(spot, 0)
                 : new StardewValley.Monsters.Bat(spot);
             here.characters.Add(monster);
+            monster.currentLocation = here;   // a slime's touch plays a sound there
             int hurt = 0, blocked = 0, monsterStart = monster.Health;
             for (int i = 0; i < times; i++)
             {
