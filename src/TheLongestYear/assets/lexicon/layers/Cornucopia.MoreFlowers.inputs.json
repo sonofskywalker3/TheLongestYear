@@ -1,0 +1,308 @@
+{
+  "UniqueId": "Cornucopia.MoreFlowers",
+  "CheckedVersion": "1.5.7",
+  "Notes": "Custom Bush fruit: a bush bears from AgeToProduce days after planting, in its Seasons and on the days its item Condition names (Custom Bush README); its age is taken to count every day, as a tea bush's does, as the Cornucopia More Crops layer reads it. | Custom Bush fruit indoors: the README says seasons are ignored in non-seasonal locations and all three bushes have an IndoorTexture, so each bush also gets a GreenhouseCrop route, as reliable as its sapling. | (O)Cornucopia_Camellia and (O)Cornucopia_Lilac: week 3, the week of the outdoor bush route's first dependable landing from day 1 (sapling at Pierre every day with no Condition, data/shop_pierre.json Cornucopia.MoreFlowers_BushSeeds; age 12; first fruiting day 15). The Flower Dance stall's Camellia line (data/shop_festivals.json) is game data TLY already reads. | (O)Cornucopia_CalicoRose: a year 2 item (Jeff, 2026-12-21, Q34): its sapling is sold only by Sandy (data/shop_oasis.json; the Desert opens in week 9), takes 20 days to mature and bears outdoors in Summer only, and the greenhouse route late in year 1 does not count. Both bush routes are therefore marked YearTwo, the item is in NotYearOne, and it is dated week 21 (Summer 5 of year 2, the first fruiting day of a bush planted in year 1); the effort 4 is judged. | (O)Cornucopia_RoyalJelly: never asked for by a bundle (Jeff, 2026-12-21, Q33). Its only source is an extra Bee House output of 1 to 3 percent a honey that exists only with Extra Machine Config installed (data/machines.json), a framework the mod's manifest does not list. It is in NotYearOne so no board asks for it and NeverSell so the Traveling Cart's year 2 slot does not offer it; it has no route and no year 2 date. Not checked with Extra Machine Config installed. | Pierre's year 2 rare seeds (Jeff, 2026-12-21, Q32): the thirteen seeds only the Cornucopia.MoreFlowers_CropSeeds<Season>Rare rows sell (Orchid, Rose, Carnation, Clary Sage, Clematis, Geranium, Hyacinth, Larkspur, Purple Coneflower and the four seasonal roses) stay year 2 on a save without the Pierre year-2 seeds upgrade, where the cart is their only source; the upgrade opens the rows at Pierre's (not Joja's), which the pierre_year2_seeds variant holds. Nothing is written for them here: the rows are game data. | (O)Cornucopia_Lotus, (O)Cornucopia_Hibiscus, (O)Cornucopia_YlangYlang, (O)Cornucopia_Magnolia, (O)Cornucopia_Wisteria: year 2 items, by the same rule as the Calico Rose (Jeff, 2026-12-21, Q37: the greenhouse does not count), so each is in NotYearOne. Lotus is a Summer crop whose seed only Sandy sells dependably (week 9); Hibiscus and Ylang Ylang are Summer trees whose saplings only Sandy sells; Magnolia and Wisteria are Spring trees whose sapling, bought on day 1, matures on day 29. Year 2 dates: Magnolia and Wisteria week 17, Hibiscus and Ylang Ylang week 21, Lotus week 22 (11 days from Summer 1); the efforts are judged from TLY's own for a tree fruit (5) and a short crop. | (O)Cornucopia_Jasmine: nothing written; a Fall tree whose sapling Pierre sells every day, which TLY's fruit tree rule dates week 9. | (O)Cornucopia_Rafflesia, (O)Cornucopia_RafflesiaPurple, (O)Cornucopia_CorpseFlowerPetal, (O)Cornucopia_CorpseFlowerSeed: Ginger Island only. The Rafflesia and the Corpse Flower tree are placed by SpaceCore spawn groups on IslandEast and IslandShrine behind a daily RANDOM roll (data/forage.json), so each route is Chance and GingerIsland; the Purple Rafflesia comes only from a giant Rafflesia (data/giantcrops.json, chance 0.1), which grows only on Island West because the crop may not be planted outdoors off the island (data/crops.json PlantableLocationRules) and the greenhouse grows no giant crops. The petal, the tree's seed and the Purple Rafflesia are in NotYearOne so no year-1 board asks for them; they are luck finds and get no year 2 date. | (O)Cornucopia_LotusSeeds: SpaceCore's yield override gives a Lotus Root back from half the Lotus harvests (data/multiyieldcrops.json); no route is written, since the seed has its Sandy and cart routes. | Mixed Flower Seeds: with Item Extensions installed the mod puts ten seeds under the key MixedFlowerSeeds (data/mixedseeds.json), not under the Mixed Seeds key 770 that TLY reads, so no route comes from it and the layer has no mixed_seed_pool variant. Not checked with Item Extensions installed (not on this machine when the layer was built). | Rose Color Explosion (default off): with it on, sixteen coloured roses exist as 5 to 10 percent extras on the seasonal rose harvests (data/multiyieldcrops.json). They are not in the ids, so TLY ignores them. | Joja's eight seasonal seed rows (data/shop_joja.json) give nothing: Joja is fully blocked in TLY. | Haley's letter Cornucopia.MoreFlowers_HaleyRoyalJelly (data/letters.json) carries no item.",
+  "ExtraSources": {
+    "(O)Cornucopia_CalicoRose": [
+      {
+        "Kind": "Crop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 20
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_CalicoRoseSeeds"
+          ]
+        ],
+        "Lands": "=33x13,=38x5,=43x5,=48x5,=53x5,=0x79",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_CalicoRoseSeeds"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "calico rose bush, Summer days 5, 10, 15, 20, 25 (data/teabushes.json, (O)Cornucopia_CalicoRoseSeeds)"
+      },
+      {
+        "Kind": "GreenhouseCrop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 20
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_CalicoRoseSeeds"
+          ]
+        ],
+        "Lands": "=25x5,=33x8,=38x5,=43x5,=48x5,=53x5,=61x8,=66x5,=71x5,=76x5,=81x5,=89x8,=94x5,=99x5,=104x5,=109x5,=0x23",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_CalicoRoseSeeds",
+            "mail:ccPantry",
+            "sheltered (greenhouse or indoor pot)"
+          ],
+          "YearTwo": true
+        },
+        "Detail": "calico rose bush indoors, any season, days 5, 10, 15, 20, 25 (data/teabushes.json, (O)Cornucopia_CalicoRoseSeeds)"
+      }
+    ],
+    "(O)Cornucopia_Camellia": [
+      {
+        "Kind": "Crop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 12
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_CamelliaSeeds"
+          ]
+        ],
+        "Lands": "=15x3,=18x3,=21x3,=24x3,=27x3,=0x97",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_CamelliaSeeds"
+          ]
+        },
+        "Detail": "camellia bush, Spring days 3, 6, 9, 12, 15, 18, 21, 24, 27 (data/teabushes.json, (O)Cornucopia_CamelliaSeeds)"
+      },
+      {
+        "Kind": "GreenhouseCrop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 12
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_CamelliaSeeds"
+          ]
+        ],
+        "Lands": "=15x3,=18x3,=21x3,=24x3,=27x3,=31x4,=34x3,=37x3,=40x3,=43x3,=46x3,=49x3,=52x3,=55x3,=59x4,=62x3,=65x3,=68x3,=71x3,=74x3,=77x3,=80x3,=83x3,=87x4,=90x3,=93x3,=96x3,=99x3,=102x3,=105x3,=108x3,=111x3,=0x13",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_CamelliaSeeds",
+            "mail:ccPantry",
+            "sheltered (greenhouse or indoor pot)"
+          ]
+        },
+        "Detail": "camellia bush indoors, any season, days 3, 6, 9, 12, 15, 18, 21, 24, 27 (data/teabushes.json, (O)Cornucopia_CamelliaSeeds)"
+      }
+    ],
+    "(O)Cornucopia_CorpseFlowerPetal": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandEast"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "corpse flower petal, corpse flower tree spawned at IslandEast at 0.8% a day once IslandEast is visited (data/forage.json, Cornucopia.MoreFlowers_CorpseFlowerTree_IslandEast; data/wildtrees.json, ChopItems Petal)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandShrine"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "corpse flower petal, corpse flower tree spawned at IslandShrine at 0.5% a day once IslandEast is visited (data/forage.json, Cornucopia.MoreFlowers_CorpseFlowerTree_IslandShrine; data/wildtrees.json, ChopItems Petal)"
+      }
+    ],
+    "(O)Cornucopia_CorpseFlowerSeed": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandEast"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "corpse flower seed from the stump, corpse flower tree spawned at IslandEast at 0.8% a day once IslandEast is visited (data/forage.json, Cornucopia.MoreFlowers_CorpseFlowerTree_IslandEast; data/wildtrees.json, ChopItems Seed)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandShrine"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "corpse flower seed from the stump, corpse flower tree spawned at IslandShrine at 0.5% a day once IslandEast is visited (data/forage.json, Cornucopia.MoreFlowers_CorpseFlowerTree_IslandShrine; data/wildtrees.json, ChopItems Seed)"
+      }
+    ],
+    "(O)Cornucopia_Lilac": [
+      {
+        "Kind": "Crop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 12
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_LilacSeeds"
+          ]
+        ],
+        "Lands": "=15x3,=18x3,=21x3,=24x3,=27x3,=31x4,=34x3,=37x3,=40x3,=43x3,=46x3,=49x3,=52x3,=55x3,=0x69",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_LilacSeeds"
+          ]
+        },
+        "Detail": "lilac bush, Spring/Summer days 3, 6, 9, 12, 15, 18, 21, 24, 27 (data/teabushes.json, (O)Cornucopia_LilacSeeds)"
+      },
+      {
+        "Kind": "GreenhouseCrop",
+        "Setup": [
+          {
+            "Name": "bush",
+            "Days": 12
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_LilacSeeds"
+          ]
+        ],
+        "Lands": "=15x3,=18x3,=21x3,=24x3,=27x3,=31x4,=34x3,=37x3,=40x3,=43x3,=46x3,=49x3,=52x3,=55x3,=59x4,=62x3,=65x3,=68x3,=71x3,=74x3,=77x3,=80x3,=83x3,=87x4,=90x3,=93x3,=96x3,=99x3,=102x3,=105x3,=108x3,=111x3,=0x13",
+        "Reliability": "Dependable",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_LilacSeeds",
+            "mail:ccPantry",
+            "sheltered (greenhouse or indoor pot)"
+          ]
+        },
+        "Detail": "lilac bush indoors, any season, days 3, 6, 9, 12, 15, 18, 21, 24, 27 (data/teabushes.json, (O)Cornucopia_LilacSeeds)"
+      }
+    ],
+    "(O)Cornucopia_Rafflesia": [
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandEast"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "rafflesia forage at IslandEast, any season, 2% a day (data/forage.json, Cornucopia.MoreFlowers_Rafflesia_IslandEast)"
+      },
+      {
+        "Kind": "Forage",
+        "Lands": "+0x112",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "location:IslandShrine"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "rafflesia forage at IslandShrine, any season, 4% a day (data/forage.json, Cornucopia.MoreFlowers_Rafflesia_IslandShrine)"
+      }
+    ],
+    "(O)Cornucopia_RafflesiaPurple": [
+      {
+        "Kind": "Crop",
+        "Lands": "+34x78,=0x34",
+        "Reliability": "Chance",
+        "Conditions": {
+          "Requires": [
+            "item:(O)Cornucopia_RafflesiaSeeds",
+            "location:IslandWest"
+          ],
+          "GingerIsland": true
+        },
+        "Detail": "giant rafflesia on Island West, 10% a grown 3x3 patch, 1 to 3 (data/giantcrops.json, Cornucopia_GiantRafflesia)",
+        "Setup": [
+          {
+            "Name": "growth",
+            "Days": 34
+          }
+        ],
+        "Inputs": [
+          [
+            "(O)Cornucopia_RafflesiaSeeds"
+          ]
+        ]
+      }
+    ]
+  },
+  "YearRulings": {
+    "(O)Cornucopia_RoyalJelly": "NeverSell"
+  },
+  "WeekRulings": {
+    "(O)Cornucopia_Camellia": 3,
+    "(O)Cornucopia_Lilac": 3
+  },
+  "NotYearOne": [
+    "(O)Cornucopia_CalicoRose",
+    "(O)Cornucopia_RoyalJelly",
+    "(O)Cornucopia_Lotus",
+    "(O)Cornucopia_Hibiscus",
+    "(O)Cornucopia_YlangYlang",
+    "(O)Cornucopia_Magnolia",
+    "(O)Cornucopia_Wisteria",
+    "(O)Cornucopia_RafflesiaPurple",
+    "(O)Cornucopia_CorpseFlowerPetal",
+    "(O)Cornucopia_CorpseFlowerSeed"
+  ],
+  "YearTwoRulings": {
+    "(O)Cornucopia_CalicoRose": {
+      "Week": 21,
+      "Effort": 4,
+      "Basis": "bush fruit, sapling from Sandy (Desert, week 9), 20 days to mature, bears Summer days 5 to 25; a bush planted in year 1 first bears on Summer 5 of year 2 [data/teabushes.json, data/shop_oasis.json; Jeff 2026-12-21]"
+    },
+    "(O)Cornucopia_Hibiscus": {
+      "Week": 21,
+      "Effort": 5,
+      "Basis": "tree fruit, sapling from Sandy (Desert, week 9), 28 days to mature, fruits Summer; first outdoor fruit Summer 1 of year 2 [data/fruittrees.json, data/shop_oasis.json; Jeff 2026-12-21]"
+    },
+    "(O)Cornucopia_YlangYlang": {
+      "Week": 21,
+      "Effort": 5,
+      "Basis": "tree fruit, sapling from Sandy (Desert, week 9), 28 days to mature, fruits Summer; first outdoor fruit Summer 1 of year 2 [data/fruittrees.json, data/shop_oasis.json; Jeff 2026-12-21]"
+    },
+    "(O)Cornucopia_Magnolia": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "tree fruit, sapling at Pierre from day 1, 28 days to mature, fruits Spring; first outdoor fruit Spring 1 of year 2 [data/fruittrees.json, data/shop_pierre.json; Jeff 2026-12-21]"
+    },
+    "(O)Cornucopia_Wisteria": {
+      "Week": 17,
+      "Effort": 5,
+      "Basis": "tree fruit, sapling at Pierre from day 1, 28 days to mature, fruits Spring; first outdoor fruit Spring 1 of year 2 [data/fruittrees.json, data/shop_pierre.json; Jeff 2026-12-21]"
+    },
+    "(O)Cornucopia_Lotus": {
+      "Week": 22,
+      "Effort": 3,
+      "Basis": "paddy crop, 11 days, Summer; seed from Sandy (Desert, week 9), so the first outdoor harvest is Summer 12 of year 2 [data/crops.json, data/shop_oasis.json; Jeff 2026-12-21]"
+    }
+  }
+}
