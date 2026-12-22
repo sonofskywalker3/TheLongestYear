@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheLongestYear.Core;
 
@@ -12,9 +13,15 @@ namespace TheLongestYear.Core;
 /// </summary>
 public static class KeepShopFilter
 {
+    /// <summary>The rows this farm's shop has in a category, bought or not, catalog order.</summary>
+    public static IReadOnlyList<UpgradeDefinition> Rows(UpgradeCategory category, MetaState state)
+        => UpgradeCatalog.ByCategory(category).Where(d => YearTwo.YearTwoShop.Sells(d, state)).ToList();
+
     /// <summary>True if <paramref name="def"/> should be offered for purchase right now.</summary>
     public static bool IsBuyable(UpgradeDefinition def, MetaState state, Func<string?, bool> reachMet)
     {
+        if (!YearTwo.YearTwoShop.Sells(def, state))
+            return false;
         if (state.HasUpgrade(def.Id))
             return false;
         if (def.PrerequisiteId != null && !state.HasUpgrade(def.PrerequisiteId))
@@ -49,7 +56,7 @@ public static class KeepShopFilter
         UpgradeCategory category, MetaState state, Func<string?, bool> reachMet)
     {
         var blocked = new List<UpgradeDefinition>();
-        foreach (UpgradeDefinition def in UpgradeCatalog.ByCategory(category))
+        foreach (UpgradeDefinition def in Rows(category, state))
             if (IsRoomBlocked(def, state, reachMet))
                 blocked.Add(def);
         return blocked;
@@ -60,7 +67,7 @@ public static class KeepShopFilter
         UpgradeCategory category, MetaState state, Func<string?, bool> reachMet)
     {
         var visible = new List<UpgradeDefinition>();
-        foreach (UpgradeDefinition def in UpgradeCatalog.ByCategory(category))
+        foreach (UpgradeDefinition def in Rows(category, state))
             if (IsBuyable(def, state, reachMet))
                 visible.Add(def);
         return visible;
@@ -77,11 +84,11 @@ public static class KeepShopFilter
         UpgradeCategory category, MetaState state, Func<string?, bool> reachMet)
     {
         var leaves = new List<UpgradeDefinition>();
-        foreach (UpgradeDefinition def in UpgradeCatalog.ByCategory(category))
+        foreach (UpgradeDefinition def in Rows(category, state))
         {
             if (!state.HasUpgrade(def.Id))
                 continue;
-            UpgradeDefinition? successor = FindSuccessor(category, def.Id);
+            UpgradeDefinition? successor = FindSuccessor(category, state, def.Id);
             if (successor != null && state.HasUpgrade(successor.Id))
                 continue;                                       // a higher tier is owned — not the leaf
             if (successor != null && IsBuyable(successor, state, reachMet))
@@ -95,7 +102,7 @@ public static class KeepShopFilter
     /// (not the shown rows): the "3/12" on the shrine tabs and Plan tab headers.</summary>
     public static (int Owned, int Total) CategoryProgress(UpgradeCategory category, MetaState state)
     {
-        IReadOnlyList<UpgradeDefinition> all = UpgradeCatalog.ByCategory(category);
+        IReadOnlyList<UpgradeDefinition> all = Rows(category, state);
         int owned = 0;
         foreach (UpgradeDefinition def in all)
             if (state.HasUpgrade(def.Id)) owned++;
@@ -115,9 +122,9 @@ public static class KeepShopFilter
 
     /// <summary>The next tier in a chain: the catalog entry whose prerequisite is <paramref name="id"/>.
     /// Chains are linear within a category, so the first match is the unique successor (null if none).</summary>
-    private static UpgradeDefinition? FindSuccessor(UpgradeCategory category, string id)
+    private static UpgradeDefinition? FindSuccessor(UpgradeCategory category, MetaState state, string id)
     {
-        foreach (UpgradeDefinition def in UpgradeCatalog.ByCategory(category))
+        foreach (UpgradeDefinition def in Rows(category, state))
             if (def.PrerequisiteId == id)
                 return def;
         return null;

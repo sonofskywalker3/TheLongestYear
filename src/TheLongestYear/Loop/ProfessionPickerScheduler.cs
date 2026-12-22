@@ -26,11 +26,12 @@ namespace TheLongestYear.Loop
 
         /// <summary>Queue picker menus for the given skill index based on the kept level.
         /// L5 keep → one menu. L10 keep → two menus (L5 then L10).</summary>
-        public void Enqueue(int skillIndex, int level)
+        /// <paramref name="from"/> is the level the farmer already had: its professions are picked.
+        public void Enqueue(int skillIndex, int level, int from = 0)
         {
-            if (level >= 5)
+            if (level >= 5 && from < 5)
                 _pending.Enqueue((skillIndex, 5));
-            if (level >= 10)
+            if (level >= 10 && from < 10)
                 _pending.Enqueue((skillIndex, 10));
         }
 

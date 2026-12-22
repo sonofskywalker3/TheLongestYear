@@ -106,9 +106,21 @@ namespace TheLongestYear.Loop
             YearTwoRewind.Start(_store.State, Run);
         }
 
+        /// <summary>What the copy of the first morning lacks: the win's candle has gone out since, and the
+        /// keeps bought in the loops go on top of it.</summary>
+        private void YearTwoArrive()
+        {
+            TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
+            RunBaseline kept = RunBaselineBuilder.Build(_store.State, Run, new PlayerSnapshot(), 0);
+            foreach ((int skill, int from, int to) in FarmerReset.RaiseToKeeps(
+                Game1.player, kept, _store.State.CookbookRecipes, _store.State.CraftbookRecipes, _monitor))
+                _reset.ProfessionPicker.Enqueue(skill, to, from);
+        }
+
         /// <summary>The first morning again.</summary>
         private void YearTwoMorning()
         {
+            _reset.ProfessionPicker.DrainOnDayStart();
             _monitor.Log($"Year 2: loop {Run.RunNumber} begins (seed {Run.Seed}).", LogLevel.Info);
             DoDayStartSeasonAndHub();
             _store.Save();

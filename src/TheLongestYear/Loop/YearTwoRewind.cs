@@ -198,8 +198,9 @@ namespace TheLongestYear.Loop
             return true;
         }
 
-        /// <summary>Every tick while <see cref="Arriving"/>: save the farm, then let the morning start.</summary>
-        internal static void TickArrival(Action morning)
+        /// <summary>Every tick while <see cref="Arriving"/>: put back what is kept, save the farm, then let
+        /// the morning start.</summary>
+        internal static void TickArrival(Action arrive, Action morning)
         {
             if (!Arriving || ResetSave.Pending || Game1.newDay || Game1.eventUp || Game1.farmEvent != null || Game1.activeClickableMenu != null) return;
             if (_written)
@@ -212,9 +213,8 @@ namespace TheLongestYear.Loop
             }
             if (_saveAttempts++ < MaxSaveAttempts)
             {
-                // The copy is from before the win's candle went out. Before the save, or leaving the game
-                // on this first day would bring it back lit.
-                TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
+                // Before the save, or leaving the game on this first day would lose it.
+                if (_saveAttempts == 1) arrive();
                 ResetSave.Start(_monitor, onWritten: Arrived, after: () => { });
                 return;
             }

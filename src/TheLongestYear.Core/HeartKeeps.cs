@@ -34,6 +34,9 @@ public static class HeartKeeps
     /// <summary>JP for heart 1; heart n costs n times this.</summary>
     public const long CostPerHeartNumber = 30;
 
+    /// <summary>The same in Year 2 (Jeff, 2026-12-22).</summary>
+    public const long YearTwoCostPerHeartNumber = 15;
+
     /// <summary>The villagers with rows on the loaded save, set by the game side.</summary>
     public static IReadOnlyList<HeartKeepEntry> Current { get; private set; } = Array.Empty<HeartKeepEntry>();
 

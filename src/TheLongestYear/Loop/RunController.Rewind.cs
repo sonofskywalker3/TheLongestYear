@@ -31,7 +31,7 @@ namespace TheLongestYear.Loop
             TickRestartDeclined();
             TickVoluntaryRestart();
             TickYearTwoTurn();
-            YearTwoRewind.TickArrival(YearTwoMorning);
+            YearTwoRewind.TickArrival(YearTwoArrive, YearTwoMorning);
             if (_holdReaskPending && Game1.activeClickableMenu == null)
             {
                 _holdReaskPending = false;
@@ -149,7 +149,12 @@ namespace TheLongestYear.Loop
             // re-stamps from the choice at reset time, so the choice is what this reset
             // will actually run under.
             MetaState state = _store.State;
-            if (!BundleHold.IsOfferable(BundleSourceNames.ForSave(state.ChosenBundleSource, state.BundleSource, state.VanillaBundleType)))
+            if (state.Year2Started)
+            {
+                // Year 2 has no Community Center board to hold.
+                ShowLoopRecap(held: false);
+            }
+            else if (!BundleHold.IsOfferable(BundleSourceNames.ForSave(state.ChosenBundleSource, state.BundleSource, state.VanillaBundleType)))
             {
                 _monitor.Log("Hold choice skipped: BundleSource=Vanilla", LogLevel.Info);
                 ShowLoopRecap(held: false);
@@ -177,7 +182,7 @@ namespace TheLongestYear.Loop
         private void OfferRecipeBanking(System.Action onContinue)
         {
             _rewindTabsSeen.Clear();
-            OfferBook(isCooking: true, () => OfferBook(isCooking: false, () => OfferHerdBook(onContinue)));
+            OfferBook(isCooking: true, () => OfferBook(isCooking: false, () => { if (_store.State.Year2Started) onContinue(); else OfferHerdBook(onContinue); }));
         }
 
         /// <summary>Tabs of the one book the player already had open this rewind night. The three

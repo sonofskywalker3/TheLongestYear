@@ -1,0 +1,65 @@
+using System.Linq;
+using TheLongestYear.Core;
+using TheLongestYear.Core.YearTwo;
+using Xunit;
+
+namespace TheLongestYear.Tests;
+
+public class YearTwoShopTests
+{
+    private static readonly HeartKeepEntry Willy = new("willy", new VillagerInfo("Willy", "Willy", CanDate: false));
+
+    [Theory]
+    [InlineData("keep_hoe_1", false)]
+    [InlineData("keep_mine_elevator_10", false)]
+    [InlineData("keep_mastery_1", false)]
+    [InlineData("backpack_1", false)]
+    [InlineData("starter_gold_1", false)]
+    [InlineData("start_chicken", false)]
+    [InlineData("early_horse", false)]
+    [InlineData("herdbook_1", false)]
+    [InlineData("keep_farming_level_1", true)]
+    [InlineData("keep_combat_level_10", true)]
+    [InlineData("jp_boost_1", true)]
+    [InlineData("cookbook_1", true)]
+    [InlineData("stash_1", true)]
+    public void YearTwoLeavesOutWhatRebuildsAYearOneFarm(string id, bool sold)
+    {
+        UpgradeDefinition row = UpgradeCatalog.TryGet(id)!;
+        Assert.NotNull(row);
+        Assert.True(YearTwoShop.Sells(row, new MetaState()));
+        Assert.Equal(sold, YearTwoShop.Sells(row, new MetaState { Year2Started = true }));
+    }
+
+    [Theory]
+    [InlineData(UpgradeCategory.Gifts)]
+    [InlineData(UpgradeCategory.AfterWin)]
+    public void YearTwoHasNoRowsFromTheseTabs(UpgradeCategory category)
+    {
+        var state = new MetaState { Year2Started = true };
+        Assert.NotEmpty(UpgradeCatalog.ByCategory(category));
+        Assert.DoesNotContain(UpgradeCatalog.ByCategory(category), r => YearTwoShop.Sells(r, state));
+        Assert.Equal((0, 0), KeepShopFilter.CategoryProgress(category, state));
+    }
+
+    [Fact]
+    public void ARowYearTwoLeavesOutCannotBeBoughtAndCostsNothing()
+    {
+        var state = new MetaState { Year2Started = true, JunimoPoints = 10000 };
+        UpgradeDefinition row = UpgradeCatalog.TryGet("backpack_1")!;
+        Assert.False(KeepShopFilter.IsBuyable(row, state, _ => true));
+        Assert.Equal(UpgradePurchase.PurchaseResult.NotInCatalog, UpgradePurchase.TryPurchase(state, row));
+        Assert.Equal(10000, state.JunimoPoints);
+    }
+
+    [Theory]
+    [InlineData(1, 30, 15)]
+    [InlineData(10, 300, 150)]
+    public void AHeartCostsHalfInYearTwo(int heart, long yearOne, long yearTwo)
+    {
+        UpgradeDefinition row = HeartKeeps.Rows(new[] { Willy }).Single(r => r.Id == HeartKeeps.KeepId("willy", heart));
+        Assert.True(YearTwoShop.Sells(row, new MetaState { Year2Started = true }));
+        Assert.Equal(yearOne, UpgradePricing.EffectiveCost(row, 1.0, new MetaState()));
+        Assert.Equal(yearTwo, UpgradePricing.EffectiveCost(row, 1.0, new MetaState { Year2Started = true }));
+    }
+}

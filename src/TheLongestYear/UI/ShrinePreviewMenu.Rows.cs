@@ -199,7 +199,7 @@ namespace TheLongestYear.UI
                 // A keep an unpaid loan locks (LoanLock) is listed with the locked rows, not as buyable.
                 IReadOnlyList<UpgradeDefinition> open = KeepShopFilter.BuyableInCategory(cat, _state, RunReachEvaluator.Meets);
                 List<UpgradeDefinition> buyable = open.Where(d => !LoanLock.Locks(d.Id)).ToList();
-                List<UpgradeDefinition> locked = UpgradeCatalog.ByCategory(cat)
+                List<UpgradeDefinition> locked = KeepShopFilter.Rows(cat, _state)
                     .Where(d => !_state.HasUpgrade(d.Id)
                                 && (d.PrerequisiteId == null || _state.HasUpgrade(d.PrerequisiteId))
                                 && _state.MeetsMetaRequirement(d.MetaRequirement)

@@ -33,6 +33,8 @@ namespace TheLongestYear.Loop
         /// without a clear save, so no power can ever reach Year 2.</summary>
         private bool UnlockAfterWinPowers()
         {
+            // Year 2 has none of them.
+            if (_store.State.Year2Started) return false;
             ClearSave.Ensure(_store.State, _monitor, "looping on after a win");
             bool wasOpen = _store.State.LoopedAfterWin;
             bool open = AfterWinPowers.TryUnlock(_store.State);

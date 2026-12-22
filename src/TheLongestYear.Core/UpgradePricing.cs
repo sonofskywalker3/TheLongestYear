@@ -33,6 +33,9 @@ public static class UpgradePricing
         long baseCost = state != null && GiftLadder.IsGift(definition)
             ? GiftLadder.CostFor(state, prices.BaseFor(definition.Id, GiftLadder.BaseCost))
             : prices.BaseFor(definition.Id, definition.Cost);
+        // In proportion, so a heart price the player set in the price file is halved too.
+        if (state is { Year2Started: true } && definition.Id.StartsWith(HeartKeeps.IdPrefix, StringComparison.Ordinal))
+            baseCost = (baseCost * HeartKeeps.YearTwoCostPerHeartNumber + HeartKeeps.CostPerHeartNumber - 1) / HeartKeeps.CostPerHeartNumber;
         if (factor == 1.0) return baseCost;
         long scaled = (long)Math.Round(baseCost * factor, MidpointRounding.AwayFromZero);
         return scaled < 0 ? 0 : scaled;

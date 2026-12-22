@@ -40,6 +40,8 @@ public static class UpgradePurchase
     {
         if (definition == null)
             return PurchaseResult.NotInCatalog;
+        if (!YearTwo.YearTwoShop.Sells(definition, state))
+            return PurchaseResult.NotInCatalog;
         if (state.HasUpgrade(definition.Id))
             return PurchaseResult.AlreadyOwned;
         if (definition.PrerequisiteId != null && !state.HasUpgrade(definition.PrerequisiteId))
