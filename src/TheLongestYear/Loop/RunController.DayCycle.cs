@@ -77,6 +77,7 @@ namespace TheLongestYear.Loop
         {
             long left = _store.State.JunimoPoints;
             TheLongestYear.Core.YearTwo.YearTwoFarm.Begin(_store.State);
+            TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _store.Save();
             _monitor.Log($"Year 2 begins. {left} unspent JP cleared.", LogLevel.Info);
             DoDayStartSeasonAndHub();
@@ -237,6 +238,9 @@ namespace TheLongestYear.Loop
                     // Winter 28 with a complete board: the same win night as any other date (below).
                     break;
             }
+
+            if (_store.State.Year2Started && action != RunAction.FailReset && Game1.dayOfMonth == Calendar.DaysPerMonth)
+                TheLongestYear.Integration.GrandpaShrineReadout.JudgeSeason(Game1.player, _monitor);
 
             // Year One Ending (spec 2026-09-06 section 1): the night the board completes is the win
             // night, whatever the date. RunAction.Win (Winter 28) lands here too.

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
+using StardewModdingAPI;
 using StardewValley;
 using StardewValley.GameData.Characters;
 using TheLongestYear.Core;
@@ -38,6 +39,22 @@ namespace TheLongestYear.Integration
                 ["level"] = held.FarmerLevel.ToString(), ["leveldue"] = due.FarmerLevel.ToString(),
                 ["hearts"] = held.Hearts.ToString(), ["heartsdue"] = due.Hearts.ToString(),
             });
+        }
+
+        /// <summary>Spring 1 of Year 2: the darkness blows out the candle the win lit. The farm lights its
+        /// candles from this number whenever the player walks onto it.</summary>
+        internal static void BlowOut() => Game1.getFarm().grandpaScore.Value = 0;
+
+        /// <summary>A season's last night: one candle, never more, when both totals are there. A rewind
+        /// puts them all out.</summary>
+        internal static void JudgeSeason(Farmer who, IMonitor monitor)
+        {
+            (CandleTotals held, CandleTotals due) = Read(who);
+            bool met = CandleGoals.Met(held, due);
+            Farm farm = Game1.getFarm();
+            if (met) farm.grandpaScore.Value = Math.Min(farm.grandpaScore.Value + 1, (int)Game1.season + 1);
+            monitor.Log($"Year 2: {Game1.season} judged for grandpa, farmer level {held.FarmerLevel} of {due.FarmerLevel}, " +
+                $"hearts {held.Hearts} of {due.Hearts}: {(met ? "a candle is lit" : "no candle")} ({farm.grandpaScore.Value} burning).", LogLevel.Info);
         }
 
         /// <summary>Everyone who can be befriended in this game, met or not.</summary>
