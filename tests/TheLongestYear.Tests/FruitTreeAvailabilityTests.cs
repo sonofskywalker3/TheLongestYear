@@ -90,6 +90,22 @@ public class FruitTreeAvailabilityTests
         if (week != null) Assert.Equal(AvailabilityWeeks.SeasonOf(week.Value), effort!.GateSeason);
     }
 
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(3, 1)]
+    public void A_Sapling_Only_Traded_For_An_Undated_Item_Has_No_Week(int? tradeWeek, int? expected)
+    {
+        const string sapling = "(O)TradedSapling";
+        ShopWeeks shops = ShopWeeks.Build(new[] { new RawShopListing(sapling, "SeedShop", TradeItemId: "(O)Moonberry") },
+            new[] { new RawShopPlacement("SeedShop", "SeedShop") },
+            LocationWeeks.Build(new[] { new RawLocationLink("Farm", "Town"), new RawLocationLink("Town", "SeedShop") }, _ => false));
+
+        ItemEffort? effort = CropForageAvailability.DeriveSapling(sapling,
+            new[] { new PoolItem(sapling, 750, 1, Array.Empty<Season>(), Array.Empty<string>()) }, shops, WeekMode.Pacing, _ => tradeWeek);
+
+        Assert.Equal(expected, effort?.EarliestWeek);
+    }
+
     [Fact]
     public void A_Spring_Tree_Has_No_Year_One_Fruit()
         => Assert.Null(FruitTreeAvailability.Derive(Pear, Trees, Shops()));

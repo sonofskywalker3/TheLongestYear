@@ -185,14 +185,19 @@ public static class CropForageAvailability
     /// as its fruit does (<see cref="FruitTreeAvailability"/>): Cornucopia's Hibiscus and Lychee
     /// saplings are sold only by Sandy, and read as a week-1 purchase the Orchard bundle could ask for
     /// them in Spring. One that no such shop sells gets no week here.</param>
+    /// <param name="weekOf">When set, a sapling a shop only trades for other items needs one of those
+    /// items to have a week, as a crop's seed does (<see cref="DeriveCrop"/>).</param>
     public static ItemEffort? DeriveSapling(string qualifiedId, IReadOnlyList<PoolItem> saplings,
-        ShopWeeks? shopWeeks = null, WeekMode mode = WeekMode.Pacing)
+        ShopWeeks? shopWeeks = null, WeekMode mode = WeekMode.Pacing, Func<string, int?>? weekOf = null)
     {
         if (saplings == null) throw new ArgumentNullException(nameof(saplings));
         if (!saplings.Any(s => s.ItemId == qualifiedId)) return null;
         if (shopWeeks != null)
         {
             if (!shopWeeks.TryGet(qualifiedId, out PlaceWeek sold)) return null;
+            if (weekOf != null && shopWeeks.BarterOnly.TryGetValue(qualifiedId, out IReadOnlyList<string>? asked)
+                && asked.All(item => weekOf(item) == null))
+                return null;
             if (sold.Week > AvailabilityWeeks.SaplingWeek)
             {
                 int hard = Math.Min(sold.HardFor(mode), sold.Week);
