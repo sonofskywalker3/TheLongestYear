@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Linq;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Newtonsoft.Json;
 using StardewModdingAPI;
 using StardewValley;
@@ -114,6 +116,14 @@ namespace TheLongestYear.Loop
             }
             SaveGame.Load(name);
             Game1.exitActiveMenu();
+        }
+
+        /// <summary>The title screen the game passes through is not the player's to see: black until the
+        /// game's own loading screen takes over.</summary>
+        internal static void DrawCover(SpriteBatch b)
+        {
+            if (_loadNext != null)
+                b.Draw(Game1.staminaRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height), Color.Black);
         }
 
         internal static void ShowStuck()

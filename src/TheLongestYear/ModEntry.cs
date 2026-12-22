@@ -395,6 +395,7 @@ namespace TheLongestYear
             helper.Events.GameLoop.ReturnedToTitle += (_, _) => TheLongestYear.Loop.YearTwoRewind.OnReturnedToTitle();
             // Not gated on an active farm: it loads the farm again from the title screen.
             helper.Events.GameLoop.UpdateTicked += (_, _) => TheLongestYear.Loop.YearTwoRewind.Tick();
+            helper.Events.Display.Rendered += (_, e) => TheLongestYear.Loop.YearTwoRewind.DrawCover(e.SpriteBatch);
             TheLongestYear.Integration.GrandpaShrineReadout.Meta = () => RunActivation.IsActive ? _meta.State : null;
             helper.Events.GameLoop.Saved += (_, _) => { if (RunActivation.IsActive) TheLongestYear.Loop.YearTwoSave.OnSaved(_meta.State); };
             helper.Events.Specialized.LoadStageChanged += TheLongestYear.Loop.ResetSave.OnLoadStageChanged;
