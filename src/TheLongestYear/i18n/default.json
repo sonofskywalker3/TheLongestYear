@@ -50,6 +50,8 @@
     "dialog.ending.prompt-not-kept": "{{loopline}}\nThis year could not be copied for Year 2. If you loop again, your next win will be copied instead.\nBegin a new loop, or keep playing this year?",
     "year2.shrine": "Farmer level: {{level}} of {{leveldue}}^Hearts with the town: {{hearts}} of {{heartsdue}}",
     "load.year2": "{{farm}}, Year 2",
+    "year2.parrot.needs": "The parrot took the job. It still needs: {{list}}.",
+    "year2.parrot.give": "Hand over {{list}}?",
     "year2.not-kept": "Year 2 could not be saved. Free some disk space, then load this farm again.",
     "year2.rewind-failed": "The year could not be rewound. Free some disk space, then load this farm again.",
     "year2.rewind-stuck": "This farm is partway through a rewind that could not finish. Free some disk space, then try again. The SMAPI log says what went wrong.",

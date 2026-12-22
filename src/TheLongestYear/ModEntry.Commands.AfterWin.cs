@@ -86,6 +86,21 @@ namespace TheLongestYear
             this.Monitor.Log($"tly_gate: {Integration.YearTwoGate.Describe(Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness))}.", LogLevel.Info);
         }
 
+        private void CmdParrot(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || Game1.currentLocation is not StardewValley.Locations.IslandLocation island)
+            { this.Monitor.Log("tly_parrot: stand on a Ginger Island map first.", LogLevel.Warn); return; }
+            foreach (var perch in island.parrotUpgradePerches)
+            {
+                string name = perch.upgradeName.Value;
+                bool acted = args.Length > 0 && args[0] == name
+                    && perch.CheckAction(new xTile.Dimensions.Location(perch.tilePosition.X, perch.tilePosition.Y), Game1.player);
+                string given = _meta.Run.ParrotSupplies.TryGetValue(name, out var had) ? string.Join(", ", had.Select(g => $"{g.Value} {g.Key}")) : "not hired";
+                this.Monitor.Log($"tly_parrot: {name} {perch.currentState.Value}, {perch.requiredNuts.Value} walnuts of {Game1.netWorldState.Value.GoldenWalnuts}, " +
+                    $"available {perch.IsAvailable()}, given [{given}]{(acted ? $", acted: '{(Game1.activeClickableMenu as StardewValley.Menus.DialogueBox)?.getCurrentString()}'" : "")}.", LogLevel.Info);
+            }
+        }
+
         private void CmdCandle(string command, string[] args)
         {
             if (!Context.IsWorldReady || !RunActivation.IsActive) { this.Monitor.Log("tly_candle: load a farm first.", LogLevel.Warn); return; }
