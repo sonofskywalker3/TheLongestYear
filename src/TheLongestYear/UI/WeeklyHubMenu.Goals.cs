@@ -121,7 +121,7 @@ namespace TheLongestYear.UI
 
         private float CountShrinkFor(int slot) => slot == LeftSlot ? _leftCountShrink : _rightCountShrink;
 
-        private int CardHeight => BaseCardHeight + CountRoom + (ShowsReach ? ReachRoom : 0);
+        private int CardHeight => BaseCardHeight + CountRoom + (ShowsReach ? ReachRoom : 0) - (_compact ? CompactCardTrim : 0);
 
         private const int BonusBottomMargin = BaseBonusBottomMargin + CountRoom;
 

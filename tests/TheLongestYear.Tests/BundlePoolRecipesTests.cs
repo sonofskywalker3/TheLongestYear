@@ -222,6 +222,9 @@ public class BundlePoolRecipesTests
         var model = new ItemAvailabilityModel(new Dictionary<string, ItemAvailability>
         {
             ["(O)276"] = new(Season.Fall, 5, "crop, 13 days (+2), week 10, effort 5", EarliestWeek: 10, HardWeek: 10),
+            ["(O)248"] = new(Season.Spring, 1, "crop", EarliestWeek: 4, HardWeek: 2),
+            ["(O)271"] = new(Season.Spring, 2, "crop", EarliestWeek: 2, HardWeek: 2),
+            ["(O)400"] = new(Season.Spring, 3, "crop", EarliestWeek: 3, HardWeek: 3),
             ["(O)ModCrop"] = new(Season.Summer, 2, "crop, 7 days (+1)" + TheLongestYear.Core.Availability.CropForageAvailability.SeedSoldLaterBasis + "6, week 7, effort 2", EarliestWeek: 7, HardWeek: 7),
         });
         List<string> ids = BundlePoolRecipes.For("Rare Crops", Array.Empty<string>(), pools, model)
@@ -316,6 +319,29 @@ public class BundlePoolRecipesTests
         List<string> ids = r.Parts[0].Source(pools, model).Select(p => p.ItemId).ToList();
         Assert.Contains("(O)220", ids);
         Assert.DoesNotContain("(O)214", ids);
+    }
+
+    /// <summary>The raw room pools inside a named recipe drop an undatable item too, while the
+    /// bundle's own vanilla items always stay.</summary>
+    [Fact]
+    public void Every_recipe_part_drops_items_the_model_cannot_place_but_keeps_the_bundles_own()
+    {
+        ItemPools pools = new()
+        {
+            ArtisanGoods = new[] { Item("(O)340"), Item("(O)Mod_Unplaced") },
+            Forage = new[] { Item("(O)16"), Item("(O)Mod_Unplaced") },
+        };
+        var model = new ItemAvailabilityModel(new Dictionary<string, ItemAvailability>
+        {
+            ["(O)340"] = new(Season.Spring, 3, "test", EarliestWeek: 1, HardWeek: 1),
+            ["(O)16"] = new(Season.Spring, 1, "test", EarliestWeek: 1, HardWeek: 1),
+        });
+        foreach ((string bundle, string kept) in new[] { ("Artisan", "(O)340"), ("Forager's", "(O)16") })
+        {
+            PoolRecipe r = BundlePoolRecipes.For(bundle, new[] { "(O)9001" }, pools, model);
+            List<string> ids = r.Parts[0].Source(pools, model).Select(p => p.ItemId).OrderBy(i => i, StringComparer.Ordinal).ToList();
+            Assert.Equal(new[] { kept, "(O)9001" }.OrderBy(i => i, StringComparer.Ordinal), ids);
+        }
     }
 
     [Fact]

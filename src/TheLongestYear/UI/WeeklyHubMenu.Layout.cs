@@ -23,8 +23,30 @@ namespace TheLongestYear.UI
             RecomputeBoundsAndLayout();
         }
 
+        /// <summary>The compact layout (Jeff, 2026-12-21): used only when the full screen is taller
+        /// than the window. No Junimo and no tip lines above the cards, the gaps closed, and the
+        /// buttons beside the focus cards when those sit next to the weather calendar.</summary>
+        private bool _compact;
+        private const int CompactTitleTop = 16;
+        private const int CompactTitleBlock = CompactTitleTop + 48 + 12;
+        private const int CompactRowGap = 12;
+        private const int CompactCardTrim = 28;
+
+        /// <summary>In the compact layout the buttons take the empty corner under the focus cards.</summary>
+        private bool ButtonsBesideFocus => _compact && _cartPreviewSlots == 0 && HasFocusStrip && FocusBesideWeather;
+
         private void RecomputeBoundsAndLayout()
         {
+            _compact = false;
+            Layout();
+            if (height <= Game1.uiViewport.Height) return;
+            _compact = true;
+            Layout();
+        }
+
+        private void Layout()
+        {
+            int rowGap = _compact ? CompactRowGap : PanelPadding;
             // Weather now reserves a fixed calendar strip (header + number row + icon row); cart
             // (if ever shown) still uses stacked text rows below it.
             int weatherBlockH = _weatherSageSlots > 0 ? (WeatherHeaderH + WeatherNumberRowH + WeatherIconRowH) : 0;
@@ -32,17 +54,19 @@ namespace TheLongestYear.UI
                 ? (_cartPreviewSlots * PreviewRowHeight) + ((_cartPreviewSlots - 1) * PreviewSpacing)
                 : 0;
             int previewBlock = (weatherBlockH > 0 || cartRowsH > 0)
-                ? weatherBlockH + (weatherBlockH > 0 && cartRowsH > 0 ? PreviewSpacing : 0) + cartRowsH + PanelPadding
+                ? weatherBlockH + (weatherBlockH > 0 && cartRowsH > 0 ? PreviewSpacing : 0) + cartRowsH + rowGap
                 : 0;
 
-            int titleBlock = 24 + (_junimoTexture != null ? JunimoSpriteSize + 12 : 0) + 48 + 32 + 20 + SeasonMultLineHeight;
+            int titleBlock = _compact
+                ? CompactTitleBlock
+                : 24 + (_junimoTexture != null ? JunimoSpriteSize + 12 : 0) + 48 + 32 + 20 + SeasonMultLineHeight;
 
             width = (CardWidth * 2) + CardSpacing + (PanelPadding * 2);
             // Reserve space for the button row below preview rows / cards: the Bundle Log button, and
             // the reroll button when it is enabled (Randomizer Rerolls is not Off; off by default).
             bool hasReroll = _rand.Rerolls != RerollMode.Off;
             bool hasLog = _openBundleLog != null;
-            int rerollBlock = hasReroll || hasLog ? RerollButtonHeight + 24 : 0;
+            int rerollBlock = (hasReroll || hasLog) && !ButtonsBesideFocus ? RerollButtonHeight + 24 : 0;
             int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
             FitShortBand(heightWithoutShortBand);
             height = heightWithoutShortBand + ShortBandHeight();
@@ -77,7 +101,7 @@ namespace TheLongestYear.UI
             // The bundles still short for the season sit straight under the cards; everything below moves down.
             LayoutShortBundles(cardsY + CardHeight);
             int belowCards = cardsY + CardHeight + ShortBandHeight();
-            int rowY = belowCards + PanelPadding;
+            int rowY = belowCards + rowGap;
 
             // Weather is now a non-interactive calendar block (day-number row + icon row), matching
             // the planning-shrine board — not stacked text rows. Reserve its strip, then cart rows
@@ -134,6 +158,11 @@ namespace TheLongestYear.UI
             int logWidth = Math.Max(RerollButtonWidth, (int)Game1.smallFont.MeasureString(LogButtonLabel).X + 48);
             int rowWidthButtons = (hasReroll ? RerollButtonWidth : 0) + (hasLog ? logWidth : 0) + (hasReroll && hasLog ? ButtonGap : 0);
             int buttonX = xPositionOnScreen + (width - rowWidthButtons) / 2;
+            if (ButtonsBesideFocus)
+            {
+                buttonY = _weatherBlockY + WeatherHeaderH + WeatherNumberRowH + WeatherIconRowH - RerollButtonHeight;
+                buttonX = xPositionOnScreen + width - PanelPadding - rowWidthButtons;
+            }
             if (hasReroll)
             {
                 _rerollButton = new ClickableComponent(

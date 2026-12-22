@@ -212,7 +212,7 @@ namespace TheLongestYear.DebugCommands
             sb.AppendLine("# Lexicon diff").AppendLine();
             sb.AppendLine($"Current answers ('base') vs a cold build of this save's data ('live'). {service.OriginLine}; key {Short(current.Key)}; {lines.Count} difference(s).");
             if (current.Origin == AnswerOrigin.Computed)
-                sb.AppendLine("The current answers were computed this session by the same build, so this comparison is trivially empty; run it on a load that served shipped or cached answers.");
+                sb.AppendLine("The current answers were computed this session by the same build, so routes and weeks are trivially equal. Such a load builds availability only for the setting it plays and reads its year-2 answers from the layer files, so those are listed as only in live: that is expected. For a real check, run it on a load that served shipped or cached answers.");
             if (service.ComputedAvailabilityKeys.Count > 0)
                 sb.AppendLine($"Availability key(s) computed this session ({JoinOrNone(service.ComputedAvailabilityKeys)}) come from the same build, so they are trivially equal.");
             sb.AppendLine($"Compared: obtain and year-sort sources per id (including their inputs), unresolved sources, map and shop weeks, unreached maps, and availability answers for {cold.Availability.Count} key(s) (the inputs stamp is ignored).").AppendLine();

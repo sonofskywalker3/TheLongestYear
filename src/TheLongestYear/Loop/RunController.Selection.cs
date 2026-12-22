@@ -217,7 +217,7 @@ namespace TheLongestYear.Loop
                     : Strings.Get("hud.nothing-to-donate"),
                 HUDMessage.newQuest_type));
             _monitor.Log(
-                $"Weekly goal pool for {Run.CurrentSelection} is empty (all in-play slots donated) - " +
+                $"Weekly goal pool for {Run.CurrentSelection} is empty (every line it could ask is donated or too big for this week) - " +
                 "no quest this week; drawback auto-lifted, no weekly JP bonus.",
                 LogLevel.Info);
         }

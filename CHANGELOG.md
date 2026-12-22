@@ -3,6 +3,14 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.73 - 2026-12-22
+
+### Fixed
+
+- **A new farm no longer gets stuck on the first weekly screen.** When no theme could ask anything in week 1 (seen with every setting on Extreme), the weekly screen opened with no cards and could not be closed. That week now starts without a theme and says so.
+- **Focus cards come up on day 1 in a loop whose first week has no theme.** They waited for week 2.
+- **The weekly screen fits a short window.** When the full layout is taller than the window it uses a compact one.
+
 ## 1.2.72 - 2026-12-21
 
 ### Added

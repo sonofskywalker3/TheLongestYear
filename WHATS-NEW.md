@@ -2,6 +2,14 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.73
+
+**Fixed: a new farm could get stuck on the first weekly screen.** On the hardest settings, week 1 could have no theme to offer. The weekly screen opened with no cards and couldn't be closed. Now that week starts without a theme and tells you so, and later weeks are normal.
+
+**Fixed: focus cards could come a week late.** After a rewind into a week like that, you didn't get your focus cards until week 2. They now come up on day 1.
+
+**Fixed: the weekly screen didn't fit in a small window.** It now uses a smaller layout when the window is too short for the full one.
+
 ## 1.2.72
 
 **New: set your own prices.** Make a file called `prices.json` in `Mods/TheLongestYear` with only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. An upgrade price you set is its Normal price, so the Upgrade prices setting still raises or lowers it.
