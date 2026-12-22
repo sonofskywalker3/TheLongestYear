@@ -100,7 +100,7 @@ public static class HeartKeeps
                 };
                 yield return new UpgradeDefinition(
                     KeepId(entry.Slug, heart), UpgradeCategory.Carryover,
-                    "upgrade-tpl.keep-heart.name",
+                    heart == 1 ? "upgrade-tpl.keep-heart.name-one" : "upgrade-tpl.keep-heart.name",
                     heart == 1 ? "upgrade-tpl.keep-heart.desc-one" : "upgrade-tpl.keep-heart.desc",
                     tokens, Cost(heart), heart == 1 ? null : KeepId(entry.Slug, heart - 1),
                     metaRequirement: null, runReachRequirement: $"{ReachMetric}:{entry.Slug}:{heart}");
