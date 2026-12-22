@@ -40,6 +40,43 @@ namespace TheLongestYear
             this.Monitor.Log("  bag: " + string.Join(", ", p.Items.Select((i, n) => i == null ? null : $"{n}:{i.QualifiedItemId} x{i.Stack}").Where(s => s != null)), LogLevel.Info);
         }
 
+        /// <summary>Debug: the title screen's Load Game list, read and picked through the menu's own slots, so
+        /// the Year 2 entries are seen and begun the way a click would.</summary>
+        private void CmdLoadMenu(string command, string[] args)
+        {
+            if (Context.IsWorldReady || Game1.activeClickableMenu is not StardewValley.Menus.TitleMenu)
+            {
+                this.Monitor.Log("tly_loadmenu: only at the title screen.", LogLevel.Warn);
+                return;
+            }
+            if (args.Length == 0)
+            {
+                StardewValley.Menus.TitleMenu.subMenu = new StardewValley.Menus.LoadGameMenu();
+                this.Monitor.Log("tly_loadmenu: opened; give it a few seconds, then tly_loadmenu list.", LogLevel.Info);
+                return;
+            }
+            if (StardewValley.Menus.TitleMenu.subMenu is not StardewValley.Menus.LoadGameMenu menu)
+            {
+                this.Monitor.Log("tly_loadmenu: the list is not open.", LogLevel.Warn);
+                return;
+            }
+            var slots = menu.MenuSlots.OfType<StardewValley.Menus.LoadGameMenu.SaveFileSlot>().ToList();
+            if (args[0] == "list")
+            {
+                for (int i = 0; i < slots.Count; i++)
+                    this.Monitor.Log($"tly_loadmenu {i}: {slots[i].Farmer.Name} | {this.Helper.Reflection.GetMethod(slots[i], "slotSubName").Invoke<string>()} | {slots[i].Farmer.slotName}", LogLevel.Info);
+                this.Monitor.Log($"tly_loadmenu: {slots.Count} farm(s).", LogLevel.Info);
+                return;
+            }
+            if (args[0] == "pick" && args.Length > 1 && int.TryParse(args[1], out int pick) && pick >= 0 && pick < slots.Count)
+            {
+                this.Monitor.Log($"tly_loadmenu: picking {pick}, {slots[pick].Farmer.slotName}.", LogLevel.Info);
+                slots[pick].Activate();
+                return;
+            }
+            this.Monitor.Log("Usage: tly_loadmenu | list | pick <n>", LogLevel.Warn);
+        }
+
         private void ProbeAfterWin()
         {
             const int jars = 40;
