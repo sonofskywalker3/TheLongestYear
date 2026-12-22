@@ -64,7 +64,7 @@ namespace TheLongestYear
             if (args[0] == "list")
             {
                 for (int i = 0; i < slots.Count; i++)
-                    this.Monitor.Log($"tly_loadmenu {i}: {slots[i].Farmer.Name} | {this.Helper.Reflection.GetMethod(slots[i], "slotSubName").Invoke<string>()} | {slots[i].Farmer.slotName}", LogLevel.Info);
+                    this.Monitor.Log($"tly_loadmenu {i}: {slots[i].Farmer.Name} | {this.Helper.Reflection.GetMethod(slots[i], "slotSubName").Invoke<string>()} | {slots[i].Farmer.slotName}{(i < menu.deleteButtons.Count ? $" | delete button {menu.deleteButtons[i].visible}" : "")}", LogLevel.Info);
                 this.Monitor.Log($"tly_loadmenu: {slots.Count} farm(s).", LogLevel.Info);
                 return;
             }

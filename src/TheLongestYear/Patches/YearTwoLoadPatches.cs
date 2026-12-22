@@ -19,7 +19,29 @@ namespace TheLongestYear.Patches
         {
             foreach (Farmer farmer in YearTwoSave.UnbegunFarmers())
                 if (string.IsNullOrWhiteSpace(filter) || Matches(farmer.Name, filter) || Matches(farmer.farmName.Value, filter))
-                    __result.Add(farmer);
+                    Insert(__result, farmer);
+        }
+
+        /// <summary>By last save, newest first, as the game sorts the rest. A search leaves nulls in the list.</summary>
+        private static void Insert(List<Farmer> farms, Farmer farmer)
+        {
+            int at = farms.FindIndex(other => other != null && other.saveTime < farmer.saveTime);
+            farms.Insert(at < 0 ? farms.Count : at, farmer);
+        }
+
+        /// <summary>No delete button on a Year 2 not begun yet: there is no farm to delete, and the clear
+        /// save behind it is the only copy of that win.</summary>
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPostfix]
+        [HarmonyPatch(nameof(LoadGameMenu.UpdateButtons))]
+        // ReSharper disable once InconsistentNaming - Harmony convention.
+        private static void AfterUpdateButtons(LoadGameMenu __instance)
+        {
+            for (int i = 0; i < __instance.deleteButtons.Count; i++)
+                if (__instance.currentItemIndex + i < __instance.MenuSlots.Count
+                    && __instance.MenuSlots[__instance.currentItemIndex + i] is LoadGameMenu.SaveFileSlot slot
+                    && YearTwoSave.IsUnbegun(slot.Farmer?.slotName))
+                    __instance.deleteButtons[i].visible = false;
         }
 
         private static bool Matches(string text, string filter)
