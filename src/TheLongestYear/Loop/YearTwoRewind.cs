@@ -105,9 +105,21 @@ namespace TheLongestYear.Loop
             if (++_titleTicks < TitleSettleTicks) return;
             string name = _loadNext;
             _loadNext = null;
+            // The load is refused here, not inside it: closing the title screen with nothing loading
+            // behind it leaves a black window.
+            if (!BeforeLoad(name))
+            {
+                ShowStuck();
+                return;
+            }
             SaveGame.Load(name);
             Game1.exitActiveMenu();
         }
+
+        internal static void ShowStuck()
+            => TitleMenu.subMenu = new ConfirmationDialog(Strings.Get("year2.rewind-stuck"), CloseNote, CloseNote);
+
+        private static void CloseNote(Farmer who) => TitleMenu.subMenu = null;
 
         internal static void OnReturnedToTitle()
         {
@@ -118,35 +130,38 @@ namespace TheLongestYear.Loop
         }
 
         /// <summary>Before the game reads a save, whoever asked for it: a rewind that was cut short is
-        /// finished first.</summary>
-        internal static void BeforeLoad(string name)
+        /// finished first. False when it could not be: the farm must not be played then, because the next
+        /// rebuild that works would throw those days away.</summary>
+        internal static bool BeforeLoad(string name)
         {
-            if (string.IsNullOrEmpty(name) || name != Path.GetFileName(name)) return;
+            _rebuilt = null;
+            if (string.IsNullOrEmpty(name) || name != Path.GetFileName(name)) return true;
             lock (FileLock)
             {
                 try
                 {
                     YearTwoRewindFiles files = FilesOf(name);
-                    if (!files.Pending) return;
+                    if (!files.Pending) return true;
                     YearTwoRebuild did = files.Rebuild(Read(files).Id);
                     if (did == YearTwoRebuild.Rebuilt) _rebuilt = name;
                     _monitor.Log($"Year 2 rewind: {name}: {did}.", LogLevel.Info);
+                    return true;
                 }
                 catch (Exception ex) when (IsFileProblem(ex))
                 {
-                    _monitor.Log($"Year 2 rewind: {name} could not be brought back: {ex.Message}", LogLevel.Error);
+                    _monitor.Log($"Year 2 rewind: {name} could not be brought back, so it is not opened: {ex.Message}", LogLevel.Error);
+                    return false;
                 }
             }
         }
 
-        /// <summary>Before Load Game reads the Saves folder: a rewind killed between its two moves has left
-        /// the farm out of it.</summary>
+        /// <summary>Before Load Game reads the Saves folder: a rewind cut short can have left the farm out of
+        /// it, or half saved, and Load Game lists neither.</summary>
         internal static void BeforeList()
         {
             if (!Directory.Exists(Root)) return;
             foreach (string name in Directory.GetDirectories(Root).Select(Path.GetFileName))
-                if (!Directory.Exists(Path.Combine(Constants.SavesPath, name)))
-                    BeforeLoad(name);
+                BeforeLoad(name);
         }
 
         /// <summary>The player deleted the farm: what was kept for its rewinds goes with it.</summary>

@@ -52,6 +52,7 @@
     "load.year2": "{{farm}}, Year 2",
     "year2.not-kept": "Year 2 could not be saved. Free some disk space, then load this farm again.",
     "year2.rewind-failed": "The year could not be rewound. Free some disk space, then load this farm again.",
+    "year2.rewind-stuck": "This farm is partway through a rewind that could not finish. Free some disk space, then try again. The SMAPI log says what went wrong.",
     "hud.clear-save": "Your winning year is kept safe. Year 2 will begin from here.",
     "dialog.ending.new-loop": "Loop again",
     "dialog.ending.keep-playing": "Keep playing this year",

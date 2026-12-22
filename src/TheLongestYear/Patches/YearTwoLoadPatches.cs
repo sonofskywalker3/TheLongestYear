@@ -56,7 +56,7 @@ namespace TheLongestYear.Patches
         // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
         [HarmonyPrefix]
         [HarmonyPatch(typeof(SaveGame), nameof(SaveGame.Load))]
-        private static void BeforeLoad(string filename) => YearTwoRewind.BeforeLoad(filename);
+        private static bool BeforeLoad(string filename) => YearTwoRewind.BeforeLoad(filename);
 
         // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
         [HarmonyPrefix]
@@ -86,7 +86,13 @@ namespace TheLongestYear.Patches
         // ReSharper disable once InconsistentNaming - Harmony convention.
         private static bool BeforeActivate(LoadGameMenu.SaveFileSlot __instance)
         {
-            if (!YearTwoSave.IsUnbegun(__instance.Farmer?.slotName)) return true;
+            if (!YearTwoSave.IsUnbegun(__instance.Farmer?.slotName))
+            {
+                if (YearTwoRewind.BeforeLoad(__instance.Farmer?.slotName)) return true;
+                Game1.playSound("cancel");
+                YearTwoRewind.ShowStuck();
+                return false;
+            }
             string made = YearTwoSave.Begin(__instance.Farmer.slotName);
             if (made == null)
             {
