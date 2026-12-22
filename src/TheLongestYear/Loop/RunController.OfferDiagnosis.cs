@@ -22,7 +22,7 @@ namespace TheLongestYear.Loop
 
             var pools = new Dictionary<Theme, IReadOnlyList<BonusSlot>>();
             var samples = new Dictionary<Theme, IReadOnlyList<BonusSlot>>();
-            foreach (Theme theme in Enum.GetValues(typeof(Theme)))
+            foreach (Theme theme in ThemeDomains.BoardThemes)
             {
                 pools[theme] = SlotPoolBuilder.OpenSlotsForTheme(
                     bundleData, SlotStateForBundle, _requirements,

@@ -51,7 +51,16 @@ public static class LoopRecapText
 
     /// <summary>Where a ledger's JP came from, on one line.</summary>
     public static string SourcesLine(JpLedger earned)
-        => Strings.Get("recap.jp-sources", new Dictionary<string, string>
+        => earned.Hearts + earned.Walnuts + earned.ParrotJobs > 0
+            ? Strings.Get("recap.jp-sources-year2", new Dictionary<string, string>
+            {
+                ["a"] = earned.WeeklyThemes.ToString(),
+                ["b"] = earned.Hearts.ToString(),
+                ["c"] = earned.Walnuts.ToString(),
+                ["d"] = earned.ParrotJobs.ToString(),
+                ["e"] = earned.Checkpoints.ToString(),
+            })
+            : Strings.Get("recap.jp-sources", new Dictionary<string, string>
         {
             ["a"] = earned.Bundles.ToString(),
             ["b"] = earned.Rooms.ToString(),

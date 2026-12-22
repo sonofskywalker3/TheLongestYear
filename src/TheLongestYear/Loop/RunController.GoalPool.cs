@@ -47,7 +47,7 @@ namespace TheLongestYear.Loop
             Theme theme, CoreSeason season, int weekOfYear)
         {
             var bundleData = Game1.netWorldState?.Value?.BundleData;
-            if (bundleData == null) return System.Array.Empty<BonusSlot>();
+            if (bundleData == null || IsYearTwo) return System.Array.Empty<BonusSlot>();
             var pool = SlotPoolBuilder.OpenSlotsForTheme(
                 bundleData, SlotStateForBundle, _requirements,
                 theme, season, id => IsObtainableInWeek(id, weekOfYear), weekOfYear, ItemKindOf, RouteBasisOf, BoardFlavorOf);
@@ -140,14 +140,14 @@ namespace TheLongestYear.Loop
         /// <summary>Rule C's number: how many goals the sampler would actually produce for the
         /// theme this week (tier 1 plus allowed filler, after every cap).</summary>
         public int AskableCount(Theme theme, CoreSeason season, int weekOfYear)
-            => SampleSlotsForTheme(theme, season, weekOfYear).Count;
+            => IsYearTwo ? YearTwoAskable(theme) : SampleSlotsForTheme(theme, season, weekOfYear).Count;
 
         /// <summary>The week's cards under rule C and the distinct-cards rule
         /// (<see cref="DistinctOffer"/>): two cards that do not ask mostly the same lines, or one
         /// card carrying two themes' lines. Each theme's goals are sampled once per call.</summary>
         public WeekOffer OfferPlanFor(
             int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
-            => DistinctOffer.ForWeek(Run.Seed, weekOfYear, selections, t => SampleSlotsForTheme(t, season, weekOfYear));
+            => IsYearTwo ? YearTwoOffer(weekOfYear, selections) : DistinctOffer.ForWeek(Run.Seed, weekOfYear, selections, t => SampleSlotsForTheme(t, season, weekOfYear));
 
         /// <summary>The week's cards. Every offer the mod shows or validates comes through here so
         /// the hub, the console pick and the Sunday-night preview agree.</summary>
@@ -194,7 +194,7 @@ namespace TheLongestYear.Loop
         /// <summary>The themes the hub's playtest re-roll may shuffle among (rule C's candidate list).</summary>
         public System.Collections.Generic.IReadOnlyList<Theme> OfferCandidates(
             int weekOfYear, CoreSeason season, System.Collections.Generic.IReadOnlyCollection<Theme> selections)
-            => SelectionService.Candidates(selections, t => AskableCount(t, season, weekOfYear));
+            => IsYearTwo ? YearTwoCandidates(selections) : SelectionService.Candidates(selections, t => AskableCount(t, season, weekOfYear));
 
         /// <summary>The re-roll's pair test: true when two themes' cards would ask mostly the same
         /// lines this week (<see cref="DistinctOffer.MostlySame"/>). Samples each theme once.</summary>

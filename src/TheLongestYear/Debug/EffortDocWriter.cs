@@ -26,7 +26,7 @@ namespace TheLongestYear.Debug
                 + "Source: derived = a rule read it from game data; price = no rule claimed the id, so the sale-price bucket stands; override = the curated effort override table.");
             sb.AppendLine();
 
-            foreach (Theme theme in Enum.GetValues(typeof(Theme)))
+            foreach (Theme theme in ThemeDomains.BoardThemes)
             {
                 IReadOnlyList<string> ids = ThemeEffortPools.IdsFor(theme, pools, objects);
                 var rows = ids.Select(id => (Id: id, Availability: availability.For(id))).ToList();

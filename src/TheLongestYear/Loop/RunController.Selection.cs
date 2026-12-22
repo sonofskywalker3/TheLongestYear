@@ -172,6 +172,11 @@ namespace TheLongestYear.Loop
             Run.CurrentWeekBonusSlots.Clear();
             Run.CurrentWeekBonusItems.Clear();
             if (!Run.CurrentSelection.HasValue) return;
+            if (IsYearTwo)
+            {
+                DealYearTwoGoals();
+                return;
+            }
             // The one-card week (DistinctOffer): the card carries the second theme's lines too.
             // Never on a double week, which takes two cards.
             var sample = SampleSlotsForCard(
@@ -197,6 +202,7 @@ namespace TheLongestYear.Loop
         /// so setting it here also prevents a later JP payout.</summary>
         private void ApplyEmptyPoolLiftIfNeeded()
         {
+            if (IsYearTwo) return;   // its cards never ask for the board, so an empty board lifts nothing
             LiftFirstListIfEmpty();
             LiftSecondListIfEmpty();
         }

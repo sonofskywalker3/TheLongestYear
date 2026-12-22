@@ -58,6 +58,18 @@ namespace TheLongestYear.UI
             bundleDest.Clear();
             if (theme == null) return;
 
+            if (_runController.IsYearTwo)
+            {
+                foreach (var goal in _runController.YearTwoGoalsFor(theme.Value, OfferWeek))
+                {
+                    dest.Add(HeartGoalIcon.For(goal));
+                    bundleDest.Add("");
+                    favouredDest.Add(false);
+                    fullAskDest.Add(null);
+                }
+                return;
+            }
+
             foreach (BonusSlot slot in ShownGoalsFor(theme.Value, ownedByOtherCard))
             {
                 // Each icon shows ITS slot's true requirement (stack badge + quality star) —

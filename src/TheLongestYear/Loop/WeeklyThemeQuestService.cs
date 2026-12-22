@@ -89,6 +89,9 @@ namespace TheLongestYear.Loop
         private IReadOnlyList<ShrineGoal> ShrineGoalsOf(int list)
             => ShrineGoalRules.OfList(Run.CurrentWeekShrineGoals, list);
 
+        /// <summary>The list's Year 2 goals (none in year 1).</summary>
+        private List<TheLongestYear.Core.YearTwo.WeekGoal> YearTwoGoalsOf(int list) => Run.YearTwoGoals.FindAll(g => g.List == list);
+
         private double MultiplierOf(int list) => list == SecondList ? Run.SecondGoalMultiplier : Run.CurrentGoalMultiplier;
 
         private (string BonusId, string LiabilityId) EffectsOf(int list, Theme theme)
@@ -112,7 +115,7 @@ namespace TheLongestYear.Loop
             List<BonusSlot> slots = SlotsOf(list);
             IReadOnlyList<ShrineGoal> shrineGoals = ShrineGoalsOf(list);
             // A list with only shrine goals (Randomizer) still gets its quest.
-            if (slots.Count == 0 && shrineGoals.Count == 0) return;
+            if (slots.Count == 0 && shrineGoals.Count == 0 && YearTwoGoalsOf(list).Count == 0) return;
 
             var (bonusId, liabilityId) = EffectsOf(list, theme);
             double multiplier = MultiplierOf(list);
@@ -193,7 +196,7 @@ namespace TheLongestYear.Loop
                 }
 
                 // No quest in log: back-fill it if a selection is already active.
-                if (SelectionOf(list).HasValue && (SlotsOf(list).Count > 0 || ShrineGoalsOf(list).Count > 0))
+                if (SelectionOf(list).HasValue && (SlotsOf(list).Count > 0 || ShrineGoalsOf(list).Count > 0 || YearTwoGoalsOf(list).Count > 0))
                     AddQuest(list);
             }
         }
@@ -224,20 +227,29 @@ namespace TheLongestYear.Loop
             int ccDone = doneCount;
             (doneCount, int total) = ShrineGoalRules.Tally(ccDone, slots.Count, shrineGoals);
 
+            List<TheLongestYear.Core.YearTwo.WeekGoal> yearTwo = YearTwoGoalsOf(list);
+            foreach (var goal in yearTwo)
+                lines.Add($"  [{(goal.Done ? "X" : " ")}] {TheLongestYear.UI.WeekGoalText.Of(goal, Game1.netWorldState.Value.GoldenWalnutsFound)}");
+            doneCount += yearTwo.FindAll(g => g.Done).Count;
+            total += yearTwo.Count;
+
             // Checklist first, tip LAST — the tip must never push the goals below the fold
             // (user feedback 2026-07-09).
-            string progress = Strings.Get("quest.weekly.progress", new Dictionary<string, string>
-            {
-                ["done"] = doneCount.ToString(),
-                ["total"] = total.ToString(),
-            });
+            string progress = yearTwo.Count > 0
+                ? Strings.Get("year2.quest.progress", new Dictionary<string, string> { ["done"] = doneCount.ToString(), ["total"] = total.ToString() })
+                : Strings.Get("quest.weekly.progress", new Dictionary<string, string>
+                {
+                    ["done"] = doneCount.ToString(),
+                    ["total"] = total.ToString(),
+                });
             q.currentObjective =
                 progress + "\n" + string.Join("\n", lines) +
-                "\n\n" + Strings.Get("quest.weekly.tip");
+                "\n\n" + (yearTwo.Count > 0 ? Strings.Get("year2.quest.tip") : Strings.Get("quest.weekly.tip"));
 
             // Rule D (activity-themes spec): each goal that lands pays its share of the weekly
             // bonus right away; BonusSlot.Paid guards against paying twice across a reload.
-            int newlyPaid = WeeklyGoalPayout.MarkPaid(slots, IsSlotComplete) + ShrineGoalRules.MarkPaid(shrineGoals);
+            int newlyPaid = WeeklyGoalPayout.MarkPaid(slots, IsSlotComplete) + ShrineGoalRules.MarkPaid(shrineGoals)
+                + TheLongestYear.Core.YearTwo.WeekGoals.MarkPaid(yearTwo);
             if (newlyPaid > 0)
                 PayGoalShares(newlyPaid, doneCount, total, MultiplierOf(list));
 

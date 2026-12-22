@@ -88,7 +88,7 @@ public class ThemeModifiersTests
     {
         var all = new[] { Leek, Parsnip, CaveFish, Egg, MakiRoll, new ItemFacts(ItemKind.ArtisanGood, -26, false, false, false),
             new ItemFacts(ItemKind.MonsterLoot, -28, false, false, false) };
-        foreach (Theme theme in System.Enum.GetValues<Theme>())
+        foreach (Theme theme in ThemeDomains.BoardThemes)
         {
             (string bonus, string drawback) = ThemeModifiers.For(theme);
             Assert.True(all.Any(ModifierReach.For(bonus).Bears), bonus);

@@ -122,6 +122,7 @@ namespace TheLongestYear.Loop
         {
             _reset.ProfessionPicker.DrainOnDayStart();
             _monitor.Log($"Year 2: loop {Run.RunNumber} begins (seed {Run.Seed}).", LogLevel.Info);
+            StartYearTwoPay();
             DoDayStartSeasonAndHub();
             _store.Save();
         }
@@ -134,6 +135,7 @@ namespace TheLongestYear.Loop
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _store.Save();
             _monitor.Log($"Year 2 begins. {left} unspent JP cleared.", LogLevel.Info);
+            StartYearTwoPay();
             DoDayStartSeasonAndHub();
         }
 
@@ -233,6 +235,7 @@ namespace TheLongestYear.Loop
             TheLongestYear.Integration.FamiliarityGlue.Rollup(_store.State, Run, _monitor);
             // Heart keeps: today's hearts go on the record before tonight's save.
             TheLongestYear.Integration.HeartKeepGlue.Refresh(_store.State, _monitor);
+            PayYearTwoHearts();
             TheLongestYear.Integration.VaultPaymentSync.Reconcile(Run);
             // Mirror the ledger from the board before the gate reads it, so the gate judges exactly
             // what the player sees on the board (a deposit the observer missed cannot fail an

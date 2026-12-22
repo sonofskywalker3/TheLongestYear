@@ -60,7 +60,7 @@ public static class SelectionService
 
         if (askableFor == null)
         {
-            List<Theme> all = Enum.GetValues(typeof(Theme)).Cast<Theme>()
+            List<Theme> all = ThemeDomains.BoardThemes
                 .Where(t => !selectedSet.Contains(t))
                 .OrderBy(t => (int)t)
                 .ToList();
@@ -85,7 +85,7 @@ public static class SelectionService
         var selectedSet = new HashSet<Theme>(selected);
         var rng = new Random(seed ^ (weekOfYear * WeekSaltPrime));
 
-        List<(Theme Theme, int Weight)> qualified = Enum.GetValues(typeof(Theme)).Cast<Theme>()
+        List<(Theme Theme, int Weight)> qualified = ThemeDomains.BoardThemes
             .Where(t => !selectedSet.Contains(t))
             .OrderBy(t => (int)t)
             .Select(t => (t, askableFor(t)))
@@ -190,7 +190,7 @@ public static class SelectionService
     /// <summary>Every theme not picked this month that can ask for at least
     /// <see cref="MinAskableToPad"/> goal, in enum order.</summary>
     private static IEnumerable<Theme> UnpickedPadders(HashSet<Theme> selectedSet, Func<Theme, int> askableFor)
-        => Enum.GetValues(typeof(Theme)).Cast<Theme>()
+        => ThemeDomains.BoardThemes
             .Where(t => !selectedSet.Contains(t) && askableFor(t) >= MinAskableToPad)
             .OrderBy(t => (int)t);
 

@@ -25,6 +25,9 @@ namespace TheLongestYear.Patches
         internal static IMonitor Monitor;
         internal static Func<RunState> Run = () => null;
 
+        /// <summary>A job has all its supplies: it pays its JP.</summary>
+        internal static Action Finished = () => { };
+
         /// <summary>The run, when this perch asks for supplies on this farm; otherwise null.</summary>
         internal static RunState RunFor(ParrotUpgradePerch perch)
             => GrandpaShrineReadout.Active && ParrotJobs.Supplies.ContainsKey(perch.upgradeName.Value) ? Run() : null;
@@ -75,7 +78,11 @@ namespace TheLongestYear.Patches
             ParrotJobs.Give(run, job, offer);
             bool ready = ParrotJobs.Missing(run, job).Count == 0;
             Monitor.Log($"Year 2: parrot job {job} given {string.Join(", ", offer.Select(s => $"{s.Count} {s.ItemId}"))}{(ready ? ", building" : "")}.", LogLevel.Info);
-            if (ready) Build(perch);
+            if (ready)
+            {
+                Finished();
+                Build(perch);
+            }
             else Game1.playSound("eat");
         }
 

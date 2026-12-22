@@ -9,6 +9,12 @@ public enum JpSource
     WeeklyThemes,
     ShrineGoals,
     Checkpoints,
+    /// <summary>Year 2: hearts gained.</summary>
+    Hearts,
+    /// <summary>Year 2: walnuts found.</summary>
+    Walnuts,
+    /// <summary>Year 2: parrot jobs finished.</summary>
+    ParrotJobs,
 }
 
 /// <summary>JP earned this loop, by source (spec 2026-11-10 shrine planning, amendment F). Only
@@ -21,6 +27,9 @@ public sealed class JpLedger
     public long WeeklyThemes { get; set; }
     public long ShrineGoals { get; set; }
     public long Checkpoints { get; set; }
+    public long Hearts { get; set; }
+    public long Walnuts { get; set; }
+    public long ParrotJobs { get; set; }
 
     /// <summary>The ledger started part way through the loop (a save from before the ledger), so
     /// it covers only what was earned since the update.</summary>
@@ -33,10 +42,13 @@ public sealed class JpLedger
         JpSource.WeeklyThemes => WeeklyThemes,
         JpSource.ShrineGoals => ShrineGoals,
         JpSource.Checkpoints => Checkpoints,
+        JpSource.Hearts => Hearts,
+        JpSource.Walnuts => Walnuts,
+        JpSource.ParrotJobs => ParrotJobs,
         _ => 0,
     };
 
-    public long Total() => Bundles + Rooms + WeeklyThemes + ShrineGoals + Checkpoints;
+    public long Total() => Bundles + Rooms + WeeklyThemes + ShrineGoals + Checkpoints + Hearts + Walnuts + ParrotJobs;
 
     public void Add(JpSource source, long amount)
     {
@@ -48,6 +60,9 @@ public sealed class JpLedger
             case JpSource.WeeklyThemes: WeeklyThemes += amount; break;
             case JpSource.ShrineGoals: ShrineGoals += amount; break;
             case JpSource.Checkpoints: Checkpoints += amount; break;
+            case JpSource.Hearts: Hearts += amount; break;
+            case JpSource.Walnuts: Walnuts += amount; break;
+            case JpSource.ParrotJobs: ParrotJobs += amount; break;
         }
     }
 
@@ -58,6 +73,9 @@ public sealed class JpLedger
         WeeklyThemes = WeeklyThemes,
         ShrineGoals = ShrineGoals,
         Checkpoints = Checkpoints,
+        Hearts = Hearts,
+        Walnuts = Walnuts,
+        ParrotJobs = ParrotJobs,
         SinceUpdate = SinceUpdate,
     };
 }

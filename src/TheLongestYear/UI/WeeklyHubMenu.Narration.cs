@@ -101,6 +101,11 @@ namespace TheLongestYear.UI
             {
                 Item item = goals[i];
                 if (item == null) continue;
+                if (item is HeartGoalIcon)
+                {
+                    lines.Add(item.DisplayName);
+                    continue;
+                }
                 string count = item.Stack.ToString();
                 string line = item.Quality > Object.lowQuality
                     ? Strings.Get("narrate.goal-quality", new Dictionary<string, string>

@@ -64,7 +64,8 @@ namespace TheLongestYear.UI
                 {
                     // Show quantity in the hover so the player sees "Wood x99 (1.5x)" not just "Wood (1.5x)".
                     int hoverStack = items[i].Stack;
-                    string qty = hoverStack > 1
+                    // A villager's face names its heart level itself.
+                    string qty = hoverStack > 1 && items[i] is not HeartGoalIcon
                         ? Strings.Get("menu.hub.qty-suffix", new Dictionary<string, string> { ["count"] = hoverStack.ToString() })
                         : "";
                     qty += FullTag(fullAsks, i);

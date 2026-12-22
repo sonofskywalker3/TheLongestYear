@@ -61,7 +61,7 @@ namespace TheLongestYear
                     this.Monitor.Log($"tly_fixcheck: config Randomizer.RandomPairings = {_config.Randomizer.RandomPairings} (in memory only).", LogLevel.Info);
                     break;
                 case "exhaust":
-                    _meta.Run.SelectedThemesThisMonth = Enum.GetValues<Theme>().ToList();
+                    _meta.Run.SelectedThemesThisMonth = ThemeDomains.BoardThemes.ToList();
                     this.Monitor.Log($"tly_fixcheck: SelectedThemesThisMonth = [{string.Join(",", _meta.Run.SelectedThemesThisMonth)}].", LogLevel.Info);
                     break;
                 case "greenrain": FixCheckGreenRain(); break;

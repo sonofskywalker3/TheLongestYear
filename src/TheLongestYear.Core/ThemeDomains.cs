@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace TheLongestYear.Core;
 
@@ -12,6 +13,9 @@ public static class ThemeDomains
 
     public static readonly IReadOnlyList<Theme> ActivityThemes =
         new[] { Theme.Spelunking, Theme.Artisan, Theme.Kitchen };
+
+    /// <summary>The themes that ask for Community Center lines: every theme year 1 can deal.</summary>
+    public static readonly IReadOnlyList<Theme> BoardThemes = RoomThemes.Concat(ActivityThemes).ToArray();
 
     /// <summary>True when the theme's goals are matched line by line rather than bundle by bundle.</summary>
     public static bool MatchesPerLine(Theme theme)

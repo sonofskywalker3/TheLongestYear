@@ -23,6 +23,8 @@ public static class ThemeModifiers
         Theme.Spelunking => ("monster_drops_double", "machines_slow"),
         Theme.Artisan    => ("machines_fast", "cooked_food_weak"),
         Theme.Kitchen    => ("animal_double_product", "monster_damage_up"),
+        Theme.Friendship => (YearTwo.YearTwoPay.GiftsUp, YearTwo.YearTwoPay.WalnutsUnpaid),
+        Theme.Walnuts    => (YearTwo.YearTwoPay.WalnutsDouble, YearTwo.YearTwoPay.GiftsDown),
         _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, null)
     };
 

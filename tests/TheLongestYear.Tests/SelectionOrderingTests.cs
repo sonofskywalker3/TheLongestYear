@@ -11,7 +11,7 @@ namespace TheLongestYear.Tests;
 public class SelectionOrderingTests
 {
     private const int Seeds = 200;
-    private static readonly Theme[] AllThemes = (Theme[])Enum.GetValues(typeof(Theme));
+    private static readonly Theme[] AllThemes = ThemeDomains.BoardThemes.ToArray();
 
     [Fact]
     public void An_unpicked_thin_activity_theme_beats_a_picked_full_one()

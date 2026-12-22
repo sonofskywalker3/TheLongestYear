@@ -400,6 +400,8 @@ namespace TheLongestYear
                 ? TheLongestYear.UI.WeeklyHubMenu.BuildSeasonBoxes(
                     TheLongestYear.Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness), _meta.State.KnownSeasonParts)
                 : null;
+            TheLongestYear.Patches.ParrotJobGlue.Finished = () => _runController?.PayParrotJob();
+            helper.Events.GameLoop.UpdateTicked += (_, e) => _runController?.TickYearTwoWeek(e.Ticks);
             TheLongestYear.Patches.ParrotJobGlue.Monitor = this.Monitor;
             TheLongestYear.Patches.ParrotJobGlue.Run = () => RunActivation.IsActive ? _meta.Run : null;
             TheLongestYear.Integration.GrandpaShrineReadout.Meta = () => RunActivation.IsActive ? _meta.State : null;

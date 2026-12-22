@@ -280,6 +280,15 @@ public sealed partial class RunState
     /// <summary>Year 2: the walnuts each of those jobs cost.</summary>
     public Dictionary<string, int> ParrotWalnuts { get; set; } = new();
 
+    /// <summary>Year 2: this week's goals, both cards' on a double week. Replaced by each pick.</summary>
+    public List<YearTwo.WeekGoal> YearTwoGoals { get; set; } = new();
+
+    /// <summary>Year 2: walnuts found that JP was already paid for. -1 = the loop has no starting point yet.</summary>
+    public int WalnutsPaid { get; set; } = -1;
+
+    /// <summary>Year 2: the most hearts with each villager that JP was already paid for this loop.</summary>
+    public Dictionary<string, int> HeartsPaid { get; set; } = new();
+
     /// <summary>The day (Game1.Date.TotalDays) whose Traveling Cart selection is remembered in
     /// <see cref="CartStockIds"/>; -1 = none. Makes the cart cap per DAY: buying an item leaves
     /// a gap instead of pulling the next item up (Nexus post, lexihope, 2026-08-25).</summary>
@@ -552,6 +561,7 @@ public sealed partial class RunState
         LiabilitySuppressedThisWeek = false;
         // A fresh pick must start from zero goals — the previous week's sampled slots don't carry over.
         CurrentWeekBonusSlots.Clear();
+        (YearTwoGoals ??= new()).Clear();
         // The pick consumes the week's offer, re-rolled or not.
         ClearReroll();
     }
@@ -568,6 +578,7 @@ public sealed partial class RunState
         CurrentWeekShrineGoals.Clear();
         CurrentWeekBonusItems.Clear();
         CurrentWeekBonusSlots.Clear();
+        (YearTwoGoals ??= new()).Clear();
         LiabilitySuppressedThisWeek = false;
         ClearReroll();
     }
@@ -588,6 +599,7 @@ public sealed partial class RunState
         CurrentWeekShrineGoals.Clear();
         CurrentWeekBonusItems.Clear();
         CurrentWeekBonusSlots.Clear();
+        (YearTwoGoals ??= new()).Clear();
         LiabilitySuppressedThisWeek = false;
         ClearReroll();
 
@@ -633,6 +645,7 @@ public sealed partial class RunState
         CurrentWeekShrineGoals.Clear();
         CurrentWeekBonusItems.Clear();
         CurrentWeekBonusSlots.Clear();
+        (YearTwoGoals ??= new()).Clear();
         // The rewind rewrites the whole board, so no discounted line is left to put back.
         DiscountWeek = -1;
         RestartMenusDone = false;
@@ -655,6 +668,9 @@ public sealed partial class RunState
         (StoppedSites ??= new()).Clear();
         (ParrotSupplies ??= new()).Clear();
         (ParrotWalnuts ??= new()).Clear();
+        (YearTwoGoals ??= new()).Clear();
+        WalnutsPaid = -1;
+        (HeartsPaid ??= new()).Clear();
         CartStockDay = -1;
         // A rewind means the festival has not happened yet for this farmer: the calendar is back
         // at Spring 1, so loop 2 hits the same TotalDays and would inherit loop 1 stamp and
