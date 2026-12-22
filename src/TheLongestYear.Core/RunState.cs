@@ -277,6 +277,9 @@ public sealed partial class RunState
     /// over so far by item id.</summary>
     public Dictionary<string, Dictionary<string, int>> ParrotSupplies { get; set; } = new();
 
+    /// <summary>Year 2: the walnuts each of those jobs cost.</summary>
+    public Dictionary<string, int> ParrotWalnuts { get; set; } = new();
+
     /// <summary>The day (Game1.Date.TotalDays) whose Traveling Cart selection is remembered in
     /// <see cref="CartStockIds"/>; -1 = none. Makes the cart cap per DAY: buying an item leaves
     /// a gap instead of pulling the next item up (Nexus post, lexihope, 2026-08-25).</summary>
@@ -651,6 +654,7 @@ public sealed partial class RunState
         SkullFloor = 0;
         (StoppedSites ??= new()).Clear();
         (ParrotSupplies ??= new()).Clear();
+        (ParrotWalnuts ??= new()).Clear();
         CartStockDay = -1;
         // A rewind means the festival has not happened yet for this farmer: the calendar is back
         // at Spring 1, so loop 2 hits the same TotalDays and would inherit loop 1 stamp and

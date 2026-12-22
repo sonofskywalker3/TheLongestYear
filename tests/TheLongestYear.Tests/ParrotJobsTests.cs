@@ -16,17 +16,19 @@ public class ParrotJobsTests
     {
         var run = new RunState();
         Assert.False(ParrotJobs.IsHired(run, Job));
-        ParrotJobs.Hire(run, Job);
+        ParrotJobs.Hire(run, Job, 5);
         var bag = new Dictionary<string, int> { [Stone] = 20, [Wood] = 999 };
         IReadOnlyList<ParrotSupply> first = ParrotJobs.Offer(run, Job, id => bag.GetValueOrDefault(id));
         Assert.Equal(new[] { new ParrotSupply(Stone, 20), new ParrotSupply(Wood, 30) }, first);
         ParrotJobs.Give(run, Job, first);
 
         run = JsonSerializer.Deserialize<RunState>(JsonSerializer.Serialize(run))!;
-        ParrotJobs.Hire(run, Job);   // paid for once: hiring again loses nothing already given
+        ParrotJobs.Hire(run, Job, 5);   // paid for once: hiring again loses nothing already given
         Assert.Equal(new[] { new ParrotSupply(Stone, 30), new ParrotSupply(IronBar, 5) }, ParrotJobs.Missing(run, Job));
+        Assert.Equal(5, ParrotJobs.WalnutsInHand(run));
         ParrotJobs.Give(run, Job, ParrotJobs.Missing(run, Job));
         Assert.Empty(ParrotJobs.Missing(run, Job));
+        Assert.Equal(0, ParrotJobs.WalnutsInHand(run));
 
         run.BeginNewRun(1);
         Assert.False(ParrotJobs.IsHired(run, Job));

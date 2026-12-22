@@ -39,7 +39,7 @@ namespace TheLongestYear.Patches
                 return;
             }
             Game1.netWorldState.Value.GoldenWalnuts -= perch.requiredNuts.Value;
-            ParrotJobs.Hire(run, job);
+            ParrotJobs.Hire(run, job, perch.requiredNuts.Value);
             Game1.playSound("eat");
             Monitor.Log($"Year 2: parrot job {job} hired for {perch.requiredNuts.Value} walnut(s).", LogLevel.Info);
             Ask(perch, run);
@@ -108,6 +108,20 @@ namespace TheLongestYear.Patches
 
         private static string Names(IEnumerable<ParrotSupply> supplies)
             => string.Join(", ", supplies.Select(s => $"{s.Count} {ItemRegistry.GetDataOrErrorItem(s.ItemId).DisplayName}"));
+    }
+
+    /// <summary>The chat command that recounts walnuts gives back every walnut no standing building
+    /// accounts for, and a hired parrot has built nothing yet.</summary>
+    [HarmonyPatch(typeof(Game1), nameof(Game1.RecountWalnuts))]
+    internal static class ParrotJobRecountPatch
+    {
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPostfix]
+        private static void AfterRecount()
+        {
+            if (!GrandpaShrineReadout.Active || ParrotJobGlue.Run() is not { } run || Game1.netWorldState.Value.ActivatedGoldenParrot) return;
+            Game1.netWorldState.Value.GoldenWalnuts = Math.Max(0, Game1.netWorldState.Value.GoldenWalnuts - ParrotJobs.WalnutsInHand(run));
+        }
     }
 
     // ReSharper disable InconsistentNaming - Harmony convention.

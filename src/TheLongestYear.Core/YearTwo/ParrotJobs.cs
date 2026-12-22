@@ -36,11 +36,16 @@ public static class ParrotJobs
 
     public static bool IsHired(RunState run, string job) => run.ParrotSupplies.ContainsKey(job);
 
-    public static void Hire(RunState run, string job)
+    public static void Hire(RunState run, string job, int walnuts)
     {
         if (!Supplies.ContainsKey(job)) throw new ArgumentException($"No supplies are listed for '{job}'.", nameof(job));
         run.ParrotSupplies.TryAdd(job, new Dictionary<string, int>());
+        run.ParrotWalnuts.TryAdd(job, walnuts);
     }
+
+    /// <summary>Walnuts paid for jobs not built yet. The game counts spent walnuts by what stands.</summary>
+    public static int WalnutsInHand(RunState run)
+        => run.ParrotSupplies.Keys.Where(job => Missing(run, job).Count > 0).Sum(job => run.ParrotWalnuts.GetValueOrDefault(job));
 
     /// <summary>What the job still lacks, in its listed order. Empty when it can be built.</summary>
     public static IReadOnlyList<ParrotSupply> Missing(RunState run, string job)
