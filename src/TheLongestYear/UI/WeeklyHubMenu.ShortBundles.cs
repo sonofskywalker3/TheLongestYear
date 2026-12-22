@@ -57,7 +57,8 @@ namespace TheLongestYear.UI
         private void LoadShortBundles()
         {
             _shortBundles.Clear();
-            if (_isPreSelectForNextMonth || _run == null)
+            // Year 2 has no board to look for: its season boxes stand here.
+            if (_isPreSelectForNextMonth || _run == null || _seasonBoxes != null)
                 return;
             try
             {

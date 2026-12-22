@@ -30,6 +30,7 @@ namespace TheLongestYear.UI
                     }));
                 parts.Add(Strings.Get("menu.hub.weather-header") + ": " + string.Join(", ", days));
             }
+            parts.AddRange(NarrateSeasonBoxes());
             parts.Add(_double ? Strings.Get("narrate.hub.help-double") : Strings.Get("narrate.hub.help"));
             return NarrationText.Sentences(parts);
         }

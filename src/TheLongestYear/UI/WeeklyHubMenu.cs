@@ -161,6 +161,7 @@ namespace TheLongestYear.UI
             : base(0, 0, 0, 0, showUpperRightCloseButton: false)
         {
             _openBundleLog = openBundleLog;
+            _seasonBoxes = SeasonBoxes();
             _getJp = getJp;
             _spendJp = spendJp;
             _monitor = monitor;

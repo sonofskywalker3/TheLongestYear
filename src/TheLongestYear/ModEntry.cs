@@ -396,6 +396,10 @@ namespace TheLongestYear
             // Not gated on an active farm: it loads the farm again from the title screen.
             helper.Events.GameLoop.UpdateTicked += (_, _) => TheLongestYear.Loop.YearTwoRewind.Tick();
             helper.Events.Display.Rendered += (_, e) => TheLongestYear.Loop.YearTwoRewind.DrawCover(e.SpriteBatch);
+            TheLongestYear.UI.WeeklyHubMenu.SeasonBoxes = () => RunActivation.IsActive && _meta.State.Year2Started
+                ? TheLongestYear.UI.WeeklyHubMenu.BuildSeasonBoxes(
+                    TheLongestYear.Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness), _meta.State.KnownSeasonParts)
+                : null;
             TheLongestYear.Patches.ParrotJobGlue.Monitor = this.Monitor;
             TheLongestYear.Patches.ParrotJobGlue.Run = () => RunActivation.IsActive ? _meta.Run : null;
             TheLongestYear.Integration.GrandpaShrineReadout.Meta = () => RunActivation.IsActive ? _meta.State : null;

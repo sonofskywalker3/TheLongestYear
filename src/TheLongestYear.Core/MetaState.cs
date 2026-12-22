@@ -301,8 +301,12 @@ public sealed class MetaState
     /// <summary>The last Year 2 rewind this farm went through. A save that holds a rewind's id has arrived.</summary>
     public string YearTwoRewindId { get; set; } = "";
 
-    /// <summary>Reserved for the Year 2 update. Never set by this version.</summary>
+    /// <summary>The farm is in Year 2.</summary>
     public bool Year2Started { get; set; }
+
+    /// <summary>Year 2: the parts of a season the story has explained, on this loop or an earlier one.
+    /// The others show as ???.</summary>
+    public List<YearTwo.GatePart> KnownSeasonParts { get; set; } = new();
 
     /// <summary>
     /// True once the player has completed the day-1 Lewis-porch + CC-Junimo intro cutscene

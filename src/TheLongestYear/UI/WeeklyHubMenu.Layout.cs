@@ -67,7 +67,7 @@ namespace TheLongestYear.UI
             bool hasReroll = _rand.Rerolls != RerollMode.Off;
             bool hasLog = _openBundleLog != null;
             int rerollBlock = (hasReroll || hasLog) && !ButtonsBesideFocus ? RerollButtonHeight + 24 : 0;
-            int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + FocusBandHeight() + rerollBlock + PanelPadding;
+            int heightWithoutShortBand = titleBlock + CardHeight + previewBlock + SeasonBandHeight() + FocusBandHeight() + rerollBlock + PanelPadding;
             FitShortBand(heightWithoutShortBand);
             height = heightWithoutShortBand + ShortBandHeight();
 
@@ -100,7 +100,8 @@ namespace TheLongestYear.UI
             int rowWidth = width - (PanelPadding * 2);
             // The bundles still short for the season sit straight under the cards; everything below moves down.
             LayoutShortBundles(cardsY + CardHeight);
-            int belowCards = cardsY + CardHeight + ShortBandHeight();
+            LayoutSeasonBoxes(cardsY + CardHeight + ShortBandHeight());
+            int belowCards = cardsY + CardHeight + ShortBandHeight() + SeasonBandHeight();
             int rowY = belowCards + rowGap;
 
             // Weather is now a non-interactive calendar block (day-number row + icon row), matching
