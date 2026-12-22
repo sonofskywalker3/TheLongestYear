@@ -21,17 +21,15 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.72
+## What's New in 1.2.73
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
-**New: set your own prices.** Make a file called `prices.json` in `Mods/TheLongestYear` with only the prices you want to change, for example `{ "keep_coop": 300, "reroll": 25 }`, and restart the game. `prices-reference.txt` in the same folder lists every id with its normal price: every upgrade, the shrine boosts, the weekly re-roll and each banish. An upgrade price you set is its Normal price, so the Upgrade prices setting still raises or lowers it.
+**Fixed: a new farm could get stuck on the first weekly screen.** On the hardest settings, week 1 could have no theme to offer. The weekly screen opened with no cards and couldn't be closed. Now that week starts without a theme and tells you so, and later weeks are normal.
 
-**Fixed: Residual Charm didn't stop slimes from hurting you.** It stopped them sliming you, but their hits still did damage. Now it works like the Slime Charmer Ring.
+**Fixed: focus cards could come a week late.** After a rewind into a week like that, you didn't get your focus cards until week 2. They now come up on day 1.
 
-**Fixed: the settings page said every change applies straight away.** Starting gold waits for your next loop and Gil's Trophies gear slots for your next board, and the page now says so.
-
-**Fixed: two settings labels ran under their controls in a small window.** "Bundles per room (TLY Custom only)" is now "Bundles per room", and "Allow mod items in custom bundles" is now "Mod items in custom bundles".
+**Fixed: the weekly screen didn't fit in a small window.** It now uses a smaller layout when the window is too short for the full one.
 
 **Older versions:** see [What's New in each release](WHATS-NEW.md) on GitHub.
 
