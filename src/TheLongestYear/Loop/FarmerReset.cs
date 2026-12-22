@@ -258,8 +258,15 @@ namespace TheLongestYear.Loop
             IReadOnlyList<string> formerPartners = ClearMarriageState(p);
             p.friendshipData.Clear();
             ClearMarriageWorld(p, formerPartners);
+            // Heart keeps: a villager starts at the highest heart bought, or at what Keep All Hearts
+            // carries when that is more.
+            foreach (KeyValuePair<string, int> kept in baseline.KeptHearts)
+                if (!keptHearts.TryGetValue(kept.Key, out int carried) || carried < kept.Value)
+                    keptHearts[kept.Key] = kept.Value;
             foreach (KeyValuePair<string, int> kept in keptHearts)
                 p.friendshipData[kept.Key] = new Friendship(kept.Value);
+            if (baseline.KeptHearts.Count > 0)
+                _monitor.Log($"Heart keeps: start hearts [{string.Join(", ", baseline.KeptHearts.Select(k => $"{k.Key} {k.Value / AfterWinPowers.PointsPerHeart}"))}].", LogLevel.Info);
             p.mailReceived.Clear();
 
             // Kept wallet items / Stardrop source markers (spec 2026-08-27 keep-wallet-stardrops):

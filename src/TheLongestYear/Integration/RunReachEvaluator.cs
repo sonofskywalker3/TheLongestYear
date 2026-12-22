@@ -20,6 +20,10 @@ namespace TheLongestYear.Integration
 
         // Other mods' skills are read through SpaceCore's API, found through the mod registry.
         private static StardewModdingAPI.IModRegistry _registry;
+        // Heart keeps read the record of most hearts reached, kept in the meta state.
+        private static System.Func<MetaState> _meta;
+        public static void AttachMeta(System.Func<MetaState> meta) => _meta = meta;
+
         public static void AttachModRegistry(StardewModdingAPI.IModRegistry registry) => _registry = registry;
 
         /// <summary>Optional debug sink (wired by ModEntry) for the #3 keep-tool-upgrades
@@ -84,6 +88,7 @@ namespace TheLongestYear.Integration
                 // Another mod's SpaceCore skill, by keep slug: its live level, buffs not counted.
                 CustomSkillKeeps.ReachMetric => CustomSkillKeeps.BySlug(r.Key) is CustomSkillEntry entry
                     ? SpaceCoreSkillCatalog.LiveLevel(_registry, p, entry.Skill.SkillId) : -1,
+                HeartKeeps.ReachMetric => HeartKeepGlue.Reached(_meta?.Invoke(), p, r.Key),
                 "mine"     => p.deepestMineLevel,
                 "mastery"  => MasteryTrackerMenu.getCurrentMasteryLevel(),
                 "book"     => p.stats.Get(r.Key) != 0 ? 1 : 0,   // vanilla Book_* flag, set by Object.readBook

@@ -157,6 +157,8 @@ namespace TheLongestYear.Loop
             _wildcard?.OnDayEnding();
             // Deja-vu familiarity: read today's talk/gift flags before vanilla clears them overnight.
             TheLongestYear.Integration.FamiliarityGlue.Rollup(_store.State, Run, _monitor);
+            // Heart keeps: today's hearts go on the record before tonight's save.
+            TheLongestYear.Integration.HeartKeepGlue.Refresh(_store.State, _monitor);
             TheLongestYear.Integration.VaultPaymentSync.Reconcile(Run);
             // Mirror the ledger from the board before the gate reads it, so the gate judges exactly
             // what the player sees on the board (a deposit the observer missed cannot fail an

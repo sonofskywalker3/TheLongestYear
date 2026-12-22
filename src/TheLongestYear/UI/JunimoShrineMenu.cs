@@ -105,6 +105,8 @@ namespace TheLongestYear.UI
         {
             _monitor = monitor;
             _store = store;
+            // A villager whose first heart came today has no rows yet: take today's hearts first.
+            TheLongestYear.Integration.HeartKeepGlue.Refresh(store.State, monitor);
             _purchases = purchases;
             _focus = focus;
             _banishRows = banishRows;

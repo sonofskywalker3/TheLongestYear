@@ -203,6 +203,7 @@ public static class RunBaselineBuilder
             KeptBookStats = keptBooks,
             KeptCraftingRecipes = keptCraftingRecipes,
             KeptMailFlags = keptMail,
+            KeptHearts = HeartKeeps.KeptPoints(meta, HeartKeeps.Current),
             KeptGiftMails = GiftLadder.KeptMails(meta),
             KeptEventIds = keptEvents,
             KeptStardropCount = keptStardrops,

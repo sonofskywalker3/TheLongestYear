@@ -153,6 +153,8 @@ namespace TheLongestYear.UI
             : base(0, 0, 0, 0, showUpperRightCloseButton: true)
         {
             _state = state;
+            // A villager whose first heart came today has no rows yet: take today's hearts first.
+            TheLongestYear.Integration.HeartKeepGlue.Refresh(state, null);
             _focus = focus;
             // Read once at open, like the restart button: the tab shows only on weeks with goals,
             // and only for the host (shrine goals live in the host's save data, like Boosts).
