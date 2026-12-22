@@ -282,7 +282,8 @@ namespace TheLongestYear
             FavouredSlotBadgePatch.Run = () => _meta.Run;
             CartDaysPatch.Settings = week => _runController?.RandomizerForWeekPeek(week);
             CartDaysPatch.HikeTrail = () => this.Helper.ModRegistry.IsLoaded(RsvUnlocks.ModId);
-            CartSlotLimitPatch.StartingSlotsProvider = () => _meta.State.EffectiveDifficulty(_config).StartingCartSlots;
+            CartSlotLimitPatch.StartingSlotsProvider = () => _meta.State.Year2Started
+                ? CartSlotRules.MaxSlots : _meta.State.EffectiveDifficulty(_config).StartingCartSlots;
             // Once-per-day guard for festival main events (Egg Hunt and friends): TLY festivals do
             // not end the day, so the map stays re-entrant and vanilla would offer the hunt again.
             TheLongestYear.Loop.FestivalMainEventOncePatch.RunProvider = () => _meta.Run;

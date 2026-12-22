@@ -250,7 +250,10 @@ namespace TheLongestYear.Loop
                 return;
             }
             bool vaultGateSatisfied = VaultRules.IsVaultGateSatisfied(Run.Season, Run, TheLongestYear.Integration.VaultBundleMap.Count());
-            RunAction action = _runManager.EvaluateDayEnd(Run, _requirements, vaultGateSatisfied);
+            bool yearTwo = _store.State.Year2Started;
+            RunAction action = yearTwo
+                ? TheLongestYear.Integration.YearTwoGate.JudgeNight(Run, _store.State.EffectiveDifficulty(_config).Darkness, _monitor)
+                : _runManager.EvaluateDayEnd(Run, _requirements, vaultGateSatisfied);
             switch (action)
             {
                 case RunAction.Continue:
@@ -292,13 +295,10 @@ namespace TheLongestYear.Loop
                     break;
             }
 
-            if (_store.State.Year2Started && action != RunAction.FailReset && Game1.dayOfMonth == Calendar.DaysPerMonth)
-                TheLongestYear.Integration.GrandpaShrineReadout.JudgeSeason(Game1.player, _monitor);
-
             // Year One Ending (spec 2026-09-06 section 1): the night the board completes is the win
             // night, whatever the date. RunAction.Win (Winter 28) lands here too.
             // The Vault is not in _requirements, so its bundles are checked beside the board.
-            bool boardDone = BundleGate.IsFullyDone(Run.DonatedLedger(), _requirements)
+            bool boardDone = !yearTwo && BundleGate.IsFullyDone(Run.DonatedLedger(), _requirements)
                 && VaultRules.IsEveryVaultBundlePaid(Run, TheLongestYear.Integration.VaultBundleMap.Count());
             if (action != RunAction.FailReset
                 && TheLongestYear.Core.Ending.WinNightRule.ShouldArm(boardDone, _store.State.VictoryAcknowledged, Run.EndingArmed))
@@ -318,7 +318,7 @@ namespace TheLongestYear.Loop
 
             // Darkness pushback (spec 2026-09-09): only an ordinary night of a year not yet won.
             bool yearWon = TheLongestYear.Core.Joja.JojaOffer.YearWon(Run, _store.State);
-            if (TheLongestYear.Core.Sabotage.NightRoll.Rolls(action == RunAction.Continue, yearWon, _pendingChoice))
+            if (TheLongestYear.Core.Sabotage.NightRoll.Rolls(!yearTwo && action == RunAction.Continue, yearWon, _pendingChoice))
                 _sabotage?.RunNight();
             else
                 _monitor.Log($"Darkness: no night roll (action={action}, yearWon={yearWon}, repeatWin={_pendingChoice}).", LogLevel.Trace);

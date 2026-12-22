@@ -99,8 +99,9 @@ namespace TheLongestYear.UI
             return !CanOpen() || TryOpenFocusPick();
         }
 
-        private static bool FocusPickDue(RunState run)
-            => FocusPicks.NeedsDeal(run) || (run.WeekOfYear == FirstWeek && FocusPicks.Pending(run));
+        /// <summary>The focus cards are a year 1 thing: Year 2 deals none.</summary>
+        private bool FocusPickDue(RunState run)
+            => !_store.State.Year2Started && (FocusPicks.NeedsDeal(run) || (run.WeekOfYear == FirstWeek && FocusPicks.Pending(run)));
 
         /// <summary>Opens the next focus card pick when this is week 1 and a pick is still due,
         /// dealing the hands first if needed. A run that was never dealt (a save updated mid-loop)

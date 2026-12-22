@@ -15,7 +15,9 @@ public static class YearTwoShop
         { "keep_farming_level_", "keep_fishing_level_", "keep_foraging_level_", "keep_mining_level_", "keep_combat_level_" };
 
     private static readonly string[] YearOnePrefixes =
-        { "keep_", "start_", "starter_gold_", "backpack_", UpgradeCatalog.HerdBookPrefix };
+        { "keep_", "start_", "starter_gold_", "backpack_", UpgradeCatalog.HerdBookPrefix,
+          // The cart shows everything it has in year 2.
+          "cart_slot_" };
 
     private static readonly HashSet<string> YearOneRows = new(StringComparer.Ordinal)
     {

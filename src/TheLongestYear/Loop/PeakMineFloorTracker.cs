@@ -31,6 +31,12 @@ namespace TheLongestYear.Loop
                 return;
             int before = _run.PeakMineFloor;
             _run.RecordMineFloor(mine.mineLevel);
+            int skull = TheLongestYear.Core.YearTwo.SeasonGate.SkullFloor(mine.mineLevel);
+            if (skull > _run.SkullFloor && TheLongestYear.Integration.GrandpaShrineReadout.Active)
+            {
+                _run.SkullFloor = skull;
+                _monitor.Log($"Year 2: Skull Cavern floor {skull} reached.", LogLevel.Trace);
+            }
             if (_run.PeakMineFloor != before)
                 _monitor.Log(
                     $"PeakMineFloor advanced to {_run.PeakMineFloor} (entered MineShaft level {mine.mineLevel}).",

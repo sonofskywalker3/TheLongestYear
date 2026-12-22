@@ -77,6 +77,15 @@ namespace TheLongestYear
             this.Monitor.Log("Usage: tly_loadmenu | list | pick <n>", LogLevel.Warn);
         }
 
+        private void CmdGate(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive || !_meta.State.Year2Started)
+            { this.Monitor.Log("tly_gate: load a farm in Year 2 first.", LogLevel.Warn); return; }
+            if (args.Length > 0 && args[0] == "stop" && !_meta.Run.StoppedSites.Contains(_meta.Run.Season))
+                _meta.Run.StoppedSites.Add(_meta.Run.Season);
+            this.Monitor.Log($"tly_gate: {Integration.YearTwoGate.Describe(Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness))}.", LogLevel.Info);
+        }
+
         private void CmdCandle(string command, string[] args)
         {
             if (!Context.IsWorldReady || !RunActivation.IsActive) { this.Monitor.Log("tly_candle: load a farm first.", LogLevel.Warn); return; }

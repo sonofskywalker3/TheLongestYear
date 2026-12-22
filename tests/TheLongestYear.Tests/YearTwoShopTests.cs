@@ -18,6 +18,7 @@ public class YearTwoShopTests
     [InlineData("start_chicken", false)]
     [InlineData("early_horse", false)]
     [InlineData("herdbook_1", false)]
+    [InlineData("cart_slot_2", false)]
     [InlineData("pierre_year2_seeds", false)]
     [InlineData("horse_swift", true)]
     [InlineData("keep_farming_level_1", true)]
