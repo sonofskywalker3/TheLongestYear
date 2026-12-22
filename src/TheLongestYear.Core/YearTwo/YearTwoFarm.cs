@@ -43,6 +43,20 @@ public static class YearTwoFarm
         return season == Season.Spring && dayOfMonth == 1 ? YearTwoStart.ThisMorning : YearTwoStart.NextSpring1;
     }
 
+    /// <summary>Spring 1 of year 2 on a farm that is going on into Year 2, not yet begun.</summary>
+    public static bool BeginsThisMorning(MetaState meta, int year, Season season, int dayOfMonth)
+        => !meta.Year2Started && year >= 2 && season == Season.Spring && dayOfMonth == 1
+           && (Is(meta) || StartFor(meta, year, season, dayOfMonth) == YearTwoStart.ThisMorning);
+
+    /// <summary>Year 2 begins: the JP of year 1 is gone, spent or not, and the notice that Year 2 is
+    /// coming has nothing left to say.</summary>
+    public static void Begin(MetaState meta)
+    {
+        meta.Year2Started = true;
+        meta.JunimoPoints = 0;
+        meta.Year2WallArmed = false;
+    }
+
     /// <summary>The save folder (and main file) of the second farm: the same farm name with its own id,
     /// which is how the game tells two farms of one name apart.</summary>
     public static string FolderName(string clearSaveName, ulong newId)

@@ -40,6 +40,16 @@ namespace TheLongestYear.Loop
                 return;
             }
 
+            if (TheLongestYear.Core.YearTwo.YearTwoFarm.BeginsThisMorning(
+                    _store.State, Game1.year, (CoreSeason)(int)Game1.season, Game1.dayOfMonth))
+            {
+                // The year 1 JP shop one last time, then Year 2. The night's save still holds the JP,
+                // so quitting before the next one plays this morning again from its start.
+                _monitor.Log($"Year 2: last JP shop of year 1 ({_store.State.JunimoPoints} JP).", LogLevel.Info);
+                TryOpenShrineThenContinue(BeginYearTwo, focusRows: false);
+                return;
+            }
+
             // Year One Ending (spec 2026-09-06 section 5): Spring 1 of year 2 on a keep-playing
             // save shows the wall until the Year 2 update sets Year2Started. Checked before the
             // repeat-win shortcut below since a wall save has no pending choice to consume.
@@ -60,6 +70,15 @@ namespace TheLongestYear.Loop
                 return;
             }
 
+            DoDayStartSeasonAndHub();
+        }
+
+        private void BeginYearTwo()
+        {
+            long left = _store.State.JunimoPoints;
+            TheLongestYear.Core.YearTwo.YearTwoFarm.Begin(_store.State);
+            _store.Save();
+            _monitor.Log($"Year 2 begins. {left} unspent JP cleared.", LogLevel.Info);
             DoDayStartSeasonAndHub();
         }
 

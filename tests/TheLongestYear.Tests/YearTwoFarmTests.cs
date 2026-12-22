@@ -41,6 +41,31 @@ public class YearTwoFarmTests
         Assert.Equal(RestartBlock.YearTwoFarm, VoluntaryRestart.BlockedBy(new RestartSituation(5, false, false, YearTwoFarm: true)));
     }
 
+    [Theory]
+    [InlineData(true, false, false, 2, Season.Spring, 1, true)]     // the second farm, even if its ending never played
+    [InlineData(true, false, false, 1, Season.Winter, 28, false)]
+    [InlineData(true, false, false, 2, Season.Spring, 2, false)]
+    [InlineData(true, false, true, 2, Season.Spring, 1, false)]     // begun already
+    [InlineData(false, true, false, 2, Season.Spring, 1, true)]     // kept playing and never looped
+    [InlineData(false, false, false, 2, Season.Spring, 1, false)]
+    public void Year_Two_Begins_On_Its_First_Spring_Morning(
+        bool secondFarm, bool keptPlaying, bool begun, int year, Season season, int day, bool expected)
+    {
+        var meta = new MetaState { ClearSaveName = Clear, VictoryAcknowledged = keptPlaying, Year2Started = begun };
+        if (secondFarm) YearTwoFarm.Mark(meta, Clear);
+        Assert.Equal(expected, YearTwoFarm.BeginsThisMorning(meta, year, season, day));
+    }
+
+    [Fact]
+    public void Beginning_Year_Two_Clears_The_Junimo_Points()
+    {
+        var meta = new MetaState { JunimoPoints = 150, Year2WallArmed = true };
+        YearTwoFarm.Begin(meta);
+        Assert.Equal(0, meta.JunimoPoints);
+        Assert.True(meta.Year2Started);
+        Assert.False(meta.Year2WallArmed);
+    }
+
     [Fact]
     public void The_Second_Farm_Keeps_The_Name_And_Gets_Its_Own_Id()
     {
