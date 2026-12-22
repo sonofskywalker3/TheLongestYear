@@ -44,7 +44,7 @@ public static class UpgradePurchase
             return PurchaseResult.NotInCatalog;
         if (state.HasUpgrade(definition.Id))
             return PurchaseResult.AlreadyOwned;
-        if (definition.PrerequisiteId != null && !state.HasUpgrade(definition.PrerequisiteId))
+        if (!YearTwo.YearTwoShop.HasPrerequisite(definition, state))
             return PurchaseResult.PrerequisiteMissing;
         if (!state.MeetsMetaRequirement(definition.MetaRequirement))
             return PurchaseResult.MetaRequirementMissing;

@@ -18,6 +18,8 @@ public class YearTwoShopTests
     [InlineData("start_chicken", false)]
     [InlineData("early_horse", false)]
     [InlineData("herdbook_1", false)]
+    [InlineData("pierre_year2_seeds", false)]
+    [InlineData("horse_swift", true)]
     [InlineData("keep_farming_level_1", true)]
     [InlineData("keep_combat_level_10", true)]
     [InlineData("jp_boost_1", true)]
@@ -50,6 +52,15 @@ public class YearTwoShopTests
         Assert.False(KeepShopFilter.IsBuyable(row, state, _ => true));
         Assert.Equal(UpgradePurchase.PurchaseResult.NotInCatalog, UpgradePurchase.TryPurchase(state, row));
         Assert.Equal(10000, state.JunimoPoints);
+    }
+
+    [Fact]
+    public void ARowWhosePrerequisiteYearTwoLeavesOutCanStillBeBought()
+    {
+        UpgradeDefinition row = UpgradeCatalog.TryGet(AnimalPowers.SwiftHorse)!;
+        Assert.False(YearTwoShop.HasPrerequisite(row, new MetaState()));
+        Assert.True(YearTwoShop.HasPrerequisite(row, new MetaState { Year2Started = true }));
+        Assert.False(YearTwoShop.HasPrerequisite(UpgradeCatalog.TryGet("stash_2")!, new MetaState { Year2Started = true }));
     }
 
     [Theory]

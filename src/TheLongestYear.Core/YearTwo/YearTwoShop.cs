@@ -18,7 +18,11 @@ public static class YearTwoShop
         { "keep_", "start_", "starter_gold_", "backpack_", UpgradeCatalog.HerdBookPrefix };
 
     private static readonly HashSet<string> YearOneRows = new(StringComparer.Ordinal)
-        { AnimalPowers.KeepHorse, AnimalPowers.HorseFlute };
+    {
+        AnimalPowers.KeepHorse, AnimalPowers.HorseFlute,
+        // Its seeds are on Pierre's shelf in year 2 anyway.
+        "pierre_year2_seeds",
+    };
 
     /// <summary>False for a row this farm's shop leaves out. Always true outside Year 2.</summary>
     public static bool Sells(UpgradeDefinition row, MetaState state)
@@ -28,6 +32,12 @@ public static class YearTwoShop
         if (row.Id.StartsWith(HeartKeeps.IdPrefix, StringComparison.Ordinal) || StartsWithAny(row.Id, SkillKeepPrefixes)) return true;
         return !StartsWithAny(row.Id, YearOnePrefixes) && !YearOneRows.Contains(row.Id);
     }
+
+    /// <summary>Whether the row this one follows is bought. A row Year 2 does not sell is not asked for:
+    /// Swift Horse follows Keep Horse, and could never be bought.</summary>
+    public static bool HasPrerequisite(UpgradeDefinition row, MetaState state)
+        => row.PrerequisiteId == null || state.HasUpgrade(row.PrerequisiteId)
+           || (UpgradeCatalog.TryGet(row.PrerequisiteId) is { } before && !Sells(before, state));
 
     private static bool StartsWithAny(string id, string[] prefixes)
         => prefixes.Any(p => id.StartsWith(p, StringComparison.Ordinal));

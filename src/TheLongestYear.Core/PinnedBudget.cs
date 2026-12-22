@@ -40,7 +40,7 @@ public static class PinnedBudget
             else locked++;
         }
 
-        var paper = new MetaState { OwnedUpgrades = new List<string>(state.OwnedUpgrades) };
+        var paper = new MetaState { OwnedUpgrades = new List<string>(state.OwnedUpgrades), Year2Started = state.Year2Started };
         long jp = state.JunimoPoints;
         int affordable = 0;
         long shortfall = 0;

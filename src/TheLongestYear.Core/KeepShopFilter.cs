@@ -24,7 +24,7 @@ public static class KeepShopFilter
             return false;
         if (state.HasUpgrade(def.Id))
             return false;
-        if (def.PrerequisiteId != null && !state.HasUpgrade(def.PrerequisiteId))
+        if (!YearTwo.YearTwoShop.HasPrerequisite(def, state))
             return false;
         if (!state.MeetsMetaRequirement(def.MetaRequirement))
             return false;
@@ -42,7 +42,7 @@ public static class KeepShopFilter
     {
         if (state.HasUpgrade(def.Id))
             return false;
-        if (def.PrerequisiteId != null && !state.HasUpgrade(def.PrerequisiteId))
+        if (!YearTwo.YearTwoShop.HasPrerequisite(def, state))
             return false;
         if (!state.MeetsMetaRequirement(def.MetaRequirement))
             return false;

@@ -201,7 +201,7 @@ namespace TheLongestYear.UI
                 List<UpgradeDefinition> buyable = open.Where(d => !LoanLock.Locks(d.Id)).ToList();
                 List<UpgradeDefinition> locked = KeepShopFilter.Rows(cat, _state)
                     .Where(d => !_state.HasUpgrade(d.Id)
-                                && (d.PrerequisiteId == null || _state.HasUpgrade(d.PrerequisiteId))
+                                && TheLongestYear.Core.YearTwo.YearTwoShop.HasPrerequisite(d, _state)
                                 && _state.MeetsMetaRequirement(d.MetaRequirement)
                                 && d.RunReachRequirement != null
                                 && !RunReachEvaluator.Meets(d.RunReachRequirement))

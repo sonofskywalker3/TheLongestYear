@@ -350,13 +350,13 @@ namespace TheLongestYear
             this.Monitor.Log($"Upgrade catalog: {UpgradeCatalog.All.Count} entries.", LogLevel.Info);
             foreach (UpgradeCategory cat in Enum.GetValues(typeof(UpgradeCategory)))
             {
-                var rows = UpgradeCatalog.ByCategory(cat);
+                var rows = KeepShopFilter.Rows(cat, _meta.State);
                 this.Monitor.Log($"  {cat} ({rows.Count}):", LogLevel.Info);
                 foreach (var u in rows)
                 {
                     string owned = _meta != null && _meta.State.HasUpgrade(u.Id) ? " [OWNED]" : "";
                     string prereq = u.PrerequisiteId != null ? $" (req {u.PrerequisiteId})" : "";
-                    this.Monitor.Log($"    - {u.Id}: {u.DisplayName} — {TheLongestYear.Core.UpgradePricing.EffectiveCost(u, _meta.State.EffectiveDifficulty(_config))} JP{prereq}{owned}", LogLevel.Info);
+                    this.Monitor.Log($"    - {u.Id}: {u.DisplayName} — {TheLongestYear.Core.UpgradePricing.EffectiveCost(u, _meta.State.EffectiveDifficulty(_config).ShrinePriceFactor, _meta.State)} JP{prereq}{owned}", LogLevel.Info);
                 }
             }
         }
