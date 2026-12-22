@@ -15,7 +15,7 @@ namespace TheLongestYear.DebugCommands
     internal static class CropProbeCommand
     {
         public const string Usage =
-            "Debug: probe Farm crops. Usage: tly_cropprobe [plant <seedId> <count> | water | fairy]. No args reports.";
+            "Debug: probe Farm crops. Usage: tly_cropprobe [plant <seedId> <count> | bush <saplingId> | bushes | water | fairy]. No args reports.";
 
         private const int Watered = 1;
         private const int SpawnedForageMarker = 724519;
@@ -28,6 +28,8 @@ namespace TheLongestYear.DebugCommands
             switch (verb)
             {
                 case "plant": Plant(monitor, farm, args); break;
+                case "bush": PlantBush(monitor, farm, args); break;
+                case "bushes": ReportBushes(monitor); break;
                 case "water": monitor.Log($"tly_cropprobe: watered {Water(farm)} tiles.", LogLevel.Info); break;
                 case "fairy": Fairy(monitor, farm); break;
                 default: Report(monitor, farm); break;
@@ -64,6 +66,44 @@ namespace TheLongestYear.DebugCommands
                         farm.terrainFeatures.Remove(tile);
                 }
             monitor.Log($"tly_cropprobe: planted {planted} of {count} ({seedId}).", LogLevel.Info);
+        }
+
+        /// <summary>Place a bush sapling the way a click does (Object.placementAction), on the first tile
+        /// that takes it, so a custom bush mod's own hook runs.</summary>
+        private static void PlantBush(IMonitor monitor, Farm farm, string[] args)
+        {
+            if (args.Length < 2 || Game1.player.currentLocation != farm || ItemRegistry.Create(args[1], allowNull: true) is not StardewValley.Object sapling)
+            {
+                monitor.Log("Usage, standing on the Farm: tly_cropprobe bush <saplingId>", LogLevel.Warn);
+                return;
+            }
+            for (int y = 0; y < farm.Map.Layers[0].LayerHeight; y++)
+                for (int x = 0; x < farm.Map.Layers[0].LayerWidth; x++)
+                {
+                    var tile = new Vector2(x, y);
+                    if (!farm.isTilePassable(tile) || !Utility.playerCanPlaceItemHere(farm, sapling, x * 64, y * 64, Game1.player, show_error: false)) continue;
+                    if (!sapling.placementAction(farm, x * 64, y * 64, Game1.player)) continue;
+                    monitor.Log($"tly_cropprobe: placed {args[1]} at {tile}.", LogLevel.Info);
+                    ReportBushes(monitor);
+                    return;
+                }
+            monitor.Log($"tly_cropprobe: no tile took {args[1]}.", LogLevel.Warn);
+        }
+
+        private static void ReportBushes(IMonitor monitor)
+        {
+            int count = 0;
+            Utility.ForEachLocation(location =>
+            {
+                foreach (Bush bush in location.terrainFeatures.Values.OfType<Bush>())
+                {
+                    count++;
+                    monitor.Log($"tly_cropprobe: bush in {location.Name} at {bush.Tile}, planted day {bush.datePlanted.Value}, " +
+                        $"{string.Join(", ", bush.modData.Pairs.Select(p => $"{p.Key}={p.Value}"))}", LogLevel.Info);
+                }
+                return true;
+            });
+            monitor.Log($"tly_cropprobe: {count} planted bush(es).", LogLevel.Info);
         }
 
         private static int Water(Farm farm)
