@@ -25,6 +25,8 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
+**New: keep hearts with villagers.** The JP shop's Carryover tab now has a row for each villager you've reached a heart with. Buy hearts one at a time, up to the most you've had with them, and you start every loop at that many. The first heart costs 30 JP, the second 60, the third 90 and so on, before your Upgrade prices setting. Villagers you can date stop at 8 hearts, everyone else at 10. Dating and marriage still start over. Villagers from other mods work too. Hearts from loops before this update don't count, only the ones you have when you load your save and any you reach after. Thanks to mjlol73 for asking.
+
 **Fixed: a new farm could get stuck on the first weekly screen.** On the hardest settings, week 1 could have no theme to offer. The weekly screen opened with no cards and couldn't be closed. Now that week starts without a theme and tells you so, and later weeks are normal.
 
 **Fixed: focus cards could come a week late.** After a rewind into a week like that, you didn't get your focus cards until week 2. They now come up on day 1.
@@ -42,6 +44,7 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 - **Junimo Points (JP).** Donations earn JP, scaled by rarity and by how late in the year you give. JP banks across loops.
 - **Fail night.** When a season's minimum is missed, the Junimos rewind the year. First they ask whether to keep the same bundle board for the next loop or let time reshuffle it. The first hold is free. Each further hold in a row costs 50, 100, 200, then 300 JP, and reshuffling resets the price. This works on every bundle source.
 - **Junimo Upgrades.** On every rewind, and after a win, the JP shop sells upgrades that let you hold on to some of what you gained: skill levels, tools, recipes, buildings, a pet and more. Others help you level up faster.
+- **Heart keeps.** Buy back hearts with a villager in the JP shop, one at a time, up to the most you've ever reached with them.
 - **Animal powers.** The JP shop's **Animals** tab sells permanent upgrades for your animals, and ways to bring them back next loop. None of them makes a bundle ask for more.
 - **Gear.** The JP shop's **Gear** tab gives your tools and weapons the effects of Forge enchantments, no Volcano needed. Gear that already has the real enchantment gets the better of the two, never both.
 - **Keeping Book and Junimo Stash.** The **Keeping Book** banks recipes and brings your registered animals back with their hearts. The **Junimo Stash** is a chest that keeps a few items through the rewind.

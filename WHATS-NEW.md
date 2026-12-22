@@ -4,6 +4,8 @@ What changed in each release, newest first. Every small change, and everything b
 
 ## 1.2.73
 
+**New: keep hearts with villagers.** The JP shop's Carryover tab now has a row for each villager you've reached a heart with. Buy hearts one at a time, up to the most you've had with them, and you start every loop at that many. The first heart costs 30 JP, the second 60, the third 90 and so on, before your Upgrade prices setting. Villagers you can date stop at 8 hearts, everyone else at 10. Dating and marriage still start over. Villagers from other mods work too. Hearts from loops before this update don't count, only the ones you have when you load your save and any you reach after. Thanks to mjlol73 for asking.
+
 **Fixed: a new farm could get stuck on the first weekly screen.** On the hardest settings, week 1 could have no theme to offer. The weekly screen opened with no cards and couldn't be closed. Now that week starts without a theme and tells you so, and later weeks are normal.
 
 **Fixed: focus cards could come a week late.** After a rewind into a week like that, you didn't get your focus cards until week 2. They now come up on day 1.

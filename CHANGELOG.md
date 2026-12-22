@@ -5,6 +5,11 @@ aims to follow [Semantic Versioning](https://semver.org/).
 
 ## 1.2.73 - 2026-12-22
 
+### Added
+
+- **Heart keeps.** The JP shop's Carryover tab has a row for each villager you have reached a heart with. Hearts are bought in order, up to the most reached with that villager on any loop since this update, and every loop starts at the highest one bought. Heart n costs 30 x n JP before the Upgrade prices setting. Villagers you can date stop at 8 hearts, everyone else at 10; dating and marriage still start over. With Keep All Hearts, the higher of the two counts. Another mod's villagers get rows while that mod is installed.
+- Debug console command `tly_hearts`.
+
 ### Fixed
 
 - **A new farm no longer gets stuck on the first weekly screen.** When no theme could ask anything in week 1 (seen with every setting on Extreme), the weekly screen opened with no cards and could not be closed. That week now starts without a theme and says so.
