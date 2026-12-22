@@ -80,6 +80,8 @@ namespace TheLongestYear
             this.Monitor.Log($"Farm type: {Game1.whichFarm} ({Game1.GetFarmTypeID()}).", LogLevel.Info);
 
             _meta.Load();
+            if (TheLongestYear.Loop.YearTwoRewind.TryAdopt(out TheLongestYear.Core.MetaState kept, out TheLongestYear.Core.RunState nextRun))
+                _meta.Adopt(kept, nextRun);
             // Heal saves that banked the ending's current-run hand-off id before RecordSeenEvents
             // learned to skip it (spec section 3).
             this.PurgeHandedOffEvents();

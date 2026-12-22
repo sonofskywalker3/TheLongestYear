@@ -40,6 +40,9 @@ namespace TheLongestYear.Loop
                 return;
             }
 
+            // A Year 2 farm just brought back to its first morning: TickArrival saves it, then starts the day.
+            if (YearTwoRewind.Arriving) return;
+
             if (TheLongestYear.Core.YearTwo.YearTwoFarm.BeginsThisMorning(
                     _store.State, Game1.year, (CoreSeason)(int)Game1.season, Game1.dayOfMonth))
             {
@@ -83,8 +86,33 @@ namespace TheLongestYear.Loop
                 || Game1.locationRequest != null || Game1.showingEndOfNightStuff || Game1.activeClickableMenu != null)
                 return;
             _yearTwoTurnPending = false;
+            if (!YearTwoRewind.KeepStart()) return;
             _monitor.Log($"Year 2: last JP shop of year 1 ({_store.State.JunimoPoints} JP).", LogLevel.Info);
             TryOpenShrineThenContinue(BeginYearTwo, focusRows: false);
+        }
+
+        /// <summary>A Year 2 loop is over: its records are kept, and the farm goes back to its first morning.</summary>
+        private void RewindYearTwo(string reason)
+        {
+            _monitor.Log($"Year 2 rewind ({reason}): loop {Run.RunNumber} ended on {Run.Season} {Run.DayOfMonth}.", LogLevel.Info);
+            HandOverRetiredXpUpgrades($"year 2 rewind ({reason})");
+            FestivalMemoryStore.Commit(_store.State, Run);
+            _store.State.CompletedResets++;
+            // Banks the Junimo Stash while the old farm is still there. It writes to the loaded farm's
+            // data only, which is thrown away.
+            _store.Save();
+            Run.BeginNewRun(NewSeed());
+            TheLongestYear.Integration.RewindSpringPaint.Release();
+            YearTwoRewind.Start(_store.State, Run);
+        }
+
+        /// <summary>The first morning again. The copy is from before the win's candle went out.</summary>
+        private void YearTwoMorning()
+        {
+            TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
+            _monitor.Log($"Year 2: loop {Run.RunNumber} begins (seed {Run.Seed}).", LogLevel.Info);
+            DoDayStartSeasonAndHub();
+            _store.Save();
         }
 
         private void BeginYearTwo()

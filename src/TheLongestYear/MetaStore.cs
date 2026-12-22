@@ -53,6 +53,14 @@ namespace TheLongestYear
             Run = run;
         }
 
+        /// <summary>Take the place of what was just loaded: a Year 2 farm brought back from its copy goes on
+        /// with what the loops keep. Call right after <see cref="Load"/>, before anything reads either.</summary>
+        public void Adopt(MetaState meta, RunState run)
+        {
+            State = meta;
+            Run = run;
+        }
+
         /// <summary>Put the run marker into a brand-new save before the game writes it for the first
         /// time. Call from SaveCreating: the game saves a new farm at character creation and SMAPI does
         /// not raise Saving for that write, so without this a farm quit before its first night loaded

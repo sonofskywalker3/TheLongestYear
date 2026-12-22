@@ -298,6 +298,9 @@ public sealed class MetaState
     /// <summary>The clear save this farm was begun from, on a Year 2 farm. Empty on every other farm.</summary>
     public string YearTwoOrigin { get; set; } = "";
 
+    /// <summary>The last Year 2 rewind this farm went through. A save that holds a rewind's id has arrived.</summary>
+    public string YearTwoRewindId { get; set; } = "";
+
     /// <summary>Reserved for the Year 2 update. Never set by this version.</summary>
     public bool Year2Started { get; set; }
 

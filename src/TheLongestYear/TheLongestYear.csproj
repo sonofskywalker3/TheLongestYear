@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <PackageReference Include="Pathoschild.Stardew.ModBuildConfig" Version="4.*" />
+    <!-- The copy SMAPI itself loads and writes save data with. Not shipped. -->
+    <Reference Include="Newtonsoft.Json" HintPath="$(GamePath)\smapi-internal\Newtonsoft.Json.dll" Private="false" />
   </ItemGroup>
 
   <ItemGroup>

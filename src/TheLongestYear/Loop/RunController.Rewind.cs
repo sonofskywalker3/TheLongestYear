@@ -31,6 +31,7 @@ namespace TheLongestYear.Loop
             TickRestartDeclined();
             TickVoluntaryRestart();
             TickYearTwoTurn();
+            YearTwoRewind.TickArrival(YearTwoMorning);
             if (_holdReaskPending && Game1.activeClickableMenu == null)
             {
                 _holdReaskPending = false;
@@ -309,6 +310,12 @@ namespace TheLongestYear.Loop
         /// </summary>
         public void FinalizeReset(string reason)
         {
+            // Year 2 goes back to its own first morning, never to year 1.
+            if (_store.State.Year2Started)
+            {
+                RewindYearTwo(reason);
+                return;
+            }
             _monitor.Log(
                 $"FinalizeReset ({reason}): applying reset (eventUp={Game1.eventUp}, " +
                 $"farmEvent={Game1.farmEvent?.GetType().Name ?? "none"}, season was {Run.Season} {Run.DayOfMonth}).",

@@ -48,6 +48,35 @@ namespace TheLongestYear.Patches
             => text?.Contains(filter, System.StringComparison.OrdinalIgnoreCase) == true;
     }
 
+    /// <summary>A Year 2 rewind that was cut short is finished before its farm is listed or loaded, and what
+    /// is kept for a farm's rewinds goes when the player deletes the farm.</summary>
+    [HarmonyPatch]
+    internal static class YearTwoRewindPatch
+    {
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(SaveGame), nameof(SaveGame.Load))]
+        private static void BeforeLoad(string filename) => YearTwoRewind.BeforeLoad(filename);
+
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LoadGameMenu), "FindSaveGames")]
+        private static void BeforeFind() => YearTwoRewind.BeforeList();
+
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPrefix]
+        [HarmonyPatch(typeof(LoadGameMenu), "deleteFile")]
+        // ReSharper disable once InconsistentNaming - Harmony convention.
+        private static void BeforeDelete(LoadGameMenu __instance, int which, out string __state)
+            => __state = (__instance.MenuSlots[which] as LoadGameMenu.SaveFileSlot)?.Farmer?.slotName;
+
+        // ReSharper disable once UnusedMember.Local - discovered by the manual PatchClassProcessor scan.
+        [HarmonyPostfix]
+        [HarmonyPatch(typeof(LoadGameMenu), "deleteFile")]
+        // ReSharper disable once InconsistentNaming - Harmony convention.
+        private static void AfterDelete(string __state) => YearTwoRewind.Forget(__state);
+    }
+
     [HarmonyPatch(typeof(LoadGameMenu.SaveFileSlot))]
     internal static class YearTwoSlotPatch
     {
