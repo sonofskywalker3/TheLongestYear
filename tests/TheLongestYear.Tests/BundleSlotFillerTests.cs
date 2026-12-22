@@ -75,6 +75,32 @@ public partial class BundleSlotFillerTests
         Assert.Equal(spec.Index, a.Index);
     }
 
+    /// <summary>A mod's item no rule can date reads as Winter, so a room pool that offered it asked
+    /// for something nobody can say how to get (Royal Jelly, Lotus).</summary>
+    [Fact]
+    public void A_room_pool_never_offers_an_item_the_model_cannot_place()
+    {
+        string[] placed = { "(O)300", "(O)301", "(O)302", "(O)303" };
+        PoolItem[] items = placed.Append("(O)Mod_Unplaced").Select(id => Item(id)).ToArray();
+        var pools = new ItemPools
+        {
+            Crops = items, Forage = items, CrabPot = items, MonsterDrops = items, Metals = items, ArtisanGoods = items,
+        };
+        ItemAvailabilityModel model = Model(placed.ToDictionary(id => id, _ => Avail(1, 1)));
+
+        foreach (PoolDomain domain in new[]
+            {
+                PoolDomain.SeasonalCrops, PoolDomain.QualityCrops, PoolDomain.SeasonalForage, PoolDomain.CrabPot,
+                PoolDomain.MonsterDrops, PoolDomain.Metals, PoolDomain.ArtisanGoods,
+            })
+            for (int seed = 0; seed < 20; seed++)
+            {
+                BundleSpec filled = BundleSlotFiller.Fill(
+                    Spec("X", 4), new DomainMatch(domain, null), pools, Tuning, new Random(seed), availability: model);
+                Assert.All(filled.Slots, s => Assert.Contains(s.ItemId, placed));
+            }
+    }
+
     [Fact]
     public void SeasonFilter_ExcludesOutOfSeasonItems()
     {

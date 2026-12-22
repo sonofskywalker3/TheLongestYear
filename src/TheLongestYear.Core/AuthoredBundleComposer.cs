@@ -172,6 +172,17 @@ public static class AuthoredBundleComposer
     /// through unfiltered).</param>
     private static IReadOnlyList<PoolItem> SourceCandidates(AuthoredBundleDef def, ItemPools pools, ItemAvailabilityModel? availability)
     {
+        // A fixed list is the bundle's own; a pool drops what the model cannot place, like every
+        // rolled bundle (Jeff, 2026-11-10, Nijah's report: an Easy board, whose model leaves the
+        // year-2 dishes unplaced, asked for Pink Cake or Crispy Bass at a Winter deadline).
+        IReadOnlyList<PoolItem> items = SourceItems(def, pools);
+        return def.Source is AuthoredSlotSource.FixedList or AuthoredSlotSource.Trash
+            ? items
+            : BundlePoolRecipes.Placeable(items, availability);
+    }
+
+    private static IReadOnlyList<PoolItem> SourceItems(AuthoredBundleDef def, ItemPools pools)
+    {
         switch (def.Source)
         {
             case AuthoredSlotSource.FixedList:
@@ -192,11 +203,7 @@ public static class AuthoredBundleComposer
                 // geodes also drop (Dwarf Gadget, Rusty Spoon...), which the first roll served up.
                 return pools.GeodeMinerals.Where(p => p.Category == ItemKindClassifier.MineralCategory).ToList();
             case AuthoredSlotSource.Cooking:
-                // Home Cook's Feast takes the same placed-only filter every rolled cooking part
-                // uses (Jeff, 2026-11-10, Nijah's report). Without it an Easy board, whose model
-                // leaves the year-2 dishes unplaced, asked for Pink Cake or Crispy Bass, and the
-                // unplaced dish then fell back to a Winter deadline.
-                return BundlePoolRecipes.Placeable(pools.Cooking, availability);
+                return pools.Cooking;
             case AuthoredSlotSource.TapperGoods:
                 return pools.TapperGoods;
             case AuthoredSlotSource.ArtisanGoods:
