@@ -84,6 +84,9 @@ public sealed class RunBaseline
     /// keep_stardrop_* rows (spec 2026-08-27 keep-wallet-stardrops).</summary>
     public IReadOnlyList<string> KeptMailFlags { get; init; } = new List<string>();
 
+    /// <summary>Heart keeps: villager name to the friendship points they start the loop with.</summary>
+    public IReadOnlyDictionary<string, int> KeptHearts { get; init; } = new Dictionary<string, int>();
+
     /// <summary>Gifts of the Junimos: the CC completion mails (ccPantry, ccCraftsRoom, ccFishTank,
     /// ccBoilerRoom, ccVault) to put back after the CC wipe so the room's world reward stands from
     /// day 1. The bundles themselves stay on the board. See <see cref="GiftLadder"/>.</summary>

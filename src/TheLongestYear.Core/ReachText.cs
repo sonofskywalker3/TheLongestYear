@@ -28,6 +28,9 @@ public static class ReachText
                 // Another mod's skill: its own display name, in the vanilla skill wording.
                 tokens["key"] = CustomSkillKeeps.BySlug(r.Key)?.Skill.DisplayName ?? r.Key ?? "";
                 break;
+            case HeartKeeps.ReachMetric:
+                tokens["key"] = HeartKeeps.BySlug(r.Key)?.Villager.DisplayName ?? r.Key ?? "";
+                break;
             case "tool":
                 tokens["key"] = (r.Threshold >= 1 && r.Threshold < ToolTiers.Length ? ToolTiers[r.Threshold] + " " : "")
                     + (ToolNames.TryGetValue(r.Key ?? "", out string? n) ? n : r.Key ?? "");

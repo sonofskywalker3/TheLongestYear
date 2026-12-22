@@ -680,6 +680,7 @@ namespace TheLongestYear
             if (!RunActivation.IsActive) return;
             TheLongestYear.Loop.AnimalSpeciesRecorder.Record(_meta.State, this.Monitor);
             TheLongestYear.Loop.RingOwnershipRecorder.RecordHeld(_meta.State, Game1.player, this.Monitor);
+            TheLongestYear.Integration.HeartKeepGlue.Refresh(_meta.State, this.Monitor);
             ReclassifyIfBoardChanged();
             _onboardingMail?.OnDayStarted();
             // Before the run controller (it reads the game's date, see the method), but told about a

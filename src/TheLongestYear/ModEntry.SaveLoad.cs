@@ -60,6 +60,8 @@ namespace TheLongestYear
             this.LoadCustomSkillKeeps();
             // The same for every book another mod adds (CustomBookKeeps).
             this.LoadCustomBookKeeps();
+            // Heart keep rows come back once the meta state is loaded below.
+            TheLongestYear.Integration.HeartKeepGlue.Clear();
 
             // Cleared until _meta.Load() runs below, so the early-return paths leave OnSaving inert
             // (it must not persist empty defaults over the player's banked progression).
@@ -88,6 +90,7 @@ namespace TheLongestYear
             RunActivation.Activate();
             _sveDeepWoodsPassage?.Reload();
             _metaLoaded = true;
+            TheLongestYear.Integration.HeartKeepGlue.Refresh(_meta.State, this.Monitor);
             RestoreBoardFromOtherMods(wasNewGame);
             ApplyPerSaveFlags();
 

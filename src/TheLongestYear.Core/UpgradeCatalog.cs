@@ -57,6 +57,21 @@ public static class UpgradeCatalog
 
     private static IReadOnlyList<UpgradeDefinition> _customSkillRows = Array.Empty<UpgradeDefinition>();
     private static IReadOnlyList<UpgradeDefinition> _customBookRows = Array.Empty<UpgradeDefinition>();
+    private static IReadOnlyList<UpgradeDefinition> _heartRows = Array.Empty<UpgradeDefinition>();
+
+    /// <summary>The last built-in Carryover row; the heart keeps (<see cref="HeartKeeps"/>) follow it.</summary>
+    private static readonly string LastCarryoverId = _builtIn.Last(u => u.Category == UpgradeCategory.Carryover).Id;
+
+    /// <summary>Replace the heart keep rows with <paramref name="rows"/>, placed after every built-in
+    /// Carryover row. Called when the villagers with a heart on record change; empty removes them.</summary>
+    public static void SetHeartRows(IEnumerable<UpgradeDefinition> rows)
+    {
+        IReadOnlyList<UpgradeDefinition> next = Unique(rows);
+        if (next.Count == _heartRows.Count && next.Select(r => r.Id).SequenceEqual(_heartRows.Select(r => r.Id)))
+            return;
+        _heartRows = next;
+        Rebuild();
+    }
 
     /// <summary>Rows with ids no built-in row has, each id once.</summary>
     private static IReadOnlyList<UpgradeDefinition> Unique(IEnumerable<UpgradeDefinition> rows)
@@ -73,7 +88,7 @@ public static class UpgradeCatalog
     private static void Rebuild()
     {
         IReadOnlyList<UpgradeDefinition> next = _builtIn;
-        if (_customSkillRows.Count == 0 && _customBookRows.Count == 0)
+        if (_customSkillRows.Count == 0 && _customBookRows.Count == 0 && _heartRows.Count == 0)
         {
             if (ReferenceEquals(_all, _builtIn))
                 return;
@@ -82,12 +97,13 @@ public static class UpgradeCatalog
         {
             // An id is taken once across both groups, so the lookup below can always be built.
             var seen = new HashSet<string>(StringComparer.Ordinal);
-            var all = new List<UpgradeDefinition>(_builtIn.Count + _customSkillRows.Count + _customBookRows.Count);
+            var all = new List<UpgradeDefinition>(_builtIn.Count + _customSkillRows.Count + _customBookRows.Count + _heartRows.Count);
             foreach (UpgradeDefinition row in _builtIn)
             {
                 all.Add(row);
                 if (row.Id == LastVanillaSkillKeepId) all.AddRange(_customSkillRows.Where(r => seen.Add(r.Id)));
                 else if (row.Id == LastVanillaBookKeepId) all.AddRange(_customBookRows.Where(r => seen.Add(r.Id)));
+                if (row.Id == LastCarryoverId) all.AddRange(_heartRows.Where(r => seen.Add(r.Id)));
             }
             next = all;
         }
