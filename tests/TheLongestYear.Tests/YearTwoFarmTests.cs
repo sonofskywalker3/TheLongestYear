@@ -1,5 +1,6 @@
 using System;
 using TheLongestYear.Core;
+using TheLongestYear.Core.Day28;
 using TheLongestYear.Core.YearTwo;
 using Xunit;
 
@@ -27,6 +28,17 @@ public class YearTwoFarmTests
     {
         var meta = new MetaState { ClearSaveName = clearSave, VictoryAcknowledged = keptPlaying, LoopedAfterWin = looped };
         Assert.Equal(expected, YearTwoFarm.StartFor(meta, year, season, day));
+    }
+
+    [Fact]
+    public void A_Year_Two_Farm_Never_Makes_A_Clear_Save_Or_Restarts_Year_One()
+    {
+        var meta = new MetaState();
+        Assert.False(YearTwoFarm.Is(meta));
+        YearTwoFarm.Mark(meta, Clear);
+        Assert.True(YearTwoFarm.Is(meta));
+        Assert.Equal(Clear, meta.ClearSaveName);
+        Assert.Equal(RestartBlock.YearTwoFarm, VoluntaryRestart.BlockedBy(new RestartSituation(5, false, false, YearTwoFarm: true)));
     }
 
     [Fact]

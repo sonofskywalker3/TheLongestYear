@@ -12,6 +12,8 @@ namespace TheLongestYear.Core.Day28
         EventUp,
         /// <summary>Day 28: the real gate owns tonight (Fail, Continue or Win).</summary>
         SeasonEndDay,
+        /// <summary>A Year 2 farm: its year 1 is won and is never looped again.</summary>
+        YearTwoFarm,
     }
 
     /// <summary>The world facts the button depends on, read by the mod when the shrine opens and
@@ -19,7 +21,8 @@ namespace TheLongestYear.Core.Day28
     public readonly record struct RestartSituation(
         int DayOfMonth,
         bool EventUp,
-        bool ResetRunning);
+        bool ResetRunning,
+        bool YearTwoFarm = false);
 
     /// <summary>Voluntary restart at the Junimo Shrine (spec 2026-09-24-voluntary-restart-design).
     /// A restart is a normal loop reset that skips the Junimo scene and happens tonight.</summary>
@@ -28,6 +31,7 @@ namespace TheLongestYear.Core.Day28
         public static RestartBlock BlockedBy(RestartSituation s)
         {
             if (s.ResetRunning) return RestartBlock.ResetRunning;
+            if (s.YearTwoFarm) return RestartBlock.YearTwoFarm;
             if (s.EventUp) return RestartBlock.EventUp;
             if (Calendar.IsMonthEnd(s.DayOfMonth)) return RestartBlock.SeasonEndDay;
             return RestartBlock.None;

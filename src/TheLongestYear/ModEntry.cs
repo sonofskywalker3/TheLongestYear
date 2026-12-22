@@ -390,6 +390,8 @@ namespace TheLongestYear
             // Settles the post-reset save (ResetSave) before the DayStarted SMAPI raises with Saved.
             helper.Events.GameLoop.Saving += (_, _) => TheLongestYear.Loop.ResetSave.OnSaving();
             helper.Events.GameLoop.Saved += (_, _) => TheLongestYear.Loop.ResetSave.OnSaved();
+            TheLongestYear.Loop.YearTwoSave.Init(this.Monitor);
+            helper.Events.GameLoop.Saved += (_, _) => { if (RunActivation.IsActive) TheLongestYear.Loop.YearTwoSave.OnSaved(_meta.State); };
             helper.Events.Specialized.LoadStageChanged += TheLongestYear.Loop.ResetSave.OnLoadStageChanged;
             // The post-reset save's extra DayStarted (Farm Type Manager double spawns) is dropped.
             TheLongestYear.Loop.PostSaveDayStartDrop.Init(helper, this.Monitor);

@@ -79,6 +79,13 @@ namespace TheLongestYear.Loop
         /// other in-world Y/N choices the player has seen.</summary>
         private void ShowEndingChoice()
         {
+            // The Year 2 farm opens on this morning, and its year 1 is not looped again.
+            if (TheLongestYear.Core.YearTwo.YearTwoFarm.Is(_store.State))
+            {
+                _monitor.Log("Ending choice: a Year 2 farm plays its winning year out.", LogLevel.Info);
+                ApplyKeepPlaying();
+                return;
+            }
             var responses = new[]
             {
                 new StardewValley.Response("newLoop",     Strings.Get("dialog.ending.new-loop")),

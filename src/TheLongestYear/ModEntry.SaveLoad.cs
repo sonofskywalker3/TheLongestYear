@@ -87,6 +87,8 @@ namespace TheLongestYear
             if (!DecideActivation(out bool wasNewGame))
                 return;
             ApplyNewSaveStamps(wasNewGame);
+            if (TheLongestYear.Loop.YearTwoSave.OriginOfLoadedFarm() is string origin)
+                TheLongestYear.Core.YearTwo.YearTwoFarm.Mark(_meta.State, origin);
             RunActivation.Activate();
             _sveDeepWoodsPassage?.Reload();
             _metaLoaded = true;

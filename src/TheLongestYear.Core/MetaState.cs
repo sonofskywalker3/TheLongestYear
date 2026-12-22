@@ -295,6 +295,9 @@ public sealed class MetaState
     /// <summary>After the Win powers the player owns but has switched off.</summary>
     public HashSet<string> SwitchedOffPowers { get; set; } = new();
 
+    /// <summary>The clear save this farm was begun from, on a Year 2 farm. Empty on every other farm.</summary>
+    public string YearTwoOrigin { get; set; } = "";
+
     /// <summary>Reserved for the Year 2 update. Never set by this version.</summary>
     public bool Year2Started { get; set; }
 

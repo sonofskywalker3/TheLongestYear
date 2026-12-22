@@ -48,6 +48,7 @@
     "dialog.ending.prompt": "{{loopline}}\nBegin a new loop, or keep playing this year?",
     "dialog.ending.prompt-kept": "{{loopline}}\nThis year is kept safe. Year 2 will begin from here.\nBegin a new loop, or keep playing this year?",
     "dialog.ending.prompt-not-kept": "{{loopline}}\nThis year could not be copied for Year 2. If you loop again, your next win will be copied instead.\nBegin a new loop, or keep playing this year?",
+    "load.year2": "{{farm}}, Year 2",
     "hud.clear-save": "Your winning year is kept safe. Year 2 will begin from here.",
     "dialog.ending.new-loop": "Loop again",
     "dialog.ending.keep-playing": "Keep playing this year",

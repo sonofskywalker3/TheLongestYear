@@ -22,6 +22,16 @@ public static class YearTwoFarm
     private const string IdOpen = "<uniqueIDForThisGame>";
     private const string IdClose = "</uniqueIDForThisGame>";
 
+    /// <summary>This farm was made from a clear save. It must not make a clear save of its own: the copy
+    /// was taken before the first farm could write down that it has one.</summary>
+    public static void Mark(MetaState meta, string clearSaveName)
+    {
+        meta.YearTwoOrigin = clearSaveName;
+        meta.ClearSaveName = clearSaveName;
+    }
+
+    public static bool Is(MetaState meta) => !string.IsNullOrEmpty(meta.YearTwoOrigin);
+
     /// <param name="year">The game's own year, 1 on a farm that has not reached its second spring.</param>
     public static YearTwoStart StartFor(MetaState meta, int year, Season season, int dayOfMonth)
     {
