@@ -130,6 +130,7 @@ namespace TheLongestYear.Loop
         {
             long left = _store.State.JunimoPoints;
             TheLongestYear.Core.YearTwo.YearTwoFarm.Begin(_store.State);
+            Run.ResetFocus();   // no focus cards in Year 2, so none left over from the winning loop either
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _store.Save();
             _monitor.Log($"Year 2 begins. {left} unspent JP cleared.", LogLevel.Info);

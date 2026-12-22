@@ -44,6 +44,7 @@ namespace TheLongestYear.Loop
             if (!Enabled) return;                                // config kill-switch
             if (UpgradeChecker.HasUpgrade == null) return;       // dormant on non-TLY saves
             if (shopId != TravelerShopId) return;
+            if (TheLongestYear.Integration.GrandpaShrineReadout.Active) return;   // Year 2: the whole cart
             if (__result == null || __result.Count == 0) return;
             int tier = UpgradeChecker.GetTier("cart_slot", CartSlotRules.MaxSlots);
             int allowed = CartSlotRules.VisibleSlots(tier, StartingSlotsProvider?.Invoke() ?? CartSlotRules.MinSlots);

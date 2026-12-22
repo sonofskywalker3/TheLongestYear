@@ -24,6 +24,8 @@ namespace TheLongestYear.Integration
         {
             if (run == null) return;
             if (!RunActivation.IsActive) return;
+            // The restored Vault is part of every Year 2 farm: a new loop must not pay for it again.
+            if (GrandpaShrineReadout.Active) return;
             if (!Game1.IsMasterGame || Game1.IsMultiplayer) return;
 
             if (Game1.getLocationFromName("CommunityCenter") is not CommunityCenter cc) return;
