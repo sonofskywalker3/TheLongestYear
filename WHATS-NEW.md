@@ -2,6 +2,12 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.75
+
+**Fixed: a Lava Eel ask could turn into another fish.** If a bundle asked for Lava Eel, the ask was swapped for a different fish the next time you opened the save. You can catch Lava Eel in the mines (floors 80 to 119), so the ask now stays. An ask that was already swapped keeps its new fish.
+
+**New: Cornucopia - More Flowers is supported.** Bundles and weekly goals can now ask for its flowers, sized and timed for when you can really get them. Its rare seeds at Pierre's count as year 2 seeds, so Pierre's Special Order opens those too. It works alongside Cornucopia - More Crops. I checked it with version 1.5.7.
+
 ## 1.2.74
 
 **Fixed: bundles could ask for some modded saplings weeks before you could buy them.** Orchard bundles treated every sapling as sold from day 1. A sapling is now asked for only once a shop you can reach sells it. This changes Breadfruit, Dragon Fruit and Lychee from Cornucopia - More Crops, and Void Citrus from Visit Mount Vapius. Saplings no shop sells are left out.

@@ -3,6 +3,17 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.75 - 2026-12-22
+
+### Added
+
+- **Cornucopia - More Flowers 1.5.7 is a supported mod**, alone and beside Cornucopia - More Crops, with stored answers for both. Pierre's Special Order also opens its rare flower seeds. Calico Rose, Lotus, Hibiscus, Ylang Ylang, Magnolia and Wisteria are year 2 items, and Royal Jelly is never asked for.
+- Debug: `tly_cropprobe bush <saplingId>` and `tly_cropprobe bushes`.
+
+### Fixed
+
+- **Lava Eel asks survive a reload.** Its only row in the game's fishing data is the Caldera on Ginger Island, so the load-time board repair swapped the ask for another fish. The three mine fish, which the game gives in code, now count as reachable. Since 0.18.139.
+
 ## 1.2.74 - 2026-12-22
 
 ### Fixed

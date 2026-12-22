@@ -21,13 +21,13 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.74
+## What's New in 1.2.75
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
-**Fixed: bundles could ask for some modded saplings weeks before you could buy them.** Orchard bundles treated every sapling as sold from day 1. A sapling is now asked for only once a shop you can reach sells it. This changes Breadfruit, Dragon Fruit and Lychee from Cornucopia - More Crops, and Void Citrus from Visit Mount Vapius. Saplings no shop sells are left out.
+**Fixed: a Lava Eel ask could turn into another fish.** If a bundle asked for Lava Eel, the ask was swapped for a different fish the next time you opened the save. You can catch Lava Eel in the mines (floors 80 to 119), so the ask now stays. An ask that was already swapped keeps its new fish.
 
-**Changed: bundles never ask for a modded item the mod can't work out a date for.** Base game bundles are the same as before.
+**New: Cornucopia - More Flowers is supported.** Bundles and weekly goals can now ask for its flowers, sized and timed for when you can really get them. Its rare seeds at Pierre's count as year 2 seeds, so Pierre's Special Order opens those too. It works alongside Cornucopia - More Crops. I checked it with version 1.5.7.
 
 **Older versions:** see [What's New in each release](WHATS-NEW.md) on GitHub.
 
@@ -74,6 +74,7 @@ The Longest Year has been taught these mods. It knows what each adds to the year
 - Seven Deadly Sins
 - Deep Woods
 - Cornucopia More Crops
+- Cornucopia More Flowers
 - Alchemistry
 - Bog's Monster Mash
 - Cleaner Sewer
