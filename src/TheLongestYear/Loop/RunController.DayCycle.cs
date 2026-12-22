@@ -43,10 +43,9 @@ namespace TheLongestYear.Loop
             if (TheLongestYear.Core.YearTwo.YearTwoFarm.BeginsThisMorning(
                     _store.State, Game1.year, (CoreSeason)(int)Game1.season, Game1.dayOfMonth))
             {
-                // The year 1 JP shop one last time, then Year 2. The night's save still holds the JP,
-                // so quitting before the next one plays this morning again from its start.
-                _monitor.Log($"Year 2: last JP shop of year 1 ({_store.State.JunimoPoints} JP).", LogLevel.Info);
-                TryOpenShrineThenContinue(BeginYearTwo, focusRows: false);
+                // The night's save still holds the JP, so quitting before the next one plays this
+                // morning again from its start.
+                _yearTwoTurnPending = true;
                 return;
             }
 
@@ -71,6 +70,21 @@ namespace TheLongestYear.Loop
             }
 
             DoDayStartSeasonAndHub();
+        }
+
+        private bool _yearTwoTurnPending;
+
+        /// <summary>Polled every tick (from <see cref="TickShrineWatchdog"/>): the year 1 JP shop one last
+        /// time, then Year 2. It waits for a clear screen, because a shop that cannot open (a wedding or
+        /// another mod's scene on waking) would cost the player every point unspent.</summary>
+        private void TickYearTwoTurn()
+        {
+            if (!_yearTwoTurnPending || Game1.newDay || Game1.eventUp || Game1.farmEvent != null
+                || Game1.locationRequest != null || Game1.showingEndOfNightStuff || Game1.activeClickableMenu != null)
+                return;
+            _yearTwoTurnPending = false;
+            _monitor.Log($"Year 2: last JP shop of year 1 ({_store.State.JunimoPoints} JP).", LogLevel.Info);
+            TryOpenShrineThenContinue(BeginYearTwo, focusRows: false);
         }
 
         private void BeginYearTwo()

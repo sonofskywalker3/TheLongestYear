@@ -30,6 +30,7 @@ namespace TheLongestYear.Loop
         {
             TickRestartDeclined();
             TickVoluntaryRestart();
+            TickYearTwoTurn();
             if (_holdReaskPending && Game1.activeClickableMenu == null)
             {
                 _holdReaskPending = false;
