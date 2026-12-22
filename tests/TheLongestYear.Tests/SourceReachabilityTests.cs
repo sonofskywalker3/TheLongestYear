@@ -400,6 +400,18 @@ public class SourceReachabilityTests
         Assert.False(rule.IsUnreachable("(O)130"));
     }
 
+    /// <summary>Lava Eel's only catch row is the Caldera on Ginger Island, but the mines hand it out in
+    /// code (floors 80 to 119). The repair swapped it off every board on the next load.</summary>
+    [Fact]
+    public void Fish_the_mines_give_in_code_is_allowed_though_its_only_catch_row_is_excluded()
+    {
+        var rule = new SourceReachability(
+            Unreachable, Array.Empty<RawShopListing>(), Placements,
+            Array.Empty<RawCropEntry>(), Array.Empty<RawRecipeEntry>(), NoSpawns,
+            excludedCatchIds: new HashSet<string>(StringComparer.Ordinal) { "(O)162" });
+        Assert.False(rule.IsUnreachable("(O)162"));
+    }
+
     [Fact]
     public void Fish_caught_only_in_excluded_places_but_sold_somewhere_reachable_is_allowed()
     {

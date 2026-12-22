@@ -39,9 +39,20 @@ public static partial class BundleSlotFiller
             ? (p => FishBundleCandidates.IsNightMarketFish(p, pools.FishRows), FishBundleCandidates.NightMarketFishPerBundle)
             : (null, int.MaxValue);
 
+    /// <summary>What a bundle may draw from: its domain's pool without the items the model cannot
+    /// place. An id no rule dates (a mod's item TLY has no answer for) would land on the board as a
+    /// Winter ask. A recipe filters its own parts, which also carry the bundle's vanilla items.</summary>
     private static IReadOnlyList<PoolItem> Candidates(
         BundleSpec spec, DomainMatch match, ItemPools pools,
         ItemAvailabilityModel? availability = null, PoolRecipe? knownRecipe = null)
+    {
+        IReadOnlyList<PoolItem> items = DomainItems(spec, match, pools, availability, knownRecipe);
+        return match.Domain == PoolDomain.Recipe ? items : BundlePoolRecipes.Placeable(items, availability);
+    }
+
+    private static IReadOnlyList<PoolItem> DomainItems(
+        BundleSpec spec, DomainMatch match, ItemPools pools,
+        ItemAvailabilityModel? availability, PoolRecipe? knownRecipe)
     {
         switch (match.Domain)
         {

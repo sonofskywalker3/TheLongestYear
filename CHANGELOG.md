@@ -3,6 +3,28 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.75 - 2026-12-22
+
+### Added
+
+- **Cornucopia - More Flowers 1.5.7 is a supported mod**, alone and beside Cornucopia - More Crops, with stored answers for both. Pierre's Special Order also opens its rare flower seeds. Calico Rose, Lotus, Hibiscus, Ylang Ylang, Magnolia and Wisteria are year 2 items, and Royal Jelly is never asked for.
+- Debug: `tly_cropprobe bush <saplingId>` and `tly_cropprobe bushes`.
+
+### Fixed
+
+- **Lava Eel asks survive a reload.** Its only row in the game's fishing data is the Caldera on Ginger Island, so the load-time board repair swapped the ask for another fish. The three mine fish, which the game gives in code, now count as reachable. Since 0.18.139.
+
+## 1.2.74 - 2026-12-22
+
+### Fixed
+
+- **A sapling is asked for only once a shop sells it.** Orchard pools dated every sapling as sold daily from week 1. The week now comes from the shop that sells it, and a sapling no shop sells, or one only traded for something undated, is left out. Moves Breadfruit, Dragon Fruit and Lychee (Cornucopia - More Crops) from week 1 to 9 and Void Citrus (Visit Mount Vapius) from week 1 to 3. Larimar (Visit Mount Vapius) is no longer asked for.
+
+### Changed
+
+- **Every bundle pool drops items nothing can date.** Base game boards are unchanged.
+- Archaeology Skill together with Stardew Valley Expanded or Sunberry Village ships with stored answers, so such a game no longer works them out on first load.
+
 ## 1.2.73 - 2026-12-22
 
 ### Added

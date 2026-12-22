@@ -88,6 +88,7 @@ if (Test-Path -LiteralPath $staleBridge) {
     Write-Host 'Removed a stale tly_commands.txt bridge queue left by a previous session.'
 }
 if ($Minimized) {
+    $env:TLY_UNATTENDED = '1'   # read by UnfocusedCursorGuard: this game never moves the mouse
     Start-Process -FilePath $SmapiExe -WindowStyle Minimized
     Write-Host 'Launched minimized (unattended mode). New SMAPI-latest.txt will start fresh; the prior log is archived.'
 } else {

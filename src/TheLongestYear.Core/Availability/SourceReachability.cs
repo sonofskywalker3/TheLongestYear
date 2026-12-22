@@ -85,7 +85,11 @@ public sealed class SourceReachability
         }
 
         _unreachableLocations = unreachableLocations ?? new HashSet<string>(StringComparer.Ordinal);
-        _reachableSpawnIds = reachableSpawnIds ?? new HashSet<string>(StringComparer.Ordinal);
+        // The mines give their fish in code, so no data row proves them. Lava Eel's only row is the
+        // Caldera on Ginger Island, which condemned it on every board that asked for it.
+        var spawns = new HashSet<string>(reachableSpawnIds ?? new HashSet<string>(), StringComparer.Ordinal);
+        spawns.UnionWith(Obtainability.CodeSources.MineFish().Select(fish => fish.ItemId));
+        _reachableSpawnIds = spawns;
 
         _listingsByItem = new Dictionary<string, List<RawShopListing>>(StringComparer.Ordinal);
         foreach (RawShopListing listing in shopListings ?? Array.Empty<RawShopListing>())

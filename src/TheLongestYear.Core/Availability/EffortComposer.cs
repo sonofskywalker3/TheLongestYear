@@ -142,7 +142,7 @@ public sealed class EffortComposer
             AnimalProductAvailability.Derive(qualifiedId, _data.Animals, _data.Buildings),
             CropForageAvailability.DeriveCrop(qualifiedId, _data.Crops, _mode, _shopWeeks, TradeWeekOf),
             CropForageAvailability.DeriveForage(qualifiedId, _data.ForageSpawns, _mode, _locationWeeks),
-            CropForageAvailability.DeriveSapling(qualifiedId, _saplings),
+            CropForageAvailability.DeriveSapling(qualifiedId, _saplings, _shopWeeks, _mode, TradeWeekOf),
             TapperAvailability.Derive(qualifiedId, _data, _locationWeeks, _mode),
             WildTreeAvailability.Derive(qualifiedId, _data, _locationWeeks, _mode),
             BeachTidePoolAvailability.Derive(qualifiedId, _locationWeeks, WeekOf, _mode),

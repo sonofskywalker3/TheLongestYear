@@ -41,8 +41,14 @@ public class LegendaryFishRulesTests
             // would mask the quality assertion below.
             Enumerable.Range(0, slots).Select(i => new BundleSlotSpec($"(O)v{i}", 1, 0)).ToList());
 
+    /// <summary>Every fish these tests pool is dated, as in the game: a pool drops an undated id, so
+    /// an empty model would leave nothing to draw and the legendary rules untested.</summary>
     private static ItemAvailabilityModel Model(DifficultyStep step)
-        => new(new Dictionary<string, ItemAvailability>(), mode: WeekModes.For(step), step: step);
+        => new(Legendaries.Concat(Fillers(MostFillers)).ToDictionary(
+                i => i.ItemId, _ => new ItemAvailability(Season.Spring, 3, "test", EarliestWeek: 1, HardWeek: 1), StringComparer.Ordinal),
+            mode: WeekModes.For(step), step: step);
+
+    private const int MostFillers = 8;
 
     private static DifficultyProfile Profile(DifficultyStep stack, DifficultyStep quality = DifficultyStep.Normal)
         => DifficultyResolver.Resolve(new DifficultySettings { StackSize = stack, QualityAsks = quality }, new GameplayConfig());
