@@ -391,6 +391,7 @@ namespace TheLongestYear
             helper.Events.GameLoop.Saving += (_, _) => TheLongestYear.Loop.ResetSave.OnSaving();
             helper.Events.GameLoop.Saved += (_, _) => TheLongestYear.Loop.ResetSave.OnSaved();
             TheLongestYear.Loop.YearTwoSave.Init(this.Monitor);
+            TheLongestYear.Integration.GrandpaShrineReadout.Meta = () => RunActivation.IsActive ? _meta.State : null;
             helper.Events.GameLoop.Saved += (_, _) => { if (RunActivation.IsActive) TheLongestYear.Loop.YearTwoSave.OnSaved(_meta.State); };
             helper.Events.Specialized.LoadStageChanged += TheLongestYear.Loop.ResetSave.OnLoadStageChanged;
             // The post-reset save's extra DayStarted (Farm Type Manager double spawns) is dropped.

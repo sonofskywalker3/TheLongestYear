@@ -77,6 +77,19 @@ namespace TheLongestYear
             this.Monitor.Log("Usage: tly_loadmenu | list | pick <n>", LogLevel.Warn);
         }
 
+        private void CmdCandle(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive) { this.Monitor.Log("tly_candle: load a farm first.", LogLevel.Warn); return; }
+            if (args.Length > 0 && args[0] == "start") _meta.State.Year2Started = true;
+            Farm farm = Game1.getFarm();
+            Point shrine = farm.GetGrandpaShrinePosition();
+            int diamonds = Game1.player.Items.CountId("(O)72");
+            bool handled = farm.checkAction(new xTile.Dimensions.Location(shrine.X, shrine.Y), Game1.viewport, Game1.player);
+            string shown = (Game1.activeClickableMenu as StardewValley.Menus.DialogueBox)?.getCurrentString();
+            this.Monitor.Log($"tly_candle: year 2 {_meta.State.Year2Started}, handled {handled}, menu {Game1.activeClickableMenu?.GetType().Name ?? "none"}, " +
+                $"text '{shown}', diamonds {diamonds} -> {Game1.player.Items.CountId("(O)72")}.", LogLevel.Info);
+        }
+
         private void ProbeAfterWin()
         {
             const int jars = 40;

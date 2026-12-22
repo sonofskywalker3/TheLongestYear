@@ -33,6 +33,7 @@ namespace TheLongestYear
             yield return new DebugCommand("tly_marriage", "Print the farmer's spouse, that villager's friendship status and where they are (read-only).", this.CmdMarriage);
             yield return new DebugCommand("tly_listsaves", "From the title screen, list the saves the load screen can read (read-only).", this.CmdListSaves);
             yield return new DebugCommand("tly_loadmenu", "At the title screen: open the real Load Game list, or act on the open one (debug/automation). Usage: tly_loadmenu | list | pick <n>", this.CmdLoadMenu);
+            yield return new DebugCommand("tly_candle", "Year 2: act on grandpa's shrine through the farm's own action, and log what it shows (debug). Usage: tly_candle [start] (start marks this farm as in Year 2)", this.CmdCandle);
             yield return new DebugCommand("tly_totitle", "Exit to the title screen without saving (debug/automation), so tly_newgame / tly_loadsave can run next.", this.CmdToTitle);
             yield return new DebugCommand("tly_modslot", "Equip an item in another mod's SpaceCore equipment slot through SpaceCore's own API, which runs the slot's validator, then report the slot (debug; for the rewind's slot clear). Usage: tly_modslot <slotId> [qualifiedItemId], or tly_modslot register to add a test slot of TLY's own", this.CmdModSlot);
             yield return new DebugCommand("tly_buildings", "List every building on the farm with its type and tile (read-only; for keep-building audits).", this.CmdBuildings);
