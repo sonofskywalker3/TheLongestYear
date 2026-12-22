@@ -181,10 +181,31 @@ public static class CropForageAvailability
     private static int PlaceHardWeekOf(string? location, LocationWeeks? weeks, WeekMode mode)
         => weeks != null && weeks.TryGet(location ?? "", out PlaceWeek place) ? place.HardFor(mode) : LocationGating.HardWeekFor(location ?? "", mode);
 
-    public static ItemEffort? DeriveSapling(string qualifiedId, IReadOnlyList<PoolItem> saplings)
+    /// <param name="shopWeeks">When set, a sapling waits for the first walkable shop that sells it,
+    /// as its fruit does (<see cref="FruitTreeAvailability"/>): Cornucopia's Hibiscus and Lychee
+    /// saplings are sold only by Sandy, and read as a week-1 purchase the Orchard bundle could ask for
+    /// them in Spring. One that no such shop sells gets no week here.</param>
+    /// <param name="weekOf">When set, a sapling a shop only trades for other items needs one of those
+    /// items to have a week, as a crop's seed does (<see cref="DeriveCrop"/>).</param>
+    public static ItemEffort? DeriveSapling(string qualifiedId, IReadOnlyList<PoolItem> saplings,
+        ShopWeeks? shopWeeks = null, WeekMode mode = WeekMode.Pacing, Func<string, int?>? weekOf = null)
     {
         if (saplings == null) throw new ArgumentNullException(nameof(saplings));
         if (!saplings.Any(s => s.ItemId == qualifiedId)) return null;
+        if (shopWeeks != null)
+        {
+            if (!shopWeeks.TryGet(qualifiedId, out PlaceWeek sold)) return null;
+            if (weekOf != null && shopWeeks.BarterOnly.TryGetValue(qualifiedId, out IReadOnlyList<string>? asked)
+                && asked.All(item => weekOf(item) == null))
+                return null;
+            if (sold.Week > AvailabilityWeeks.SaplingWeek)
+            {
+                int hard = Math.Min(sold.HardFor(mode), sold.Week);
+                return new ItemEffort(SaplingEffort,
+                    $"sapling, sold from week {sold.Week}, effort {SaplingEffort}" + (hard < sold.Week ? $", hard week {hard}" : ""),
+                    sold.Week, AvailabilityWeeks.SeasonOf(sold.Week), HardWeek: hard);
+            }
+        }
         return new ItemEffort(SaplingEffort, $"sapling, sold daily, week {AvailabilityWeeks.SaplingWeek}, effort {SaplingEffort}",
             AvailabilityWeeks.SaplingWeek, Season.Spring);
     }

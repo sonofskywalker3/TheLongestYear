@@ -187,7 +187,7 @@ public static class BundlePoolRecipes
             ["Artisan"] = _ => One((p, m) => Union(p.ArtisanGoods, Bucket(p, ItemKind.ArtisanGood, m)), "Artisan good"),
             ["Adventurer's"] = _ => One((p, m) => Union(p.MonsterDrops, Bucket(p, ItemKind.MonsterLoot, m)), "Monster loot"),
             ["Forager's"] = _ => One((p, _) => p.Forage, "Forage"),
-            ["Gil's Trophies"] = _ => One(Kind(ItemKind.Trophy), "Trophy"),
+            ["Gil's Trophies"] = _ => One(Kind(ItemKind.Trophy), TrophyLabel),
             ["Recycler's"] = _ => One((p, _) => Fixed(p, Trash), "Trash"),
             // Books only from the Books pool: it is already filtered to the books a player can
             // reach in year 1 (AvailabilityWeeks.BookWeeks). ByKind[Book] is not.
@@ -228,7 +228,12 @@ public static class BundlePoolRecipes
         foreach (PoolPart part in parts)
         {
             Func<ItemPools, ItemAvailabilityModel?, IReadOnlyList<PoolItem>> inner = part.Source;
-            widened.Add(part with { Source = (p, m) => Union(inner(p, m), vanilla) });
+            // Trophies are hats and weapons, which have no availability row (see TrophyKind).
+            bool gated = part.Label != TrophyLabel;
+            widened.Add(part with
+            {
+                Source = (p, m) => Union(gated ? Placeable(inner(p, m), m) : inner(p, m), vanilla),
+            });
         }
         return new PoolRecipe(name, widened, vanillaOnly);
     }
@@ -265,11 +270,11 @@ public static class BundlePoolRecipes
         return One(Kind(winner), winner.ToString());
     }
 
-    /// <summary>Drops ids the availability model cannot place. The cooking pool comes from a walk
+    /// <summary>Drops ids the availability model cannot place. Every pool a bundle draws from goes
+    /// through this; the base game's room pools hold no such id, but a mod's can. The cooking pool comes from a walk
     /// of CookingRecipes, which includes recipes year 1 cannot reach: Crispy Bass needs Kent at 3
     /// hearts, and Kent is not in the valley in year 1. An unplaced id lands on the board as
-    /// UNKNOWN and the gate then treats it as Winter, so a Cooking-sourced part filters them out
-    /// here. With no model there is nothing to check and the list passes through unchanged.</summary>
+    /// UNKNOWN and the gate then treats it as Winter. With no model there is nothing to check and the list passes through unchanged.</summary>
     internal static IReadOnlyList<PoolItem> Placeable(IReadOnlyList<PoolItem> items, ItemAvailabilityModel? model)
         => model == null ? items : items.Where(p => model.IsPlaced(p.ItemId)).ToList();
 
@@ -383,6 +388,7 @@ public static class BundlePoolRecipes
         => pools.ByKind.TryGetValue(kind, out IReadOnlyList<PoolItem>? list) ? list : Array.Empty<PoolItem>();
 
     private const ItemKind TrophyKind = ItemKind.Trophy;
+    private const string TrophyLabel = nameof(ItemKind.Trophy);
 
     /// <summary>The bucket with every id the model cannot place dropped (see <see cref="DyeParts"/>).</summary>
     private static IReadOnlyList<PoolItem> Bucket(ItemPools pools, ItemKind kind, ItemAvailabilityModel? model)

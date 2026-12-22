@@ -18,6 +18,13 @@ namespace TheLongestYear.DebugCommands
         /// show afterwards whether the game moved the real mouse, without flooding the log.</summary>
         private const int MaxLoggedCalls = 40;
 
+        /// <summary>Set to 1 by the launch scripts for a run nobody is playing. Windows can hand the
+        /// game window the focus on its own (seen 2026-12-21, when another window closed), and a check
+        /// of the focus alone then lets the snaps through.</summary>
+        private const string UnattendedVariable = "TLY_UNATTENDED";
+
+        private static readonly bool Unattended = Environment.GetEnvironmentVariable(UnattendedVariable) == "1";
+
         private static IMonitor _monitor;
         private static int _logged;
 
@@ -27,7 +34,9 @@ namespace TheLongestYear.DebugCommands
             harmony.Patch(
                 AccessTools.Method(typeof(Mouse), nameof(Mouse.SetPosition), new[] { typeof(int), typeof(int) }),
                 prefix: new HarmonyMethod(typeof(UnfocusedCursorGuard), nameof(SkipWhenUnfocused)));
-            monitor.Log("Debug bridge: menu snaps will not move the mouse while the game window is not in front.", LogLevel.Info);
+            monitor.Log(Unattended
+                ? "Debug bridge: unattended run, menu snaps will never move the mouse."
+                : "Debug bridge: menu snaps will not move the mouse while the game window is not in front.", LogLevel.Info);
         }
 
         // SDL_WindowFlags (SDL_video.h). Game.IsActive alone is not enough: it reads true for the
@@ -62,12 +71,12 @@ namespace TheLongestYear.DebugCommands
 
         private static bool SkipWhenUnfocused(int x, int y)
         {
-            bool allow = WindowInFront();
+            bool allow = !Unattended && WindowInFront();
             if (_logged < MaxLoggedCalls)
             {
                 _logged++;
                 _monitor?.Log(
-                    $"Debug bridge: Mouse.SetPosition({x}, {y}) {(allow ? "MOVED the mouse (window active)" : "blocked (window not active)")} " +
+                    $"Debug bridge: Mouse.SetPosition({x}, {y}) {(allow ? "MOVED the mouse (window active)" : "blocked (unattended run or window not active)")} " +
                     $"from {Game1.activeClickableMenu?.GetType().Name ?? "no menu"}.",
                     allow ? LogLevel.Warn : LogLevel.Trace);
             }

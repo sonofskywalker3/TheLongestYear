@@ -224,7 +224,8 @@ def launch() -> None:
     BRIDGE_FILE.unlink(missing_ok=True)
     if LOG_FILE.exists():
         move_log_aside()
-    powershell(f"Start-Process -FilePath '{SMAPI_EXE}' -WindowStyle Minimized")
+    # TLY_UNATTENDED is read by UnfocusedCursorGuard: this game never moves the mouse.
+    powershell(f"$env:TLY_UNATTENDED='1'; Start-Process -FilePath '{SMAPI_EXE}' -WindowStyle Minimized")
     time.sleep(SETTLE_SECONDS)
     wait_log(READY_PATTERN, 0, LAUNCH_TIMEOUT)
 

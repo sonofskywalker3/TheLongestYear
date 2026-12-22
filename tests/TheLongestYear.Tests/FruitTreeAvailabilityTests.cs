@@ -68,6 +68,44 @@ public class FruitTreeAvailabilityTests
         Assert.False(AvailabilityWeeks.IsJudgementBasis(effort.Basis));
     }
 
+    /// <summary>The sapling itself is asked for by the Orchard bundle: one sold only by the desert
+    /// shops is not to be had in Spring, and one sold nowhere the player can walk to has no week.</summary>
+    [Theory]
+    [InlineData("SeedShop", WeekMode.Pacing, 1, null)]
+    [InlineData("DesertTrade", WeekMode.Pacing, AvailabilityWeeks.SkullCavernWeek, AvailabilityWeeks.DesertHardWeek)]
+    [InlineData("DesertTrade", WeekMode.HardAll, AvailabilityWeeks.SkullCavernWeek, AvailabilityWeeks.DesertExtremeWeek)]
+    [InlineData("IslandTrade", WeekMode.Pacing, null, null)]
+    [InlineData(null, WeekMode.Pacing, null, null)]
+    public void A_Sapling_Waits_For_The_First_Shop_That_Sells_It(string? shop, WeekMode mode, int? week, int? hardWeek)
+    {
+        const string sapling = "(O)Cornucopia_HibiscusSapling";
+        var listings = shop == null ? Array.Empty<RawShopListing>() : new[] { new RawShopListing(sapling, shop) };
+        ShopWeeks shops = ShopWeeks.Build(listings, new[] { new RawShopPlacement("SeedShop", "SeedShop") },
+            LocationWeeks.Build(new[] { new RawLocationLink("Farm", "Town"), new RawLocationLink("Town", "SeedShop") }, n => n.Contains("Island")));
+
+        ItemEffort? effort = CropForageAvailability.DeriveSapling(sapling, new[] { new PoolItem(sapling, 750, 1, Array.Empty<Season>(), Array.Empty<string>()) }, shops, mode);
+
+        Assert.Equal(week, effort?.EarliestWeek);
+        Assert.Equal(hardWeek, effort?.HardWeek);
+        if (week != null) Assert.Equal(AvailabilityWeeks.SeasonOf(week.Value), effort!.GateSeason);
+    }
+
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(3, 1)]
+    public void A_Sapling_Only_Traded_For_An_Undated_Item_Has_No_Week(int? tradeWeek, int? expected)
+    {
+        const string sapling = "(O)TradedSapling";
+        ShopWeeks shops = ShopWeeks.Build(new[] { new RawShopListing(sapling, "SeedShop", TradeItemId: "(O)Moonberry") },
+            new[] { new RawShopPlacement("SeedShop", "SeedShop") },
+            LocationWeeks.Build(new[] { new RawLocationLink("Farm", "Town"), new RawLocationLink("Town", "SeedShop") }, _ => false));
+
+        ItemEffort? effort = CropForageAvailability.DeriveSapling(sapling,
+            new[] { new PoolItem(sapling, 750, 1, Array.Empty<Season>(), Array.Empty<string>()) }, shops, WeekMode.Pacing, _ => tradeWeek);
+
+        Assert.Equal(expected, effort?.EarliestWeek);
+    }
+
     [Fact]
     public void A_Spring_Tree_Has_No_Year_One_Fruit()
         => Assert.Null(FruitTreeAvailability.Derive(Pear, Trees, Shops()));
