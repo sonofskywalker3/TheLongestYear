@@ -3,7 +3,23 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.74 - 2026-12-22
+
+### Fixed
+
+- **A sapling is asked for only once a shop sells it.** Orchard pools dated every sapling as sold daily from week 1. The week now comes from the shop that sells it, and a sapling no shop sells, or one only traded for something undated, is left out. Moves Breadfruit, Dragon Fruit and Lychee (Cornucopia - More Crops) from week 1 to 9 and Void Citrus (Visit Mount Vapius) from week 1 to 3. Larimar (Visit Mount Vapius) is no longer asked for.
+
+### Changed
+
+- **Every bundle pool drops items nothing can date.** Base game boards are unchanged.
+- Archaeology Skill together with Stardew Valley Expanded or Sunberry Village ships with stored answers, so such a game no longer works them out on first load.
+
 ## 1.2.73 - 2026-12-22
+
+### Added
+
+- **Heart keeps.** The JP shop's Carryover tab has a row for each villager you have reached a heart with. Hearts are bought in order, up to the most reached with that villager on any loop since this update, and every loop starts at the highest one bought. Heart n costs 30 x n JP before the Upgrade prices setting. Villagers you can date stop at 8 hearts, everyone else at 10; dating and marriage still start over. With Keep All Hearts, the higher of the two counts. Another mod's villagers get rows while that mod is installed.
+- Debug console command `tly_hearts`.
 
 ### Fixed
 

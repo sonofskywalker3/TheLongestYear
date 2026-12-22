@@ -361,6 +361,25 @@ namespace TheLongestYear
             }
         }
 
+        /// <summary>tly_hearts: takes today's hearts onto the record as the shrine menus do, then logs
+        /// every villager with rows and the heart rows the shop's own filter offers.</summary>
+        private void CmdHearts(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive) { this.Monitor.Log("Load a Longest Year save first.", LogLevel.Warn); return; }
+            Integration.HeartKeepGlue.Refresh(_meta.State, this.Monitor);
+            foreach (HeartKeepEntry entry in HeartKeeps.Current)
+            {
+                string name = entry.Villager.Name;
+                int live = Game1.player.friendshipData.TryGetValue(name, out Friendship f) && f != null ? f.Points : 0;
+                _meta.State.MostHearts.TryGetValue(name, out int most);
+                this.Monitor.Log($"tly_hearts: {name} now {HeartKeeps.Hearts(live)} ({live} points), most {most}, kept {HeartKeeps.KeptHearts(_meta.State, entry)}, stops at {entry.MaxHearts}.", LogLevel.Info);
+            }
+            var offered = KeepShopFilter.BuyableInCategory(UpgradeCategory.Carryover, _meta.State, Integration.RunReachEvaluator.Meets)
+                .Where(d => d.Id.StartsWith(HeartKeeps.IdPrefix, System.StringComparison.Ordinal))
+                .Select(d => $"{d.Id} \"{d.DisplayName}\" {d.Cost} JP");
+            this.Monitor.Log($"tly_hearts: {Game1.player.friendshipData.Count()} friendship entries; shop offers [{string.Join("; ", offered)}].", LogLevel.Info);
+        }
+
         private void CmdBuyUpgrade(string command, string[] args)
         {
             if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }

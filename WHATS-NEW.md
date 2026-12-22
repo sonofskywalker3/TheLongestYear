@@ -2,7 +2,15 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.74
+
+**Fixed: bundles could ask for some modded saplings weeks before you could buy them.** Orchard bundles treated every sapling as sold from day 1. A sapling is now asked for only once a shop you can reach sells it. This changes Breadfruit, Dragon Fruit and Lychee from Cornucopia - More Crops, and Void Citrus from Visit Mount Vapius. Saplings no shop sells are left out.
+
+**Changed: bundles never ask for a modded item the mod can't work out a date for.** Base game bundles are the same as before.
+
 ## 1.2.73
+
+**New: keep hearts with villagers.** The JP shop's Carryover tab now has a row for each villager you've reached a heart with. Buy hearts one at a time, up to the most you've had with them, and you start every loop at that many. The first heart costs 30 JP, the second 60, the third 90 and so on, before your Upgrade prices setting. Villagers you can date stop at 8 hearts, everyone else at 10. Dating and marriage still start over. Villagers from other mods work too. Hearts from loops before this update don't count, only the ones you have when you load your save and any you reach after. Thanks to mjlol73 for asking.
 
 **Fixed: a new farm could get stuck on the first weekly screen.** On the hardest settings, week 1 could have no theme to offer. The weekly screen opened with no cards and couldn't be closed. Now that week starts without a theme and tells you so, and later weeks are normal.
 

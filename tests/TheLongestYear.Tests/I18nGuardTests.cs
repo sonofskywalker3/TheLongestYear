@@ -157,6 +157,13 @@ public class I18nGuardTests
             // reach.* keys are built from the reach metric (ReachText.Describe); walk every catalog requirement.
             foreach (var def in UpgradeCatalog.All)
                 _ = ReachText.Describe(def.RunReachRequirement);
+            // Heart keep rows exist only for villagers on a save's record (HeartKeeps): walk one chain.
+            foreach (var def in HeartKeeps.Rows(new[] { new HeartKeepEntry("emily", new VillagerInfo("Emily", "Emily", true)) }))
+            {
+                _ = def.DisplayName;
+                _ = def.Description;
+                _ = ReachText.Describe(def.RunReachRequirement);
+            }
             foreach (string metric in new[] { "rod", "backpack", "mastery", "book", "mail", "event", "stardrop_mines", "scythe", "house", "pet", "shortcuts", "bus", "room" })
                 _ = Strings.Get("reach." + metric);
             // event.ending.crack.* is built from the tier + npc (EndingLine.MiddleKey); walk every

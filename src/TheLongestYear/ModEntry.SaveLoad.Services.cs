@@ -421,6 +421,7 @@ namespace TheLongestYear
             _boostEffects.ApplyDailyBuffs();
             TheLongestYear.Integration.RunReachEvaluator.AttachRunState(() => _meta.Run);
             TheLongestYear.Integration.RunReachEvaluator.AttachModRegistry(this.Helper.ModRegistry);
+            TheLongestYear.Integration.RunReachEvaluator.AttachMeta(() => _meta.State);
             UpgradeCatalog.IsModLoaded = this.Helper.ModRegistry.IsLoaded;
             // Ridgeside Village's loan: read live, so a loan paid off at the desk unlocks the rows at once.
             LoanLock.HasUnpaidLoan = () => this.RidgesideLoanBalance() > 0;
