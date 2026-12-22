@@ -3,7 +3,7 @@ using StardewModdingAPI.Events;
 using StardewValley;
 using TheLongestYear.Core;
 using TheLongestYear.Core.Intro;
-using TheLongestYear.UI;
+using TheLongestYear.Loop;
 
 namespace TheLongestYear.Integration
 {
@@ -17,7 +17,7 @@ namespace TheLongestYear.Integration
         private readonly IMonitor _monitor;
         private readonly MetaStore _meta;
         private readonly GameplayConfig _config;
-        private System.Func<MenuLauncher> _launcher;
+        private System.Func<RunController> _runController;
 
         private bool _finished;
 
@@ -33,9 +33,9 @@ namespace TheLongestYear.Integration
             _config = config;
         }
 
-        public void Attach(IModHelper helper, System.Func<MenuLauncher> launcher)
+        public void Attach(IModHelper helper, System.Func<RunController> runController)
         {
-            _launcher = launcher;
+            _runController = runController;
             helper.Events.GameLoop.DayStarted += OnDayStarted;
             helper.Events.GameLoop.UpdateTicked += OnUpdateTicked;
         }
@@ -74,11 +74,14 @@ namespace TheLongestYear.Integration
                 case IntroAction.OpenPicker:
                     if (Game1.activeClickableMenu == null)
                     {
-                        // Finished only once the hub itself is up. A false return (the focus card
-                        // picks opened first, or the surface was busy) retries on a later free tick.
-                        if (_launcher?.Invoke()?.OpenWeeklyHub() == true)
+                        // Through PresentOffer, never straight to the hub: a first week no theme can
+                        // ask anything in has no cards, and the hub cannot be closed without a pick.
+                        // Finished once the week counts as presented; until then (the focus card picks
+                        // opened first, or the surface was busy) this retries on a later free tick.
+                        _runController?.Invoke()?.PresentOffer();
+                        if (_meta.Run.OfferPresentedWeek == _meta.Run.WeekOfYear)
                         {
-                            _monitor.Log("Intro: cutscene done, theme picker open.", LogLevel.Info);
+                            _monitor.Log("Intro: cutscene done, first week presented.", LogLevel.Info);
                             _finished = true;
                         }
                     }

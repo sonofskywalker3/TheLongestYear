@@ -241,9 +241,9 @@ namespace TheLongestYear
             // later in OnSaveLoaded / OnSaving once a save is open.
             _introInjector = new IntroEventInjector(this.Monitor, _meta);
             // Drives the Lewis->Junimo cutscenes before player control on a fresh run, then opens
-            // the picker. _launcher isn't built until OnSaveLoaded, so hand it a lazy accessor.
+            // the picker. _runController isn't built until OnSaveLoaded, so hand it a lazy accessor.
             _introDriver = new IntroSequenceDriver(this.Monitor, _meta, _config);
-            _introDriver.Attach(helper, () => _launcher);
+            _introDriver.Attach(helper, () => _runController);
             // Speaks the mod's own menus when Stardew Access is installed; inert otherwise.
             new ScreenReaderNarrator(this.Monitor).Attach(helper);
             // Day-28 bedtime Junimo cutscene (FAIL → shop+reset, CONTINUE → next season). Attached
@@ -768,7 +768,8 @@ namespace TheLongestYear
                 // Re-attempt a planning-hub open that was deferred because the menu surface was busy
                 // (the post-win keep-playing dialogue still closing when the new loop's reset fired).
                 // Gate on a clear surface so the retry opens cleanly and doesn't re-log every tick.
-                if (Game1.activeClickableMenu == null && !Game1.eventUp)
+                // An overnight farm event blocks the hub with eventUp still false, so it is checked too.
+                if (Game1.activeClickableMenu == null && !Game1.eventUp && Game1.farmEvent == null)
                     _runController?.TryDrainDeferredOffer();
 
                 // Herd Book "waiting" HUD lines from the reset, held until the save and the planning

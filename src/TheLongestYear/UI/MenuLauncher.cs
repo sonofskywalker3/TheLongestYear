@@ -59,6 +59,13 @@ namespace TheLongestYear.UI
                 seasonOverride.HasValue ? _store.Run.WeekOfYear + 1 : _store.Run.WeekOfYear,
                 offerSeason,
                 selectionsForOffer);
+            // The hub only closes on a pick, so with no cards it would never close. PresentOffer skips
+            // such a week before it gets here; this stops the callers that come straight in.
+            if (offer.Count == 0)
+            {
+                _monitor.Log($"Planning hub not opened: week {_store.Run.WeekOfYear} has no theme to offer.", LogLevel.Warn);
+                return false;
+            }
 
             Game1.activeClickableMenu = new WeeklyHubMenu(
                 _monitor, _runController, _config, _store.Run,
@@ -82,6 +89,19 @@ namespace TheLongestYear.UI
             return true;
         }
 
+        /// <summary>True while this loop's focus card picks still have to be made, opening the next
+        /// one if the screen is free. For a week with no theme to offer: the planning hub that
+        /// normally brings the picks up never opens, so the week waits on this instead.</summary>
+        public bool FocusPicksComeFirst()
+        {
+            if (_focus == null || !Context.IsMainPlayer || !FocusPickDue(_store.Run)) return false;
+            // Something else is on screen: still due, and nothing is dealt until it clears.
+            return !CanOpen() || TryOpenFocusPick();
+        }
+
+        private static bool FocusPickDue(RunState run)
+            => FocusPicks.NeedsDeal(run) || (run.WeekOfYear == FirstWeek && FocusPicks.Pending(run));
+
         /// <summary>Opens the next focus card pick when this is week 1 and a pick is still due,
         /// dealing the hands first if needed. A run that was never dealt (a save updated mid-loop)
         /// gets its picks at the next hub whatever the week. Returns false (open the hub) when
@@ -90,8 +110,7 @@ namespace TheLongestYear.UI
         {
             if (_focus == null || !Context.IsMainPlayer) return false;
             RunState run = _store.Run;
-            bool due = FocusPicks.NeedsDeal(run) || (run.WeekOfYear == FirstWeek && FocusPicks.Pending(run));
-            if (!due) return false;
+            if (!FocusPickDue(run)) return false;
 
             _focus.EnsureDealt();
             FocusHand next = FocusPicks.NextToPick(_store.Run);

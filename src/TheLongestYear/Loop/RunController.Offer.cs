@@ -49,6 +49,13 @@ namespace TheLongestYear.Loop
             // mark it presented (no theme, no bonus, no liability) and move on.
             if (offer.Count == 0)
             {
+                // The loop's focus cards normally come up ahead of the hub. With no hub to open they
+                // would wait a week, so deal them now and come back to the empty week after the last.
+                if (!seasonOverride.HasValue && week == Run.WeekOfYear && _launcher?.FocusPicksComeFirst() == true)
+                {
+                    _deferredOffer = (week, seasonOverride);
+                    return;
+                }
                 _monitor.Log(
                     $"Week {week} offer is EMPTY (selected this month: " +
                     $"[{string.Join(",", Run.SelectedThemesThisMonth)}]). Skipping the theme pick " +
