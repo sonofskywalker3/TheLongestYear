@@ -106,10 +106,9 @@ namespace TheLongestYear.Loop
             YearTwoRewind.Start(_store.State, Run);
         }
 
-        /// <summary>The first morning again. The copy is from before the win's candle went out.</summary>
+        /// <summary>The first morning again.</summary>
         private void YearTwoMorning()
         {
-            TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _monitor.Log($"Year 2: loop {Run.RunNumber} begins (seed {Run.Seed}).", LogLevel.Info);
             DoDayStartSeasonAndHub();
             _store.Save();

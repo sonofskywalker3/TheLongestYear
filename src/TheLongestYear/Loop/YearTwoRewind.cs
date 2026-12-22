@@ -69,7 +69,7 @@ namespace TheLongestYear.Loop
             catch (Exception ex) when (IsFileProblem(ex))
             {
                 _monitor.Log($"Year 2: the first morning could not be set aside, so Year 2 does not begin: {ex.Message}", LogLevel.Error);
-                TellThenLeave("year2.not-kept");
+                TellThenLeave(Strings.Get("year2.not-kept"));
                 return false;
             }
         }
@@ -88,7 +88,7 @@ namespace TheLongestYear.Loop
             catch (Exception ex) when (IsFileProblem(ex))
             {
                 _monitor.Log($"Year 2 rewind: could not be written, nothing was changed: {ex.Message}", LogLevel.Error);
-                TellThenLeave("year2.rewind-failed");
+                TellThenLeave(Strings.Get("year2.rewind-failed"));
                 return;
             }
             _monitor.Log($"Year 2 rewind {meta.YearTwoRewindId}: {name} goes back to its first morning.", LogLevel.Info);
@@ -212,12 +212,15 @@ namespace TheLongestYear.Loop
             }
             if (_saveAttempts++ < MaxSaveAttempts)
             {
+                // The copy is from before the win's candle went out. Before the save, or leaving the game
+                // on this first day would bring it back lit.
+                TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
                 ResetSave.Start(_monitor, onWritten: Arrived, after: () => { });
                 return;
             }
             // The rewind file is still there, so the next load brings the farm back again.
             Arriving = false;
-            TellThenLeave("year2.rewind-failed");
+            TellThenLeave(Strings.Get("year2.rewind-failed"));
         }
 
         private static void Arrived()
@@ -245,10 +248,10 @@ namespace TheLongestYear.Loop
             return carried;
         }
 
-        private static void TellThenLeave(string key)
+        private static void TellThenLeave(string text)
         {
             Game1.displayHUD = true;
-            Game1.drawObjectDialogue(Strings.Get(key));
+            Game1.drawObjectDialogue(text);
             Game1.afterDialogues = () => Game1.ExitToTitle();
         }
 
