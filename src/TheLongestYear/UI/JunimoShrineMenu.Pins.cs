@@ -74,12 +74,12 @@ namespace TheLongestYear.UI
         private string PinnedTabCount() => PinnedRows().Count.ToString();
 
         /// <summary>The note an empty list shows, or null for none: how to pin on the Pinned tab, the
-        /// Gifts tab's own note, and nothing while "Affordable only" may be what emptied the list.</summary>
+        /// Gifts tab's own note, and nothing while a filter may be what emptied the list.</summary>
         private string EmptyNote()
         {
             if (_pinnedTab)
                 return PinnedRows().Count == 0 ? Strings.Get("menu.shrine.pinned.empty") : null;
-            return !_affordableOnly && ThemeDisplay.ShowsEmptyNote(_activeCategory, 0)
+            return !_affordableOnly && !_yearTwoOnly && ThemeDisplay.ShowsEmptyNote(_activeCategory, 0)
                 ? Strings.Get("menu.shrine.gifts.empty") : null;
         }
 

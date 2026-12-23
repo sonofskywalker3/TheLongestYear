@@ -33,6 +33,14 @@ namespace TheLongestYear.UI
         private ClickableComponent _affordableToggle;
         private bool _affordableOnly;
 
+        // Year 2's shop has a second box under the first (Jeff, 2026-12-23): only the rows Year 1 never sells.
+        private const int YearTwoToggleId = 7904;
+        private ClickableComponent _yearTwoToggle;
+        private bool _yearTwoOnly;
+
+        /// <summary>The toggle right above the rows.</summary>
+        private ClickableComponent LowestToggle => _yearTwoToggle ?? _affordableToggle;
+
         // Undo all (Nijah, Nexus posts 2026-11-20; Jeff 2026-11-24): at the rewind shrine, everything
         // bought this visit (upgrades, focus cards, banishes) can be taken back until the shrine closes.
         // A button left of the toggle, shown only while there is something to undo. Mouse: click it.
@@ -72,6 +80,9 @@ namespace TheLongestYear.UI
             _undoButton.visible = shown;
             _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabId(0);
             _affordableToggle.leftNeighborImmutable = true;
+            if (_yearTwoToggle == null) return;
+            _yearTwoToggle.leftNeighborID = _affordableToggle.leftNeighborID;
+            _yearTwoToggle.leftNeighborImmutable = true;
         }
 
         private string UndoHoverText()
@@ -133,13 +144,32 @@ namespace TheLongestYear.UI
             };
         }
 
-        /// <summary>The rows the toggle leaves: everything when it is off; otherwise banish rows and
-        /// the rows the JP buys right now, at the price the row shows.</summary>
+        /// <summary>Year 2's box takes the lower half of the band, and moves the first box to the upper half.</summary>
+        private static ClickableComponent BuildYearTwoToggle(ClickableComponent affordable)
+        {
+            int bandY = affordable.bounds.Center.Y - HeaderBandHeight / 2;
+            int half = HeaderBandHeight / 2;
+            affordable.bounds.Y = bandY;
+            affordable.bounds.Height = half;
+            affordable.downNeighborID = YearTwoToggleId;
+            return new ClickableComponent(new Rectangle(affordable.bounds.X, bandY + half, affordable.bounds.Width, half), "year-two-only")
+            {
+                myID = YearTwoToggleId,
+                upNeighborID = AffordableToggleId,
+                downNeighborID = RowIdBase,
+                leftNeighborID = AffordableToggleId,   // LinkUndoButton sets it
+                rightNeighborID = -1,
+            };
+        }
+
+        /// <summary>The rows the toggles leave: everything when they are off. "Affordable only" keeps banish
+        /// rows and the rows the JP buys right now, at the price the row shows.</summary>
         private List<ShrineRow> ApplyAffordableFilter(IReadOnlyList<ShrineRow> rows)
         {
             var kept = new List<ShrineRow>(rows.Count);
             foreach (ShrineRow row in rows)
-                if (!_affordableOnly || row.IsBanish || IsAffordableNow(row))
+                if ((!_affordableOnly || row.IsBanish || IsAffordableNow(row))
+                    && (!_yearTwoOnly || (row.Def != null && Core.YearTwo.YearTwoShop.OnlyInYearTwo(row.Def))))
                     kept.Add(row);
             return kept;
         }
@@ -153,9 +183,13 @@ namespace TheLongestYear.UI
         private static string RowIdentity(ShrineRow row)
             => row.IsBanish ? "banish:" + row.BanishSlot : (row.IsFocus ? "focus:" : "") + row.Def.Id;
 
-        /// <summary>Flips the filter. A controller selection on a row stays on that row when it
+        private void ToggleAffordableOnly() => ToggleFilter(ref _affordableOnly, "affordable only", _affordableToggle);
+
+        private void ToggleYearTwoOnly() => ToggleFilter(ref _yearTwoOnly, "Year 2 only", _yearTwoToggle);
+
+        /// <summary>Flips a filter. A controller selection on a row stays on that row when it
         /// survives, else moves to the nearest row that does, else to the toggle.</summary>
-        private void ToggleAffordableOnly()
+        private void ToggleFilter(ref bool filter, string name, ClickableComponent toggle)
         {
             if (Game1.ticks == _lastFilterToggleTick)
                 return;
@@ -165,9 +199,9 @@ namespace TheLongestYear.UI
             int snappedSlot = currentlySnappedComponent == null ? -1 : currentlySnappedComponent.myID - RowIdBase;
             int oldIndex = snappedSlot >= 0 && snappedSlot < _rowsPerPage ? _scrollIndex + snappedSlot : -1;
 
-            _affordableOnly = !_affordableOnly;
+            filter = !filter;
             Game1.playSound("drumkit6");
-            _monitor.Log($"Upgrade menu: affordable only {(_affordableOnly ? "on" : "off")}.", LogLevel.Trace);
+            _monitor.Log($"Upgrade menu: {name} {(filter ? "on" : "off")}.", LogLevel.Trace);
 
             IReadOnlyList<ShrineRow> after = VisibleCatalogForActiveCategory();
             ClampScroll();
@@ -177,7 +211,7 @@ namespace TheLongestYear.UI
             int target = NearestSurvivor(before, after, oldIndex);
             if (target < 0)
             {
-                currentlySnappedComponent = _affordableToggle;
+                currentlySnappedComponent = toggle;
                 snapCursorToCurrentSnappedComponent();
                 return;
             }
@@ -215,13 +249,8 @@ namespace TheLongestYear.UI
         {
             if (_affordableToggle == null || _rowSlots.Count == 0) return;
             Rectangle toggle = _affordableToggle.bounds;
-            b.Draw(Game1.mouseCursors, new Vector2(toggle.X, toggle.Y), _affordableOnly ? CheckboxChecked : CheckboxUnchecked,
-                Color.White, 0f, Vector2.Zero, CheckboxScale, SpriteEffects.None, 0.4f);
-            string label = Strings.Get("menu.shrine.affordable-only");
-            Utility.drawTextWithShadow(b, label, Game1.smallFont,
-                new Vector2(toggle.X + CheckboxSize + ToggleLabelGap,
-                    TextInk.CentredY(Game1.smallFont, label, toggle.Y, toggle.Height)),
-                Game1.textColor);
+            DrawToggle(b, toggle, "menu.shrine.affordable-only", _affordableOnly);
+            if (_yearTwoToggle != null) DrawToggle(b, _yearTwoToggle.bounds, "menu.shrine.year-two-only", _yearTwoOnly);
 
             IReadOnlyList<string> lines = PinnedBudget.Lines(
                 PinnedBudget.Compute(_store.State, _purchases.PriceFactor, RunReachEvaluator.Meets));
@@ -240,6 +269,20 @@ namespace TheLongestYear.UI
             }
             Utility.drawTextWithShadow(b, text, Game1.smallFont,
                 new Vector2(left, bandTop + Math.Max(0, (HeaderBandHeight - height) / 2f)), Game1.textColor, scale);
+        }
+
+        /// <summary>Two boxes in the band are drawn at 3x, so they do not touch.</summary>
+        private void DrawToggle(SpriteBatch b, Rectangle toggle, string labelKey, bool on)
+        {
+            float scale = _yearTwoToggle == null ? CheckboxScale : CheckboxScale - 1f;
+            float inset = (CheckboxSize - CheckboxUnchecked.Width * scale) / 2f;
+            b.Draw(Game1.mouseCursors, new Vector2(toggle.X + inset, toggle.Y + inset), on ? CheckboxChecked : CheckboxUnchecked,
+                Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0.4f);
+            string label = Strings.Get(labelKey);
+            Utility.drawTextWithShadow(b, label, Game1.smallFont,
+                new Vector2(toggle.X + CheckboxSize + ToggleLabelGap,
+                    TextInk.CentredY(Game1.smallFont, label, toggle.Y, toggle.Height)),
+                Game1.textColor);
         }
 
         private static string Wrap(IReadOnlyList<string> lines, float width)

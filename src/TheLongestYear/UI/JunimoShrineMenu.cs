@@ -208,7 +208,6 @@ namespace TheLongestYear.UI
                 Game1.mouseCursors, new Rectangle(421, 459, 11, 12), 4f)
             {
                 myID = ScrollUpId,
-                upNeighborID = AffordableToggleId,
                 downNeighborID = ScrollDownId,
                 leftNeighborID = RowIdBase
             };
@@ -222,6 +221,8 @@ namespace TheLongestYear.UI
             };
 
             _affordableToggle = BuildAffordableToggle(listX, listWidth, listY - HeaderBandHeight);
+            _yearTwoToggle = _store.State.Year2Started ? BuildYearTwoToggle(_affordableToggle) : null;
+            _scrollUp.upNeighborID = LowestToggle.myID;
             _undoButton = BuildUndoButton(listY - HeaderBandHeight);
 
             this.initializeUpperRightCloseButton();
@@ -235,6 +236,7 @@ namespace TheLongestYear.UI
             allClickableComponents.Add(_scrollUp);
             allClickableComponents.Add(_scrollDown);
             allClickableComponents.Add(_affordableToggle);
+            if (_yearTwoToggle != null) allClickableComponents.Add(_yearTwoToggle);
             allClickableComponents.Add(_undoButton);
             LinkUndoButton();
             if (upperRightCloseButton != null)
@@ -330,6 +332,7 @@ namespace TheLongestYear.UI
             if (_scrollUp.containsPoint(x, y)) { Scroll(-1); return; }
             if (_scrollDown.containsPoint(x, y)) { Scroll(+1); return; }
             if (_affordableToggle.containsPoint(x, y)) { ToggleAffordableOnly(); return; }
+            if (_yearTwoToggle?.containsPoint(x, y) == true) { ToggleYearTwoOnly(); return; }
             if (UndoShown && _undoButton.containsPoint(x, y)) { UndoAll(); return; }
 
             IReadOnlyList<ShrineRow> rows = VisibleRows(out _, out _);
@@ -365,7 +368,7 @@ namespace TheLongestYear.UI
             {
                 if (slot > 0) currentlySnappedComponent = getComponentWithID(oldID - 1);
                 else if (start > 0) Scroll(-1);
-                else currentlySnappedComponent = _affordableToggle;   // the top row goes up to the toggle
+                else currentlySnappedComponent = LowestToggle;   // the top row goes up to the toggle
             }
         }
 
@@ -387,6 +390,7 @@ namespace TheLongestYear.UI
             {
                 int id = currentlySnappedComponent.myID;
                 if (id == AffordableToggleId) { ToggleAffordableOnly(); return; }
+                if (id == YearTwoToggleId) { ToggleYearTwoOnly(); return; }
                 if (id == UndoButtonId) { UndoAll(); return; }
                 if (id >= TabIdBase && id < TabIdBase + CategoryCount) { SetActiveCategory((UpgradeCategory)(id - TabIdBase)); return; }
                 if (id == PinnedTabId) { ShowPinnedTab(); return; }

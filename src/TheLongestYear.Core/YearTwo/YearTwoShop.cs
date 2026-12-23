@@ -39,6 +39,12 @@ public static class YearTwoShop
         return !StartsWithAny(row.Id, YearOnePrefixes) && !YearOneRows.Contains(row.Id);
     }
 
+    private static readonly MetaState YearOne = new();
+
+    /// <summary>Whether only Year 2's shop ever has the row: what the "Year 2 only" filter leaves. The keeps
+    /// Year 1 sells too (hearts, skill levels, the Skull Key) are not.</summary>
+    public static bool OnlyInYearTwo(UpgradeDefinition row) => !Sells(row, YearOne);
+
     /// <summary>False for a boost Year 2 leaves out: the seeds are at Pierre's, and next year's recipes
     /// are the ones the television is showing.</summary>
     public static bool Sells(BoostId boost, MetaState state)

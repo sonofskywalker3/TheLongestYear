@@ -38,6 +38,17 @@ public class YearTwoShopTests
     }
 
     [Theory]
+    [InlineData("keep_way_boat", true)]
+    [InlineData("keep_parrot_turtle", true)]
+    [InlineData("keep_cavern_100", true)]
+    [InlineData("walnut_finder", true)]
+    [InlineData("keep_wallet_skullkey", false)]
+    [InlineData("keep_farming_level_1", false)]
+    [InlineData("jp_boost_1", false)]
+    public void TheYearTwoFilterLeavesTheRowsYearOneNeverSells(string id, bool left)
+        => Assert.Equal(left, YearTwoShop.OnlyInYearTwo(UpgradeCatalog.TryGet(id)!));
+
+    [Theory]
     [InlineData(BoostId.YearTwoSeeds, false)]
     [InlineData(BoostId.SneakPeek, false)]
     [InlineData(BoostId.Haggler, true)]

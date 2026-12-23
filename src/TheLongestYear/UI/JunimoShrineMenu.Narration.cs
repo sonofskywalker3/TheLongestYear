@@ -66,10 +66,11 @@ namespace TheLongestYear.UI
                     JpLine());
             }
 
-            if (id == AffordableToggleId)
+            if (id == AffordableToggleId || id == YearTwoToggleId)
             {
-                string name = Strings.Get("menu.shrine.affordable-only");
-                return _affordableOnly
+                bool affordable = id == AffordableToggleId;
+                string name = Strings.Get(affordable ? "menu.shrine.affordable-only" : "menu.shrine.year-two-only");
+                return (affordable ? _affordableOnly : _yearTwoOnly)
                     ? Strings.Get("narrate.on", new Dictionary<string, string> { ["name"] = name })
                     : Strings.Get("narrate.off", new Dictionary<string, string> { ["name"] = name });
             }

@@ -787,6 +787,7 @@
     "menu.shrine.ladder.left": "Left to buy: {{jp}} JP at today's prices",
     "menu.shrine.tab-count": "{{owned}}/{{total}}",
     "menu.shrine.affordable-only": "Affordable only",
+    "menu.shrine.year-two-only": "Year 2 only",
     "recap.title": "Loop {{n}} is over",
     "recap.jp": "Junimo Points earned: {{jp}}",
     "recap.jp-since-update": "Junimo Points earned: {{jp}} (since the update)",
