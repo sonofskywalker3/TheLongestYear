@@ -30,6 +30,9 @@ namespace TheLongestYear.UI
         private static IReadOnlyList<(FocusHand Hand, FocusQuote Quote)> _cards = Array.Empty<(FocusHand, FocusQuote)>();
         private static int _quotedTick = int.MinValue;
 
+        /// <summary>How far the row reaches below the box it hangs under; 0 when there is none.</summary>
+        public static int Height => _cards.Count == 0 ? 0 : TopGap + IconPx;
+
         /// <summary>Draws the icons right-aligned to <paramref name="rightX"/>, starting just below
         /// <paramref name="topY"/>. Nothing is drawn when no card is chosen.</summary>
         public static void Draw(SpriteBatch b, int rightX, int topY, FocusService focus, long jp)

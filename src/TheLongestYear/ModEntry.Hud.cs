@@ -90,7 +90,6 @@ namespace TheLongestYear
             // 24px so it nests just under the box without leaving a visible gap. Read the
             // box's height via reflection (DayTimeMoneyBox.height is a static on PC, instance
             // on Android — same field name, different shape).
-            int x = Game1.uiViewport.Width - boxWidth - 8;
             int boxTopY = Game1.dayTimeMoneyBox?.yPositionOnScreen ?? 0;
             int hudBoxHeight = 228;
             var hf = typeof(StardewValley.Menus.DayTimeMoneyBox).GetField("height",
@@ -103,6 +102,8 @@ namespace TheLongestYear
                 if (hv is int hi && hi > 0) hudBoxHeight = hi;
             }
             int y = boxTopY + hudBoxHeight + 24;
+            int x = HudBars.RightEdge(Game1.uiViewport.Width, Game1.uiViewport.Height, y + boxHeight + FocusHudIcons.Height,
+                Game1.player.MaxStamina, Game1.player.maxHealth, Game1.showingHealth) - boxWidth;
 
             StardewValley.Menus.IClickableMenu.drawTextureBox(b, x, y, boxWidth, boxHeight,
                 Microsoft.Xna.Framework.Color.White);
