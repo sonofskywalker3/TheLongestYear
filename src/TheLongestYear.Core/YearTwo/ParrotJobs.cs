@@ -32,19 +32,22 @@ public static class ParrotJobs
 
     private const int FewestNeeded = 2;
 
-    /// <summary>Nothing a job asks for is behind that job, or behind one that needs it built first.</summary>
+    /// <summary>The island's own yields are measured (tly_volcanocount, 40 days, 2026-12-23): a climb a day gives
+    /// about 28 Magma Caps, 10 Dragon Teeth and over 99 Cinder Shards a week, wild ginger comes up 13 a day,
+    /// and 32 palms drop their coconuts one day in twenty. The island's fish are the catch model run on its waters.
+    /// Nothing a job asks for is behind that job, or behind one that needs it built first.</summary>
     public static readonly IReadOnlyDictionary<string, ParrotBundle> All =
         new Dictionary<string, ParrotBundle>(StringComparer.Ordinal)
         {
             // Half of what the crops yield: the island farm behind the turtle is Spring's own site.
             ["Turtle"] = Any(4, (Ginger, 50), (Coconut, 20), (Garlic, 50), (Kale, 50), (Cauliflower, 50), (Rhubarb, 50)),
-            ["House"] = Any(4, (Ginger, 99), (GoldenCoconut, 4), (MagmaCap, 20), (CinderShard, 99), (Strawberry, 99), (Cheese, 56)),
-            ["Bridge"] = Any(4, (BlueDiscus, 57), (Tilapia, 50), (GoldenCoconut, 4), (Ginger, 99), (MagmaCap, 20), (FireQuartz, 18)),
-            ["VolcanoBridge"] = Any(3, (MagmaCap, 20), (CinderShard, 99), (FireQuartz, 18), (LavaEel, 8)),
-            ["VolcanoShortcutOut"] = Any(3, (HotPepper, 99), (MagmaCap, 20), (SpicyEel, 6), (DragonTooth, 10)),
+            ["House"] = Any(4, (Ginger, 90), (GoldenCoconut, 4), (MagmaCap, 24), (CinderShard, 99), (Strawberry, 99), (Cheese, 56)),
+            ["Bridge"] = Any(4, (BlueDiscus, 57), (Tilapia, 50), (GoldenCoconut, 4), (Ginger, 90), (MagmaCap, 24), (FireQuartz, 18)),
+            ["VolcanoBridge"] = Any(3, (MagmaCap, 24), (CinderShard, 99), (FireQuartz, 18), (LavaEel, 8)),
+            ["VolcanoShortcutOut"] = Any(3, (HotPepper, 99), (MagmaCap, 24), (SpicyEel, 6), (DragonTooth, 10)),
             ["Trader"] = Any(4, (SunflowerSeeds, 99), (Sunflower, 99), (Corn, 99), (GoldenCoconut, 4), (RedCabbage, 99), (Artichoke, 99)),
             ["Resort"] = Any(4, (Lionfish, 63), (Pufferfish, 12), (Tuna, 28), (SuperCucumber, 23), (Flounder, 28), (BlueDiscus, 57)),
-            ["House_Mailbox"] = Any(3, (Coconut, 20), (Ginger, 99), (TaroRoot, 50), (Tuna, 28)),
+            ["House_Mailbox"] = Any(3, (Coconut, 20), (Ginger, 90), (TaroRoot, 50), (Tuna, 28)),
             ["ParrotPlatforms"] = Any(5, (Banana, 14), (Mango, 14), (Pineapple, 50), (Apple, 14), (Pomegranate, 14), (Melon, 99), (Grape, 99)),
             ["Obelisk"] = Any(4, (Banana, 28), (Mango, 28), (DragonTooth, 10), (Starfruit, 99), (AncientFruit, 5)),
         };
