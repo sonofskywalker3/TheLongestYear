@@ -403,6 +403,9 @@ namespace TheLongestYear
             TheLongestYear.Patches.ParrotJobGlue.Finished = () => _runController?.PayParrotJob();
             helper.Events.GameLoop.UpdateTicked += (_, e) => _runController?.TickYearTwoWeek(e.Ticks);
             helper.Events.Content.AssetRequested += TheLongestYear.Integration.QiTotem.OnAssetRequested;
+            helper.Events.GameLoop.DayEnding += (_, _) => TheLongestYear.Integration.MorrisOnIsland.Remove();
+            helper.Events.GameLoop.Saving += (_, _) => TheLongestYear.Integration.MorrisOnIsland.Remove();
+            helper.Events.GameLoop.ReturnedToTitle += (_, _) => TheLongestYear.Integration.MorrisOnIsland.Remove();
             TheLongestYear.Patches.SiteGlue.Run = () => _meta.Run;
             TheLongestYear.Patches.SiteGlue.Stopped = site => _runController?.SiteStopped(site);
             TheLongestYear.Patches.ParrotJobGlue.Monitor = this.Monitor;

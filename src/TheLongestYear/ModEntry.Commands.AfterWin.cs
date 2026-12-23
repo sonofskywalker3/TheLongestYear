@@ -125,6 +125,16 @@ namespace TheLongestYear
                 case "bomb" when here.objects.Pairs.Where(p => p.Value.modData.ContainsKey("TheLongestYear/JojaDeposit")).Select(p => (Vector2?)p.Key).FirstOrDefault() is { } node:
                     here.explode(node + Vector2.One, 7, Game1.player);
                     break;
+                case "trust" when args.Length > 1 && int.TryParse(args[1], out int trust):
+                    _meta.Run.MorrisTrust = trust;
+                    break;
+                case "morris":
+                    this.Monitor.Log($"tly_site: Morris: {Integration.MorrisOnIsland.Describe()}, trust {_meta.Run.MorrisTrust}, revealed [{string.Join(",", _meta.Run.RevealedSites)}], friendly [{string.Join(",", _meta.Run.FriendlySites)}], stopped [{string.Join(",", _meta.Run.StoppedSites)}].", LogLevel.Info);
+                    break;
+                case "talk" when here.characters.FirstOrDefault(c => c.Name == "Morris") is { } morris:
+                    if (args.Length > 1) Game1.player.CurrentToolIndex = Game1.player.Items.Take(12).ToList().FindIndex(i => i?.QualifiedItemId == args[1]);
+                    morris.checkAction(Game1.player, here);
+                    break;
                 case "warps":
                     this.Monitor.Log("tly_site: " + string.Join(", ", here.warps.Select(w => $"{w.X},{w.Y} -> {w.TargetName}")), LogLevel.Info);
                     break;

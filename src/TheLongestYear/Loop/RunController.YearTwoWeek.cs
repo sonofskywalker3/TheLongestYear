@@ -88,6 +88,7 @@ namespace TheLongestYear.Loop
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
             TheLongestYear.Patches.SiteGlue.Look();
             if (Context.IsPlayerFree) TheLongestYear.Integration.QiTotem.GiveIfDue(Run);
+            TheLongestYear.Integration.MorrisOnIsland.Tick(Run);
         }
 
         private void PayWalnuts()

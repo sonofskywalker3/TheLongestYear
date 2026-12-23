@@ -289,6 +289,8 @@ public sealed partial class RunState
     /// <summary>Year 2: the week <see cref="MorrisGifts"/> counts.</summary>
     public int MorrisGiftWeek { get; set; } = -1;
     public int MorrisGifts { get; set; }
+    /// <summary>Year 2: the lines Morris only says once a loop that he has said.</summary>
+    public List<string> MorrisSaid { get; set; } = new();
 
     /// <summary>Year 2: Mr. Qi's totem was handed over this loop.</summary>
     public bool QiTotemGiven { get; set; }
@@ -701,6 +703,7 @@ public sealed partial class RunState
         MorrisTalkedDay = -1;
         MorrisGiftWeek = -1;
         MorrisGifts = 0;
+        (MorrisSaid ??= new()).Clear();
         MermaidFreedDay = -1;
         QiTotemGiven = false;
         DepositLeft = YearTwo.Sites.DepositNodes;
