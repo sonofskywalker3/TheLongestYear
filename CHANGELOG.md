@@ -3,6 +3,17 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.77 - 2026-12-23
+
+### Fixed
+
+- **Cornucopia - More Crops with Stardew Valley Expanded: boards asked for crops nobody can grow.** Cornucopia's own compatibility patch takes its Cucumber, Butternut Squash and Sweet Potato seeds and its Pear, Persimmon and Nectarine saplings off sale when Stardew Valley Expanded is installed. The pair's inputs now keep those twelve items, and anything made only from them, off year-1 boards and out of the Traveling Cart's slot. An open ask for one on a saved board is replaced at load. Only with mod items allowed in bundles.
+- **The JP box moves left of the health and energy bars** when they, or the exhausted mark over the energy bar, reach it.
+
+### Tools
+
+- `tools/routeless.py` lists items the stored answers date with no way to get them, for every supported mod and pair. It runs after every layer build.
+
 ## 1.2.76 - 2026-12-23
 
 ### Changed
