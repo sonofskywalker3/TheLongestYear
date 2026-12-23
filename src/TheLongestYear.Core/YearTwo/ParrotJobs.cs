@@ -15,7 +15,7 @@ public sealed record ParrotBundle(int Needed, IReadOnlyList<ParrotSupply> Suppli
 /// <summary>
 /// Year 2's parrot jobs on Ginger Island. The walnuts only hire the parrot; it builds once its bundle is
 /// filled. The bundles are like the Community Center's (Jeff, 2026-12-23): things from the island, food
-/// parrots eat, year 2 crops, and what a finished Community Center makes easy. They are the same every loop.
+/// parrots eat, year 2 crops, and what a finished Community Center makes easy. The items are the same every loop, the amounts are not.
 /// Keys are the game's own perch names. A perch without a row here (the first parrot in Leo's hut, the
 /// golden parrot, another mod's) builds for its walnuts alone, as the game has it.
 /// </summary>
@@ -54,16 +54,17 @@ public static class ParrotJobs
 
     public static bool IsHired(RunState run, string job) => run.ParrotSupplies.ContainsKey(job);
 
-    /// <summary>What the job asks for at this difficulty: the middle of the band a Community Center ask rolls
-    /// in, so it is as hard as those and the same every loop, and as many of its supplies as that difficulty takes.</summary>
-    public static ParrotBundle Size(string job, DifficultyProfile difficulty)
+    /// <summary>What the job asks for this loop at this difficulty: every amount rolled on its own, by the roll a
+    /// Community Center ask gets, and as many of its supplies as that difficulty takes.</summary>
+    /// <param name="seed">The loop's seed: the same loop always asks the same.</param>
+    public static ParrotBundle Size(string job, DifficultyProfile difficulty, int seed)
     {
         ParrotBundle all = All[job];
-        double share = (difficulty.AskBandLow + difficulty.AskBandHigh) / 2;
+        var rng = new Random(unchecked(seed * 31 + All.Keys.TakeWhile(k => k != job).Count()));
         int needed = difficulty.RequireAllSlots ? all.Supplies.Count
             : Math.Clamp(all.Needed + difficulty.RequiredSlotsDelta, FewestNeeded, all.Supplies.Count);
         return new ParrotBundle(needed, all.Supplies
-            .Select(s => s with { Count = Math.Max(1, (int)Math.Round(s.Count * share, MidpointRounding.AwayFromZero)) }).ToArray());
+            .Select(s => s with { Count = AskBands.Roll(s.Count, difficulty, rng) }).ToArray());
     }
 
     /// <summary>The job is taken and what it asks for is settled: a later change of difficulty does not move it.</summary>
@@ -72,7 +73,7 @@ public static class ParrotJobs
         if (!All.ContainsKey(job)) throw new ArgumentException($"No supplies are listed for '{job}'.", nameof(job));
         if (!run.ParrotSupplies.TryAdd(job, new Dictionary<string, int>())) return;
         run.ParrotWalnuts[job] = walnuts;
-        ParrotBundle asked = Size(job, difficulty);
+        ParrotBundle asked = Size(job, difficulty, run.Seed);
         run.ParrotAsks[job] = asked.Supplies.ToDictionary(s => s.ItemId, s => s.Count);
         run.ParrotTakes[job] = asked.Needed;
     }
@@ -81,7 +82,7 @@ public static class ParrotJobs
     public static ParrotBundle Asked(RunState run, string job)
         => run.ParrotAsks.TryGetValue(job, out Dictionary<string, int>? asks)
             ? new ParrotBundle(run.ParrotTakes.GetValueOrDefault(job), asks.Select(a => new ParrotSupply(a.Key, a.Value)).ToArray())
-            : Size(job, new DifficultyProfile());
+            : Size(job, new DifficultyProfile(), run.Seed);
 
     /// <summary>Walnuts paid for jobs not built yet. The game counts spent walnuts by what stands.</summary>
     public static int WalnutsInHand(RunState run)

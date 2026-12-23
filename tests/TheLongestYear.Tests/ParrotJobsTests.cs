@@ -42,15 +42,17 @@ public class ParrotJobsTests
         static DifficultyProfile At(DifficultyStep step) => new()
             { AskBandLow = AskBands.For(step).Low, AskBandHigh = AskBands.For(step).High, RequireAllSlots = step == DifficultyStep.Extreme };
         const string Job = "Trader", Corn = "(O)270";
-        int Corns(DifficultyStep step) => ParrotJobs.Size(Job, At(step)).Supplies.Single(s => s.ItemId == Corn).Count;
-        Assert.Equal((20, 35, 57, 72), (Corns(DifficultyStep.Easy), Corns(DifficultyStep.Normal), Corns(DifficultyStep.Hard), Corns(DifficultyStep.Extreme)));
+        int[] Corns(DifficultyStep step) => Enumerable.Range(0, 200).Select(seed => ParrotJobs.Size(Job, At(step), seed).Supplies.Single(s => s.ItemId == Corn).Count).ToArray();
+        Assert.All(new[] { (DifficultyStep.Easy, 10, 30), (DifficultyStep.Normal, 20, 50), (DifficultyStep.Hard, 50, 65), (DifficultyStep.Extreme, 65, 80) },
+            band => Assert.Equal((band.Item2, band.Item3), (Corns(band.Item1).Min(), Corns(band.Item1).Max())));
+        Assert.True(ParrotJobs.Size(Job, At(DifficultyStep.Normal), 7).Supplies.Select(s => s.Count).Distinct().Count() > 3);   // one bundle's crops do not all ask the same
 
         var run = new RunState();
         ParrotJobs.Hire(run, Job, 10, At(DifficultyStep.Extreme));
         ParrotJobs.Hire(run, Job, 10, At(DifficultyStep.Easy));
         ParrotBundle asked = ParrotJobs.Asked(run, Job);
         Assert.Equal(asked.Supplies.Count, asked.Needed);
-        Assert.Equal(72, asked.Supplies.Single(s => s.ItemId == Corn).Count);
+        Assert.InRange(asked.Supplies.Single(s => s.ItemId == Corn).Count, 65, 80);
     }
 
     [Fact]
