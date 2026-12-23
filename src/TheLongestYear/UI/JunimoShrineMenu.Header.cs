@@ -33,13 +33,13 @@ namespace TheLongestYear.UI
         private ClickableComponent _affordableToggle;
         private bool _affordableOnly;
 
-        // Year 2's shop has a second box under the first (Jeff, 2026-12-23): only the rows Year 1 never sells.
+        // Year 2's shop has a second box beside the first (Jeff, 2026-12-23): only the rows Year 1 never sells.
         private const int YearTwoToggleId = 7904;
         private ClickableComponent _yearTwoToggle;
         private bool _yearTwoOnly;
 
-        /// <summary>The toggle right above the rows.</summary>
-        private ClickableComponent LowestToggle => _yearTwoToggle ?? _affordableToggle;
+        /// <summary>The toggle furthest left: the undo button and the budget line end before it.</summary>
+        private ClickableComponent LeftToggle => _yearTwoToggle ?? _affordableToggle;
 
         // Undo all (Nijah, Nexus posts 2026-11-20; Jeff 2026-11-24): at the rewind shrine, everything
         // bought this visit (upgrades, focus cards, banishes) can be taken back until the shrine closes.
@@ -55,7 +55,7 @@ namespace TheLongestYear.UI
         private ClickableComponent BuildUndoButton(int bandY)
         {
             int width = (int)Game1.smallFont.MeasureString(Strings.Get("menu.shrine.undo")).X + UndoButtonPadding * 2;
-            Rectangle toggle = _affordableToggle.bounds;
+            Rectangle toggle = LeftToggle.bounds;
             return new ClickableComponent(
                 new Rectangle(toggle.X - BandGap - width, bandY + (HeaderBandHeight - TabHeight) / 2, width, TabHeight),
                 "undo-purchase")
@@ -63,7 +63,7 @@ namespace TheLongestYear.UI
                 myID = UndoButtonId,
                 downNeighborID = RowIdBase,
                 leftNeighborID = TabId(0),
-                rightNeighborID = AffordableToggleId,
+                rightNeighborID = LeftToggle.myID,
                 upNeighborID = -1,
             };
         }
@@ -78,11 +78,10 @@ namespace TheLongestYear.UI
                 return;
             bool shown = UndoShown;
             _undoButton.visible = shown;
-            _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabId(0);
+            _affordableToggle.leftNeighborID = YearTwoToggleId;
+            LeftToggle.leftNeighborID = shown ? UndoButtonId : TabId(0);
             _affordableToggle.leftNeighborImmutable = true;
-            if (_yearTwoToggle == null) return;
-            _yearTwoToggle.leftNeighborID = _affordableToggle.leftNeighborID;
-            _yearTwoToggle.leftNeighborImmutable = true;
+            LeftToggle.leftNeighborImmutable = true;
         }
 
         private string UndoHoverText()
@@ -107,7 +106,7 @@ namespace TheLongestYear.UI
             if (onButton && Game1.options.snappyMenus && Game1.options.gamepadControls)
             {
                 // The button is gone: the toggle beside it takes the focus.
-                currentlySnappedComponent = _affordableToggle;
+                currentlySnappedComponent = LeftToggle;
                 snapCursorToCurrentSnappedComponent();
             }
         }
@@ -144,21 +143,18 @@ namespace TheLongestYear.UI
             };
         }
 
-        /// <summary>Year 2's box takes the lower half of the band, and moves the first box to the upper half.</summary>
-        private static ClickableComponent BuildYearTwoToggle(ClickableComponent affordable)
+        /// <summary>Year 2's box, left of the first one and the same size.</summary>
+        private ClickableComponent BuildYearTwoToggle(ClickableComponent affordable)
         {
-            int bandY = affordable.bounds.Center.Y - HeaderBandHeight / 2;
-            int half = HeaderBandHeight / 2;
-            affordable.bounds.Y = bandY;
-            affordable.bounds.Height = half;
-            affordable.downNeighborID = YearTwoToggleId;
-            return new ClickableComponent(new Rectangle(affordable.bounds.X, bandY + half, affordable.bounds.Width, half), "year-two-only")
+            int width = CheckboxSize + ToggleLabelGap + (int)Game1.smallFont.MeasureString(Strings.Get("menu.shrine.year-two-only")).X;
+            Rectangle beside = affordable.bounds;
+            return new ClickableComponent(new Rectangle(beside.X - BandGap - width, beside.Y, width, beside.Height), "year-two-only")
             {
                 myID = YearTwoToggleId,
-                upNeighborID = AffordableToggleId,
                 downNeighborID = RowIdBase,
-                leftNeighborID = AffordableToggleId,   // LinkUndoButton sets it
-                rightNeighborID = -1,
+                leftNeighborID = TabId(0),   // LinkUndoButton sets it
+                rightNeighborID = AffordableToggleId,
+                upNeighborID = -1,
             };
         }
 
@@ -248,8 +244,8 @@ namespace TheLongestYear.UI
         private void DrawHeaderBand(SpriteBatch b)
         {
             if (_affordableToggle == null || _rowSlots.Count == 0) return;
-            Rectangle toggle = _affordableToggle.bounds;
-            DrawToggle(b, toggle, "menu.shrine.affordable-only", _affordableOnly);
+            Rectangle toggle = LeftToggle.bounds;
+            DrawToggle(b, _affordableToggle.bounds, "menu.shrine.affordable-only", _affordableOnly);
             if (_yearTwoToggle != null) DrawToggle(b, _yearTwoToggle.bounds, "menu.shrine.year-two-only", _yearTwoOnly);
 
             IReadOnlyList<string> lines = PinnedBudget.Lines(
@@ -271,13 +267,10 @@ namespace TheLongestYear.UI
                 new Vector2(left, bandTop + Math.Max(0, (HeaderBandHeight - height) / 2f)), Game1.textColor, scale);
         }
 
-        /// <summary>Two boxes in the band are drawn at 3x, so they do not touch.</summary>
-        private void DrawToggle(SpriteBatch b, Rectangle toggle, string labelKey, bool on)
+        private static void DrawToggle(SpriteBatch b, Rectangle toggle, string labelKey, bool on)
         {
-            float scale = _yearTwoToggle == null ? CheckboxScale : CheckboxScale - 1f;
-            float inset = (CheckboxSize - CheckboxUnchecked.Width * scale) / 2f;
-            b.Draw(Game1.mouseCursors, new Vector2(toggle.X + inset, toggle.Y + inset), on ? CheckboxChecked : CheckboxUnchecked,
-                Color.White, 0f, Vector2.Zero, scale, SpriteEffects.None, 0.4f);
+            b.Draw(Game1.mouseCursors, new Vector2(toggle.X, toggle.Y), on ? CheckboxChecked : CheckboxUnchecked,
+                Color.White, 0f, Vector2.Zero, CheckboxScale, SpriteEffects.None, 0.4f);
             string label = Strings.Get(labelKey);
             Utility.drawTextWithShadow(b, label, Game1.smallFont,
                 new Vector2(toggle.X + CheckboxSize + ToggleLabelGap,

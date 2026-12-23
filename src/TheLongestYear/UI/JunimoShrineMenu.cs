@@ -208,6 +208,7 @@ namespace TheLongestYear.UI
                 Game1.mouseCursors, new Rectangle(421, 459, 11, 12), 4f)
             {
                 myID = ScrollUpId,
+                upNeighborID = AffordableToggleId,
                 downNeighborID = ScrollDownId,
                 leftNeighborID = RowIdBase
             };
@@ -222,7 +223,6 @@ namespace TheLongestYear.UI
 
             _affordableToggle = BuildAffordableToggle(listX, listWidth, listY - HeaderBandHeight);
             _yearTwoToggle = _store.State.Year2Started ? BuildYearTwoToggle(_affordableToggle) : null;
-            _scrollUp.upNeighborID = LowestToggle.myID;
             _undoButton = BuildUndoButton(listY - HeaderBandHeight);
 
             this.initializeUpperRightCloseButton();
@@ -368,7 +368,7 @@ namespace TheLongestYear.UI
             {
                 if (slot > 0) currentlySnappedComponent = getComponentWithID(oldID - 1);
                 else if (start > 0) Scroll(-1);
-                else currentlySnappedComponent = LowestToggle;   // the top row goes up to the toggle
+                else currentlySnappedComponent = _affordableToggle;   // the top row goes up to the toggle
             }
         }
 
