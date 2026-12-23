@@ -276,6 +276,20 @@ public sealed partial class RunState
     /// <summary>Year 2: the day (Game1.Date.TotalDays) the island's mermaid was freed. -1 = not this loop.</summary>
     public int MermaidFreedDay { get; set; } = -1;
 
+    /// <summary>Year 2: the seasons whose site was stopped the friendly way. Always in <see cref="StoppedSites"/> too.</summary>
+    public List<Season> FriendlySites { get; set; } = new();
+
+    /// <summary>Year 2: the seasons whose site Morris was met at, so its plan and both ways to stop it are known.</summary>
+    public List<Season> RevealedSites { get; set; } = new();
+
+    /// <summary>Year 2: how far Morris trusts the farmer. Never shown (<see cref="YearTwo.MorrisTrust"/>).</summary>
+    public int MorrisTrust { get; set; }
+    /// <summary>Year 2: the day (Game1.Date.TotalDays) of the last word with Morris.</summary>
+    public int MorrisTalkedDay { get; set; } = -1;
+    /// <summary>Year 2: the week <see cref="MorrisGifts"/> counts.</summary>
+    public int MorrisGiftWeek { get; set; } = -1;
+    public int MorrisGifts { get; set; }
+
     /// <summary>Year 2: Mr. Qi's totem was handed over this loop.</summary>
     public bool QiTotemGiven { get; set; }
 
@@ -681,6 +695,12 @@ public sealed partial class RunState
         PeakMineFloor = 0;
         SkullFloor = 0;
         (StoppedSites ??= new()).Clear();
+        (FriendlySites ??= new()).Clear();
+        (RevealedSites ??= new()).Clear();
+        MorrisTrust = 0;
+        MorrisTalkedDay = -1;
+        MorrisGiftWeek = -1;
+        MorrisGifts = 0;
         MermaidFreedDay = -1;
         QiTotemGiven = false;
         DepositLeft = YearTwo.Sites.DepositNodes;
