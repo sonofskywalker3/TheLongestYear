@@ -277,6 +277,7 @@ namespace TheLongestYear
                 () => (IReadOnlyDictionary<string, string>)_meta.State.WrittenBoardFlavors;
             CartSlotLimitPatch.RunProvider = () => _meta.Run;
             TheLongestYear.Loop.CartYearTwoSlot.ModelProvider = () => _yearSortModel;
+            WeatherScheduleWriterPatch.YearTwoRun = () => _meta.State.Year2Started ? _meta.Run : null;
             CartDaysPatch.RunProvider = () => _meta.Run;
             // The x2 badge on the bundle page reads this week's stored goal lists.
             FavouredSlotBadgePatch.Run = () => _meta.Run;
@@ -396,6 +397,7 @@ namespace TheLongestYear
             ActiveEffectsProvider.DetachBoosts();
             TheLongestYear.Loop.CartSlotLimitPatch.RunProvider = null;
             TheLongestYear.Loop.CartYearTwoSlot.ModelProvider = null;
+            WeatherScheduleWriterPatch.YearTwoRun = null;
             TheLongestYear.Loop.CartDaysPatch.RunProvider = null;
             TheLongestYear.Loop.FavouredSlotBadgePatch.Run = null;
             TheLongestYear.Loop.CartDaysPatch.Settings = null;

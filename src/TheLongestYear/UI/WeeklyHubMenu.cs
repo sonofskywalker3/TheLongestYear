@@ -205,7 +205,7 @@ namespace TheLongestYear.UI
 
             _weatherForecast = _weatherSageSlots > 0
                 ? WeatherForecast.Build(
-                    (int)Game1.uniqueIDForThisGame,
+                    WeatherScheduleWriterPatch.Seed(),
                     (int)Game1.stats.DaysPlayed,
                     Game1.dayOfMonth,
                     (int)Game1.season,

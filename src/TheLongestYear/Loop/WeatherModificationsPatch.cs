@@ -55,11 +55,19 @@ namespace TheLongestYear.Loop
             Monitor?.Log($"Weather: scheduled {scheduled} for {tomorrow.Season} {tomorrow.DayOfMonth}.", LogLevel.Trace);
         }
 
+        /// <summary>What the loop's weather is drawn from. Year 1's rewind gives the farm a new game id; Year 2's
+        /// does not, so there it is the loop's own seed, or every loop would have the same rain.</summary>
+        internal static int Seed()
+            => RunActivation.IsActive && YearTwoRun?.Invoke() is { } run ? run.Seed : unchecked((int)Game1.uniqueIDForThisGame);
+
+        /// <summary>The run while the farm is in Year 2, else null.</summary>
+        internal static System.Func<RunState> YearTwoRun;
+
         /// <summary>The scheduler's pick for a date under the current loop seed, or null.</summary>
         internal static string ScheduledFor(WorldDate date)
         {
             int seasonIndex = (int)date.Season;
-            int uniqueId = unchecked((int)Game1.uniqueIDForThisGame);
+            int uniqueId = Seed();
             // Vanilla 1.6 green rain is seeded on (year, uniqueIDForThisGame) with game RNG the
             // pure scheduler can't replicate; resolve it game-side and let the scheduler reserve
             // the day so the summer storm/rain minimums place around it (khauser13 2026-06-11).

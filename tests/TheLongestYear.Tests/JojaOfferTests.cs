@@ -588,6 +588,15 @@ public class JojaOfferTests
     }
 
     [Fact]
+    public void Year_two_has_no_offer()
+    {
+        var (run, meta) = Fresh();
+        meta.Year2Started = true;
+        Assert.True(JojaOffer.LettersOver(run, meta, winPending: false));
+        Assert.False(JojaOffer.ShouldPlayScene(run, meta, busy: false));
+    }
+
+    [Fact]
     public void A_new_loop_after_a_won_year_keeps_an_earlier_rejection()
     {
         var (run, meta) = Fresh();

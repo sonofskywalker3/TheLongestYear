@@ -165,7 +165,8 @@ namespace TheLongestYear.Integration
                 // handler). A load that replays a pending Continue lands here too. Like the Restart
                 // branch, wait for vanilla's end-of-night hand-off and this morning's DayStarted, so
                 // the day-start flow never runs twice.
-                SeasonTurnKind? kind = SeasonTurn.ForSeasonStart((TheLongestYear.Core.Season)(int)Game1.season);
+                // The scenes speak of year 1's attacks; Year 2 shows the card until it has its own.
+                SeasonTurnKind? kind = rc.IsYearTwo ? null : SeasonTurn.ForSeasonStart((TheLongestYear.Core.Season)(int)Game1.season);
                 SeasonTurnDriver turn = _turnDriver?.Invoke();
                 if (kind != null && turn != null)
                 {

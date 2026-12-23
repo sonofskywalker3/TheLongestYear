@@ -82,11 +82,12 @@ namespace TheLongestYear.Core.Interactables
             int craftSlots = UpgradeCatalog.CraftbookSlotCount(meta.HighestKeptTier("craftbook_", UpgradeCatalog.BookMaxTier));
             // The Herd Book's free slot is no use until its building is kept, so only usable
             // slots count (Jeff, 2026-11-12).
-            int herdSlots = HerdBookRules.UsableSlots(meta);
+            // A Year 2 rewind puts the first morning's animals back, whatever the book says.
+            int herdSlots = meta.Year2Started ? 0 : HerdBookRules.UsableSlots(meta);
             return Tabs(
                 Owns(cookSlots, meta.CookbookRecipes.Count),
                 Owns(craftSlots, meta.CraftbookRecipes.Count),
-                Owns(herdSlots, meta.HerdBook.Count));
+                !meta.Year2Started && Owns(herdSlots, meta.HerdBook.Count));
         }
 
         /// <summary>The tab to open: <paramref name="wanted"/> when shown, else the first tab,

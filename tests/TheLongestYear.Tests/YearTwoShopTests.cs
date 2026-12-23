@@ -20,6 +20,9 @@ public class YearTwoShopTests
     [InlineData("herdbook_1", false)]
     [InlineData("cart_slot_2", false)]
     [InlineData("pierre_year2_seeds", false)]
+    [InlineData("cult_garlic", false)]
+    [InlineData("cult_red_cabbage", false)]
+    [InlineData("cart_whisper_1", false)]
     [InlineData("horse_swift", true)]
     [InlineData("keep_farming_level_1", true)]
     [InlineData("keep_combat_level_10", true)]
@@ -35,7 +38,20 @@ public class YearTwoShopTests
     }
 
     [Theory]
+    [InlineData(BoostId.YearTwoSeeds, false)]
+    [InlineData(BoostId.SneakPeek, false)]
+    [InlineData(BoostId.Haggler, true)]
+    public void YearTwoLeavesOutTheBoostsThatGiveWhatItHasAnyway(BoostId id, bool sold)
+    {
+        BoostPurchase.Result In(bool yearTwo) => BoostPurchase.StateOf(
+            new MetaState { Year2Started = yearTwo, JunimoPoints = 1000 }, new RunState(), id, BoostContext.Simple(6));
+        Assert.Equal(BoostPurchase.Result.Success, In(false));
+        Assert.Equal(sold ? BoostPurchase.Result.Success : BoostPurchase.Result.NotAvailable, In(true));
+    }
+
+    [Theory]
     [InlineData(UpgradeCategory.Gifts)]
+    [InlineData(UpgradeCategory.Wards)]
     [InlineData(UpgradeCategory.AfterWin)]
     public void YearTwoHasNoRowsFromTheseTabs(UpgradeCategory category)
     {

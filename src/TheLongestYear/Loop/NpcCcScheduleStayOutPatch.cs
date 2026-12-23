@@ -39,6 +39,8 @@ namespace TheLongestYear.Loop
         {
             if (!Core.RunActivation.IsActive)
                 return; // dormant on non-TLY saves — leave vanilla scheduling untouched.
+            if (Game1.MasterPlayer?.hasCompletedCommunityCenter() == true && Game1.year > 1)
+                return; // Year 2: it is finished, and they visit it as they do in the game.
             if (locationName == "CommunityCenter")
                 __result = true; // always cancel CC schedule entries → villagers stay out.
         }

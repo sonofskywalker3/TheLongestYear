@@ -104,6 +104,7 @@ public class BanishTests
         Assert.False(BanishRules.IsOfferable(new MetaState { ChosenBundleSource = BundleSourceNames.Normal }));
         Assert.False(BanishRules.IsOfferable(new MetaState { ChosenBundleSource = BundleSourceNames.Remixed }));
         Assert.False(BanishRules.IsOfferable(new MetaState { HoldChoiceMadeForReset = true, ConsecutiveHolds = 1 }));
+        Assert.False(BanishRules.IsOfferable(new MetaState { BundleSource = BundleSourceNames.Engine, Year2Started = true }));
         // A reshuffle answer still builds a new board.
         Assert.True(BanishRules.IsOfferable(new MetaState { HoldChoiceMadeForReset = true, ConsecutiveHolds = 0 }));
     }

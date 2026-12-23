@@ -886,9 +886,10 @@ namespace TheLongestYear
             bool kitchen = _meta.State.HasUpgrade("keep_kitchen");
             string key = TheLongestYear.Core.Lexicon.AvailabilityAnswers.Key(step, kitchen);
             var timer = System.Diagnostics.Stopwatch.StartNew();
-            string inputs = AvailabilityInputsHash();
-            long hashMs = timer.ElapsedMilliseconds;
             string storedInputs = _lexicon?.StoredInputs(key) ?? "none";
+            // Year 2 asks for nothing, and what the island opens changes the inputs: the stored answers do.
+            string inputs = _meta.State.Year2Started && _lexicon?.StoredInputs(key) is { } shipped ? shipped : AvailabilityInputsHash();
+            long hashMs = timer.ElapsedMilliseconds;
             TheLongestYear.Core.Lexicon.AvailabilityAnswers stored = inputs == null ? null : _lexicon?.AvailabilityFor(key, inputs);
             TheLongestYear.Core.Lexicon.AvailabilityAnswers own = stored;
             if (stored != null)

@@ -174,7 +174,7 @@ namespace TheLongestYear.UI
             foreach (BoostDuration d in new[] { BoostDuration.Instant, BoostDuration.Week, BoostDuration.Season, BoostDuration.Loop })
             {
                 _rows.Add(Header(GroupHeader(d)));
-                foreach (BoostDefinition boost in BoostCatalog.All.Where(b => b.Duration == d && b.RingId == null))
+                foreach (BoostDefinition boost in BoostCatalog.All.Where(b => b.Duration == d && b.RingId == null && TheLongestYear.Core.YearTwo.YearTwoShop.Sells(b.Id, _state)))
                 {
                     _rows.Add(new Row { Kind = RowKind.Boost, Boost = boost, Tooltip = Strings.Get(boost.DescKey) });
                     if (boost.Id == BoostId.CrashCourse)

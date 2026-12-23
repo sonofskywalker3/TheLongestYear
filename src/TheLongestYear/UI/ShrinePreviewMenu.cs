@@ -208,7 +208,7 @@ namespace TheLongestYear.UI
             tabs.Clear();
             tabs.Add(ShrineTab.Active);
             tabs.Add(ShrineTab.Boosts);
-            if (_focus != null)
+            if (_focus != null && !_state.Year2Started)
                 tabs.Add(ShrineTab.Focus);
             tabs.Add(ShrineTab.Plan);
             if (_showDonate)

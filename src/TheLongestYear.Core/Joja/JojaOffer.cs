@@ -37,9 +37,10 @@ public static class JojaOffer
     /// <summary>This loop's year is won, and Morris's offer is over until the next loop (Jeff,
     /// 2026-10-22): from the win night (the ending armed for the morning) through Keep playing
     /// (VictoryAcknowledged, cleared by the next loop). No letters, no scene, no TLY refusal at the
-    /// till, no bad ending. EndingSeen is per save, so it says nothing about this year.</summary>
+    /// till, no bad ending. EndingSeen is per save, so it says nothing about this year.
+    /// Year 2 has no offer at all: its town has no JojaMart.</summary>
     public static bool YearWon(RunState run, MetaState meta)
-        => meta.VictoryAcknowledged || run.EndingArmed;
+        => meta.VictoryAcknowledged || run.EndingArmed || meta.Year2Started;
 
     /// <summary>No more Morris letters this year, and any unread one comes out of the mailbox.
     /// <paramref name="winPending"/> is a repeat win's choice owed this morning: a save that has

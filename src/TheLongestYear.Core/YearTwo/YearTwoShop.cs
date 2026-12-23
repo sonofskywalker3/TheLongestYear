@@ -17,13 +17,15 @@ public static class YearTwoShop
     private static readonly string[] YearOnePrefixes =
         { "keep_", "start_", "starter_gold_", "backpack_", UpgradeCatalog.HerdBookPrefix,
           // The cart shows everything it has in year 2.
-          "cart_slot_" };
+          "cart_slot_",
+          // It marks what the bundles need, and they are finished.
+          "cart_whisper_" };
 
     private static readonly HashSet<string> YearOneRows = new(StringComparer.Ordinal)
     {
         AnimalPowers.KeepHorse, AnimalPowers.HorseFlute,
         // Its seeds are on Pierre's shelf in year 2 anyway.
-        "pierre_year2_seeds",
+        "pierre_year2_seeds", "cult_garlic", "cult_red_cabbage",
     };
 
     /// <summary>False for a row this farm's shop leaves out. Outside Year 2 only its own rows are.</summary>
@@ -32,10 +34,15 @@ public static class YearTwoShop
         if (WayKeeps.Is(row.Id)) return WayKeeps.Sells(row.Id, state);
         if (Descent.IsKeep(row.Id) || YearTwoPowers.Is(row.Id)) return state.Year2Started;
         if (!state.Year2Started) return true;
-        if (row.Category is UpgradeCategory.Gifts or UpgradeCategory.AfterWin) return false;
+        if (row.Category is UpgradeCategory.Gifts or UpgradeCategory.AfterWin or UpgradeCategory.Wards) return false;
         if (row.Id.StartsWith(HeartKeeps.IdPrefix, StringComparison.Ordinal) || StartsWithAny(row.Id, SkillKeepPrefixes)) return true;
         return !StartsWithAny(row.Id, YearOnePrefixes) && !YearOneRows.Contains(row.Id);
     }
+
+    /// <summary>False for a boost Year 2 leaves out: the seeds are at Pierre's, and next year's recipes
+    /// are the ones the television is showing.</summary>
+    public static bool Sells(BoostId boost, MetaState state)
+        => !state.Year2Started || boost is not (BoostId.YearTwoSeeds or BoostId.SneakPeek);
 
     /// <summary>Whether the row this one follows is bought. A row Year 2 does not sell is not asked for:
     /// Swift Horse follows Keep Horse, and could never be bought.</summary>

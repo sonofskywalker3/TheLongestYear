@@ -15,7 +15,7 @@ namespace TheLongestYear.UI
             => NarrationText.Sentences(
                 Strings.Get("menu.shrine-preview.title"),
                 BankedLine(),
-                Strings.Get("menu.shrine-preview.planning-note"),
+                PlanningNote(),
                 Strings.Get("narrate.preview.help"));
 
         /// <summary>The spoken text itself: a tab change, a purchase, a pin, a scroll or an opened

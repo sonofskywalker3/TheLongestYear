@@ -121,7 +121,7 @@ public static class BoostPurchase
         BoostDefinition def = BoostCatalog.Get(id);
         // A ring power is sold only once its ring was owned in an earlier loop.
         if (def.RingId != null && !RingPowers.IsUnlocked(meta, def.RingId)) return Result.NotAvailable;
-        if (!Available(run, id, ctx)) return Result.NotAvailable;
+        if (!YearTwo.YearTwoShop.Sells(id, meta) || !Available(run, id, ctx)) return Result.NotAvailable;
         if (Collides(run, def, ctx.DayOfYear)) return Result.AlreadyActive;
         if (meta.JunimoPoints < BoostPricing.CostOf(def, run, ctx)) return Result.NotEnoughJp;
         return Result.Success;

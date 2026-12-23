@@ -83,6 +83,7 @@ public static class BanishRules
     /// tonight is not rebuilt, so there is nothing to keep anything off.</summary>
     public static bool IsOfferable(MetaState state)
     {
+        if (state.Year2Started) return false;   // no board is built in Year 2
         string source = BundleSourceNames.ForSave(state.ChosenBundleSource, state.BundleSource, state.VanillaBundleType);
         if (source != BundleSourceNames.Engine) return false;
         return !IsHoldingTonight(state);

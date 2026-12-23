@@ -18,6 +18,11 @@ namespace TheLongestYear.UI
     {
         // ------------------------------------------------------------------ draw
 
+        private string PlanningNote()
+            => _state.Year2Started
+                ? Strings.Get("menu.shrine-preview.planning-note-year-two")
+                : Strings.Get("menu.shrine-preview.planning-note");
+
         public override void draw(SpriteBatch b)
         {
             b.Draw(Game1.fadeToBlackRect, new Rectangle(0, 0, Game1.uiViewport.Width, Game1.uiViewport.Height),
@@ -33,7 +38,7 @@ namespace TheLongestYear.UI
 
             // Keeps are bought at the loop boundary; this board sells boosts only. Say so on the
             // JP line so nobody tries to buy a keep from the Plan tab (several testers did).
-            string planningNote = Strings.Get("menu.shrine-preview.planning-note");
+            string planningNote = PlanningNote();
             Vector2 noteSize = Game1.smallFont.MeasureString(planningNote);
             string bankedLine = Strings.Get("menu.shrine-preview.banked", new Dictionary<string, string> { ["jp"] = _state.JunimoPoints.ToString() });
             float bankedRight = xPositionOnScreen + 40 + Game1.smallFont.MeasureString(bankedLine).X + 32;

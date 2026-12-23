@@ -59,6 +59,9 @@ public class OneBookTests
         var waiting = new MetaState();
         waiting.HerdBook.Add(new HerdEntry(0, 1, "White Chicken", "Clucky", null, 400, 200, 10, 12, false, true));
         Assert.Contains(HerdBook, OneBook.TabsFor(waiting));
+        Assert.DoesNotContain(HerdBook, OneBook.TabsFor(new MetaState { OwnedUpgrades = { "keep_coop" }, Year2Started = true }));
+        waiting.Year2Started = true;
+        Assert.DoesNotContain(HerdBook, OneBook.TabsFor(waiting));
     }
 
     [Fact]
