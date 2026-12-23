@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using StardewModdingAPI;
@@ -202,6 +203,29 @@ namespace TheLongestYear
             string picked = args.Length > 0 ? $"pick {args[0]}: {_runController.PickTeammate(args[0])}, " : "";
             this.Monitor.Log($"tly_team: {picked}team [{string.Join(", ", _meta.Run.Team)}], pick due {Core.YearTwo.Team.PickDue(_meta.Run)}, " +
                 $"hit day {Core.YearTwo.Team.HitDay(_meta.Run.Seed, _meta.Run.Season)}, hits [{string.Join(", ", _meta.Run.TeamHits)}].", LogLevel.Info);
+        }
+
+        private void CmdWalnut(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive || !_meta.State.Year2Started)
+            { this.Monitor.Log("tly_walnut: load a farm in Year 2 first.", LogLevel.Warn); return; }
+            const int walnutBush = 4;
+            GameLocation here = Game1.currentLocation;
+            var left = here.largeTerrainFeatures.OfType<StardewValley.TerrainFeatures.Bush>()
+                .Where(b => b.size.Value == walnutBush && b.tileSheetOffset.Value == 1).ToList();
+            if (args.Length > 1 && args[0] == "shake" && int.TryParse(args[1], out int count))
+                foreach (var bush in left.Take(count).ToList())
+                {
+                    bush.shake(bush.Tile, doEvenIfStillShaking: true);
+                    int dropped = here.debris.RemoveWhere(d => (d.item?.QualifiedItemId ?? d.itemId.Value) == "(O)73");
+                    if (dropped > 0) Game1.player.foundWalnut(dropped);
+                    left.Remove(bush);
+                }
+            Core.YearTwo.WalnutLog.Look(_meta.Run, Integration.WalnutsGone.Now());
+            static string Of(IEnumerable<Core.YearTwo.WalnutFind> finds) => string.Join(", ", finds.Select(f => $"{f.Source} {f.Count}"));
+            this.Monitor.Log($"tly_walnut: {here.Name}, {left.Count} bushes left; {Game1.netWorldState.Value.GoldenWalnuts} in hand, " +
+                $"{Game1.netWorldState.Value.GoldenWalnutsFound} found; this loop [{Of(_meta.Run.WalnutsFoundInOrder)}]; " +
+                $"taken for good [{Of(_meta.State.WalnutsTaken)}].", LogLevel.Info);
         }
 
         private void CmdParrot(string command, string[] args)
