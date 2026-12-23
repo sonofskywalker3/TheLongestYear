@@ -1,7 +1,35 @@
 {
   "UniqueId": "Cornucopia.MoreCrops+FlashShifter.StardewValleyExpandedCP",
   "CheckedVersion": "",
-  "Notes": "Content that exists only with Cornucopia More Crops 1.7.0 and Stardew Valley Expanded 1.15.11 both installed. Added: Cornucopia's daily trigger actions spawn its Peppercorn (Spring and Summer), Raspberry (Summer) and Juniper Berries (Winter, Extended Crops Pack) groups on SVE maps when {{HasMod |contains=FlashShifter.StardewValleyExpandedCP}} holds, and one line of its Ube Seeds and Sugarcane triggers each names an SVE map ([CP] Cornucopia More Crops/data/forage.json: _Peppercorn_SVE at line 339, _Raspberry_SVE at 393, _JuniperBerries_SVE at 451, lines 310 and 544). | Each is a daily RANDOM roll per map (10% to 30%), so every route is Chance, as the Cornucopia layer writes the same groups on vanilla maps; a luck route moves no week, and no week ruling changes. The routes on Custom_ForestWest, Custom_AdventurerSummit and Custom_BlueMoonVineyard (each week 1 in the SVE layer) are written; Raspberry in Custom_Garden (an SVE YearTwoMaps map) and Sugarcane at Custom_FableReef (GingerIsland) are not year 1 and are left out, as the Cornucopia layer leaves its island rows out. | Removed (never optional, and read from the game data by the build, so it needs no hand route): with its SVE Compat Patch option on (default true), data/compat.json takes the cornucopia_shop_pierre tag off the Cucumber, Butternut Squash and Sweet Potato seeds and the Pear, Persimmon and Nectarine saplings and bans them and their crops from the Traveling Cart, so SVE's own versions are the ones sold; the Cucumber, Pear, Butternut Squash, Sweet Potato, Persimmon and Nectarine are also left out of the shipping collection. The Date Palm seed tiles in the Desert move to SVE's Desert layout (data/mapedits.json); the trees still stand from day 1. | Stardew Valley Expanded's own files never name Cornucopia.",
+  "Notes": "Content that exists only with Cornucopia More Crops 1.7.0 and Stardew Valley Expanded 1.15.11 both installed. Added: Cornucopia's daily trigger actions spawn its Peppercorn (Spring and Summer), Raspberry (Summer) and Juniper Berries (Winter, Extended Crops Pack) groups on SVE maps when {{HasMod |contains=FlashShifter.StardewValleyExpandedCP}} holds, and one line of its Ube Seeds and Sugarcane triggers each names an SVE map ([CP] Cornucopia More Crops/data/forage.json: _Peppercorn_SVE at line 339, _Raspberry_SVE at 393, _JuniperBerries_SVE at 451, lines 310 and 544). | Each is a daily RANDOM roll per map (10% to 30%), so every route is Chance, as the Cornucopia layer writes the same groups on vanilla maps; a luck route moves no week, and no week ruling changes. The routes on Custom_ForestWest, Custom_AdventurerSummit and Custom_BlueMoonVineyard (each week 1 in the SVE layer) are written; Raspberry in Custom_Garden (an SVE YearTwoMaps map) and Sugarcane at Custom_FableReef (GingerIsland) are not year 1 and are left out, as the Cornucopia layer leaves its island rows out. | Removed (never optional, and read from the game data by the build, so it needs no hand route): with its SVE Compat Patch option on (default true), data/compat.json takes the cornucopia_shop_pierre tag off the Cucumber, Butternut Squash and Sweet Potato seeds and the Pear, Persimmon and Nectarine saplings and bans them and their crops from the Traveling Cart, so SVE's own versions are the ones sold; the Cucumber, Pear, Butternut Squash, Sweet Potato, Persimmon and Nectarine are also left out of the shipping collection. The Date Palm seed tiles in the Desert move to SVE's Desert layout (data/mapedits.json); the trees still stand from day 1. | Those twelve items (six crops and fruits, their seeds and saplings) are in NotYearOne and NeverSell: with nothing selling the seeds nobody can grow them, while the week rules, which keep the season arithmetic for a seed no shop sells, went on dating the crops and boards asked for them. SVE's own versions are asked for instead. With the option off they are only never asked. | Stardew Valley Expanded's own files never name Cornucopia.",
+  "NotYearOne": [
+    "(O)Cornucopia_Cucumber",
+    "(O)Cornucopia_CucumberSeeds",
+    "(O)Cornucopia_ButternutSquash",
+    "(O)Cornucopia_ButternutSquashSeeds",
+    "(O)Cornucopia_SweetPotato",
+    "(O)Cornucopia_SweetPotatoSeeds",
+    "(O)Cornucopia_Pear",
+    "(O)Cornucopia_PearSapling",
+    "(O)Cornucopia_Persimmon",
+    "(O)Cornucopia_PersimmonSapling",
+    "(O)Cornucopia_Nectarine",
+    "(O)Cornucopia_NectarineSapling"
+  ],
+  "YearRulings": {
+    "(O)Cornucopia_Cucumber": "NeverSell",
+    "(O)Cornucopia_CucumberSeeds": "NeverSell",
+    "(O)Cornucopia_ButternutSquash": "NeverSell",
+    "(O)Cornucopia_ButternutSquashSeeds": "NeverSell",
+    "(O)Cornucopia_SweetPotato": "NeverSell",
+    "(O)Cornucopia_SweetPotatoSeeds": "NeverSell",
+    "(O)Cornucopia_Pear": "NeverSell",
+    "(O)Cornucopia_PearSapling": "NeverSell",
+    "(O)Cornucopia_Persimmon": "NeverSell",
+    "(O)Cornucopia_PersimmonSapling": "NeverSell",
+    "(O)Cornucopia_Nectarine": "NeverSell",
+    "(O)Cornucopia_NectarineSapling": "NeverSell"
+  },
   "ExtraSources": {
     "(O)Cornucopia_Peppercorn": [
       {

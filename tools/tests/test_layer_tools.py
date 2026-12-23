@@ -136,3 +136,19 @@ def test_restore_farm_waits_for_a_save_the_game_still_holds(monkeypatch: pytest.
     monkeypatch.setattr(lb.time, "monotonic", lambda: 0.0)
     lb.restore_farm(fresh, "f_1")
     assert sorted(p.name for p in (saves / "f_1").iterdir()) == ["new.txt"]
+
+
+def test_an_item_dated_without_a_route_is_found():
+    import routeless
+
+    vanilla = {"base": {"Obtain": {}, "Availability": {}}}
+
+    def layer(routes, dated, gone=()):
+        table = {"EffortDerived": {i: {"EarliestWeek": w} for i, w in dated.items()}}
+        return {"Deltas": {"base": {"Obtain": routes, "Availability": {"Normal": table}}}, "Removals": {"base": {"Obtain": list(gone)}}}
+
+    answers = {"A": layer({"x": [1], "y": [1], "z": [1]}, {"x": 3, "y": None, "z": 3}), "B": layer({}, {"x": 3, "z": 3}),
+               "A+B": layer({"x": []}, {"x": 3, "y": 3}, gone=["y", "z"])}
+    assert routeless.dated_without_route(("A",), answers, vanilla) == set()
+    # x lost its route, y had it removed; z has no route either, but the pair's own table no longer dates it.
+    assert routeless.dated_without_route(routeless.layer_names("A+B"), answers, vanilla) == {"x", "y"}

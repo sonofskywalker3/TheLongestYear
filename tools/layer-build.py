@@ -57,6 +57,7 @@ import json5
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import layer_combinations  # noqa: E402
 import layer_pair  # noqa: E402  (a sibling file; the path line above finds it however this file is loaded)
+import routeless  # noqa: E402
 
 GAME_DIR = Path(os.environ.get("TLY_GAME_DIR", r"C:\Program Files (x86)\Steam\steamapps\common\Stardew Valley"))
 MODS_DIR = GAME_DIR / "Mods"
@@ -733,6 +734,9 @@ def main() -> int:
     except LayerBuildError as error:
         log.error("%s", error)
         return 1
+    for items in routeless.scan(report.unique_id).values():
+        report.ask("The answers date these with no route to them, so a board could ask for what nobody can have: "
+                   f"{', '.join(items)}. Give each a route, or list it in NotYearOne (tools/routeless.py says why this happens).")
     log.info("Report: %s (%d question(s)).", write_report(report), len(report.questions))
     return 0
 
