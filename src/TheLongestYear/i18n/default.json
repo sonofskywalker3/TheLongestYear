@@ -101,6 +101,8 @@
     "dialog.ending.keep-playing": "Keep playing this year",
     "dialog.ending.keep-1": "You've done well so far, but the work isn't over. Prepare yourself for what's next.",
     "dialog.year2wall.prompt": "The loop is broken, but the Junimos are not ready for what comes next.\nYear 2 is coming in a future update.\nFor now, the Junimos can begin another loop.",
+    "dialog.year3wall.prompt": "You finished Year 2. This farm is kept safe, and Year 3 will begin from it.\nYear 3 is coming in a future update.\nFor now, the Junimos can begin another loop of Year 2.",
+    "dialog.year3wall.prompt-not-kept": "You finished Year 2, but this farm could not be copied for Year 3. If you loop again, your next win will be copied instead.\nYear 3 is coming in a future update.\nFor now, the Junimos can begin another loop of Year 2.",
     "dialog.year2wall.loop": "Loop again",
     "dialog.hold.prompt": "We can use some of our power to hold the gifts of the year once more, or release them and let fate decide.",
     "dialog.hold.keep-free": "Keep current bundles (free)",

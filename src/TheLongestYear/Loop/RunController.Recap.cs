@@ -26,7 +26,7 @@ namespace TheLongestYear.Loop
             {
                 // The shrine reconciles Vault payments when it opens; the recap comes first now.
                 VaultPaymentSync.Reconcile(Run);
-                IReadOnlyList<BundleProgress> board = OutgoingLoopReader.ReadBoard(Run);
+                IReadOnlyList<BundleProgress> board = IsYearTwo ? System.Array.Empty<BundleProgress>() : OutgoingLoopReader.ReadBoard(Run);
                 RarityThresholds thresholds = _config.RarityThresholds;
                 IReadOnlyList<KeepSuggestion> suggestions = KeepSuggestions.For(
                     board, held, _store.State, OutgoingLoopReader.KindOf,

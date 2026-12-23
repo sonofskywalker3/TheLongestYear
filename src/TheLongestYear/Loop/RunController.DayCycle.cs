@@ -53,6 +53,12 @@ namespace TheLongestYear.Loop
                 return;
             }
 
+            if (_store.State.Year2Won)
+            {
+                _yearThreeNoticePending = true;
+                return;
+            }
+
             // Year One Ending (spec 2026-09-06 section 5): Spring 1 of year 2 on a keep-playing
             // save shows the wall until the Year 2 update sets Year2Started. Checked before the
             // repeat-win shortcut below since a wall save has no pending choice to consume.
@@ -78,14 +84,17 @@ namespace TheLongestYear.Loop
 
         private bool _yearTwoTurnPending;
 
+        /// <summary>Nothing is playing or open, so a menu that opens now is seen.</summary>
+        private static bool ScreenIsClear
+            => Context.IsWorldReady && Game1.currentLocation != null && !Game1.newDay && !Game1.eventUp && Game1.farmEvent == null
+               && Game1.locationRequest == null && !Game1.showingEndOfNightStuff && Game1.activeClickableMenu == null;
+
         /// <summary>Polled every tick (from <see cref="TickShrineWatchdog"/>): the year 1 JP shop one last
         /// time, then Year 2. It waits for a clear screen, because a shop that cannot open (a wedding or
         /// another mod's scene on waking) would cost the player every point unspent.</summary>
         private void TickYearTwoTurn()
         {
-            if (!_yearTwoTurnPending || Game1.newDay || Game1.eventUp || Game1.farmEvent != null
-                || Game1.locationRequest != null || Game1.showingEndOfNightStuff || Game1.activeClickableMenu != null)
-                return;
+            if (!_yearTwoTurnPending || !ScreenIsClear) return;
             _yearTwoTurnPending = false;
             if (!YearTwoRewind.KeepStart()) return;
             _monitor.Log($"Year 2: last JP shop of year 1 ({_store.State.JunimoPoints} JP).", LogLevel.Info);
@@ -314,6 +323,7 @@ namespace TheLongestYear.Loop
 
                 case RunAction.Win:
                     // Winter 28 with a complete board: the same win night as any other date (below).
+                    if (yearTwo) WinYearTwo();
                     break;
             }
 

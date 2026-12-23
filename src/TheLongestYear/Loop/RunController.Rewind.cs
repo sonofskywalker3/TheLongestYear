@@ -31,6 +31,7 @@ namespace TheLongestYear.Loop
             TickRestartDeclined();
             TickVoluntaryRestart();
             TickYearTwoTurn();
+            TickYearThreeNotice();
             YearTwoRewind.TickArrival(YearTwoArrive, YearTwoMorning);
             if (_holdReaskPending && Game1.activeClickableMenu == null)
             {

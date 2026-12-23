@@ -128,8 +128,12 @@ namespace TheLongestYear.UI
             Add(LoopRecapText.JpLine(_summary), Game1.dialogueFont, 0, 0);
             if (sources)
                 Add(LoopRecapText.SourcesLine(_summary), Game1.smallFont, Indent, LineGap);
-            Add(LoopRecapText.BundlesLine(_summary), Game1.dialogueFont, 0, SectionGap);
-            Add(LoopRecapText.DonationsLine(_summary), Game1.dialogueFont, 0, LineGap);
+            // Year 2 has no board.
+            if (_summary.BundlesTotal > 0)
+            {
+                Add(LoopRecapText.BundlesLine(_summary), Game1.dialogueFont, 0, SectionGap);
+                Add(LoopRecapText.DonationsLine(_summary), Game1.dialogueFont, 0, LineGap);
+            }
             if (LoopRecapText.DarknessLine(_summary) is string darkness)
                 Add(darkness, Game1.dialogueFont, 0, SectionGap);
             if (_summary.Suggestions.Count > 0)

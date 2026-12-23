@@ -125,6 +125,24 @@ namespace TheLongestYear
                 case "bomb" when here.objects.Pairs.Where(p => p.Value.modData.ContainsKey("TheLongestYear/JojaDeposit")).Select(p => (Vector2?)p.Key).FirstOrDefault() is { } node:
                     here.explode(node + Vector2.One, 7, Game1.player);
                     break;
+                case "win":
+                    // Everything Winter's gate asks, held: the night itself is judged as usual.
+                    const int allHearts = 2500, topSkill = 15000, deepFloor = 1000;
+                    foreach (Core.VillagerInfo v in Integration.GrandpaShrineReadout.Town())
+                    {
+                        if (!Game1.player.friendshipData.ContainsKey(v.Name)) Game1.player.friendshipData.Add(v.Name, new Friendship());
+                        Game1.player.friendshipData[v.Name].Points = allHearts;
+                    }
+                    for (int skill = 0; skill < 5; skill++) Game1.player.gainExperience(skill, topSkill);
+                    for (Core.Season s = Core.Season.Spring; s <= Core.Season.Winter; s++)
+                        if (!_meta.Run.StoppedSites.Contains(s)) _meta.Run.StoppedSites.Add(s);
+                    Game1.season = StardewValley.Season.Winter;
+                    Game1.dayOfMonth = 28;
+                    _meta.Run.Season = Core.Season.Winter;
+                    _meta.Run.DayOfMonth = 28;
+                    _meta.Run.SkullFloor = deepFloor;
+                    foreach (string name in new[] { "Emily", "Leah", "Linus", "Willy" }) Core.YearTwo.Team.Pick(_meta.Run, name);
+                    break;
                 case "puzzles":
                     foreach (string key in new[] { "IslandShrinePuzzle", "IslandWestCavePuzzle", "BananaShrine" }) Game1.player.team.MarkCollectedNut(key);
                     break;

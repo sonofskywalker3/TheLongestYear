@@ -307,6 +307,12 @@ public sealed class MetaState
     /// <summary>Year 2: the ways in the farm already had on its first morning (<see cref="YearTwo.WayKeeps"/>).</summary>
     public List<string> WaysAtStart { get; set; } = new();
 
+    /// <summary>Year 2 was won last night, or the farm waits at the notice that Year 3 is coming.</summary>
+    public bool Year2Won { get; set; }
+
+    /// <summary>The copy of the won Year 2 that Year 3 will begin from. Empty until there is one.</summary>
+    public string YearTwoClearSaveName { get; set; } = "";
+
     /// <summary>Year 2: walnut puzzles solved in any loop, by the game's names for their walnuts.</summary>
     public List<string> PuzzlesSolved { get; set; } = new();
 
