@@ -237,6 +237,9 @@ namespace TheLongestYear
             foreach (var perch in island.parrotUpgradePerches)
             {
                 string name = perch.upgradeName.Value;
+                if (args.Length > 1 && args[1] == "supply" && args[0] == name && Core.YearTwo.ParrotJobs.IsHired(_meta.Run, name))
+                    foreach (var supply in Core.YearTwo.ParrotJobs.Open(_meta.Run, name))   // what it still takes, into the backpack
+                        Game1.player.addItemToInventoryBool(ItemRegistry.Create(supply.ItemId, supply.Count));
                 bool acted = args.Length > 0 && args[0] == name
                     && perch.CheckAction(new xTile.Dimensions.Location(perch.tilePosition.X, perch.tilePosition.Y), Game1.player);
                 string given = _meta.Run.ParrotSupplies.TryGetValue(name, out var had) ? string.Join(", ", had.Select(g => $"{g.Value} {g.Key}")) : "not hired";

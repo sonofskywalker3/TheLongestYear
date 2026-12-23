@@ -124,6 +124,8 @@
     "year2.job.at.west": "Island West",
     "year2.job.at.volcano": "Volcano",
     "year2.parrot.needs": "The parrot took the job. It still wants {{count}} of these: {{list}}.",
+    "year2.parrot.pick": "The parrot still wants {{count}} of these.",
+    "year2.parrot.pick-short": "The parrot still wants {{count}} supplies. You don't have enough of these yet: {{list}}.",
     "year2.parrot.give": "Give {{item}}",
     "year2.parrot.not-now": "Not now",
     "year2.not-kept": "Year 2 could not be saved. Free some disk space, then load this farm again.",

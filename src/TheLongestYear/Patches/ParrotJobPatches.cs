@@ -90,13 +90,20 @@ namespace TheLongestYear.Patches
             string job = perch.upgradeName.Value;
             perch.squawkTime = perch.shakeTime = perch.costShakeTime = 0.5f;
             Game1.playSound("parrot_squawk");
-            string text = Strings.Get("year2.parrot.needs", new Dictionary<string, string> { ["count"] = ParrotJobs.Left(run, job).ToString(), ["list"] = string.Join(", ", ParrotJobs.Open(run, job).Select(Name)) });
+            string left = ParrotJobs.Left(run, job).ToString();
             IReadOnlyList<ParrotSupply> offer = Carried(run, job);
             if (offer.Count == 0)
             {
-                Game1.drawObjectDialogue(text);
+                Game1.drawObjectDialogue(Strings.Get("year2.parrot.needs", new Dictionary<string, string> { ["count"] = left, ["list"] = string.Join(", ", ParrotJobs.Open(run, job).Select(Name)) }));
                 return;
             }
+            // Up to seven supplies are buttons here, and the box is then as tall as a small window. So the
+            // question names only what is not a button, and the walnut counter does not cover it.
+            Game1.specialCurrencyDisplay?.HideCurrency("walnuts", true);
+            List<ParrotSupply> missing = ParrotJobs.Open(run, job).Except(offer).ToList();
+            string text = missing.Count == 0
+                ? Strings.Get("year2.parrot.pick", new Dictionary<string, string> { ["count"] = left })
+                : Strings.Get("year2.parrot.pick-short", new Dictionary<string, string> { ["count"] = left, ["list"] = string.Join(", ", missing.Select(Name)) });
             GameLocation where = perch.locationRef.Value;
             where.createQuestionDialogue(text,
                 offer.Select(s => new Response(s.ItemId, Strings.Get("year2.parrot.give", new Dictionary<string, string> { ["item"] = Name(s) })))
