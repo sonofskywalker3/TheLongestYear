@@ -91,5 +91,5 @@ public class MorrisTrustTests
     [Fact]
     public void EachSetupIsARealParrotJob()
         => Assert.All(new[] { Season.Spring, Season.Summer, Season.Fall, Season.Winter }.SelectMany(MorrisTrust.Setup),
-            job => Assert.Contains(job, ParrotJobs.Supplies.Keys));
+            job => Assert.Contains(job, ParrotJobs.All.Keys));
 }

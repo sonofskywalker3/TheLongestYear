@@ -16,16 +16,16 @@ namespace TheLongestYear.UI
     /// </summary>
     internal sealed partial class SeasonGoalsMenu
     {
-        private const int JobIconStride = 200, JobCountGap = 8;
+        private const int JobIconStride = 140, JobCountGap = 8;
         private static readonly Color StillNeeded = new(160, 34, 34);
 
         private bool IsJobLog => _meta?.Year2Started == true;
 
         private void BuildJobEntries()
             => _entries.AddRange(ParrotKeeps.All.Select(k => k.Job)
-                .Where(job => ParrotJobs.IsHired(_run, job) && ParrotJobs.Missing(_run, job).Count > 0)
-                .Select(job => BundleEntry.ForJob(job, JobName(job), JobPlace(job), ParrotJobs.Supplies[job],
-                    ParrotJobs.Missing(_run, job).ToDictionary(s => s.ItemId, s => s.Count))));
+                .Where(job => ParrotJobs.IsHired(_run, job) && !ParrotJobs.IsFilled(_run, job))
+                .Select(job => BundleEntry.ForJob(job, JobName(job), JobPlace(job), ParrotJobs.All[job],
+                    ParrotJobs.Given(_run, job))));
 
         private static int IconStride(BundleEntry e) => e.Job != null ? JobIconStride : IngredientIconSize + IngredientIconGap;
 
@@ -57,16 +57,16 @@ namespace TheLongestYear.UI
         private static string JobBadge(BundleEntry e)
             => Strings.Get("year2.job.brought", new Dictionary<string, string> { ["have"] = e.Have.ToString(), ["need"] = e.Need.ToString() });
 
-        private static string JobCount(BundleEntry e, int k)
-            => $"{e.Supplies[k].Count - e.Lacking(k)}/{e.Supplies[k].Count}";
+        private bool IsGiven(BundleEntry e, int k) => ParrotJobs.IsGiven(_run, e.Job, e.Supplies[k]);
 
         private string JobItemText(BundleEntry e, int k)
-            => $"{ItemRegistry.GetDataOrErrorItem(e.MissingItems[k]).DisplayName} {JobCount(e, k)}"
+            => $"{ItemRegistry.GetDataOrErrorItem(e.MissingItems[k]).DisplayName} x{e.Supplies[k].Count}"
+                + (IsGiven(e, k) ? "\n" + Strings.Get("year2.job.given") : "")
                 + (IsJobGoal(e, k) ? "\n" + Strings.Get("menu.goals.week-goal") : "");
 
         /// <summary>One of this week's goals, and still wanted.</summary>
         private bool IsJobGoal(BundleEntry e, int k)
-            => e.Lacking(k) > 0 && _run.YearTwoGoals.Any(g => g.Kind == WeekGoalKind.Supply && g.Subject == e.Job && g.ItemId == e.MissingItems[k]);
+            => !IsGiven(e, k) && _run.YearTwoGoals.Any(g => g.Kind == WeekGoalKind.Supply && g.Subject == e.Job && g.ItemId == e.MissingItems[k]);
 
         private void DrawJobIcons(SpriteBatch b, Rectangle row, BundleEntry e)
         {
@@ -77,8 +77,8 @@ namespace TheLongestYear.UI
                 if (IsJobGoal(e, k))
                     b.Draw(Game1.mouseCursors, new Vector2(at.Right - WeekMarkSource.Width * WeekMarkScale, at.Y - WeekMarkLift),
                         WeekMarkSource, Color.White, 0f, Vector2.Zero, WeekMarkScale, SpriteEffects.None, 0.9f);
-                Utility.drawTextWithShadow(b, JobCount(e, k), Game1.smallFont,
-                    new Vector2(at.Right + JobCountGap, at.Center.Y - Game1.smallFont.LineSpacing / 2f), e.Lacking(k) == 0 ? Color.DarkGreen : Game1.textColor);
+                Utility.drawTextWithShadow(b, e.Supplies[k].Count.ToString(), Game1.smallFont,
+                    new Vector2(at.Right + JobCountGap, at.Center.Y - Game1.smallFont.LineSpacing / 2f), IsGiven(e, k) ? Color.DarkGreen : Game1.textColor);
             }
         }
 

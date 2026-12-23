@@ -9,25 +9,26 @@ namespace TheLongestYear.Tests;
 
 public class ParrotJobsTests
 {
-    private const string Job = "VolcanoBridge", Stone = "(O)390", Wood = "(O)388", IronBar = "(O)335";
+    private const string Job = "VolcanoBridge", MagmaCap = "(O)851", CinderShard = "(O)848", LavaEel = "(O)162";
 
     [Fact]
-    public void SuppliesCanBeBroughtAFewAtATimeAndNeverMoreThanAsked()
+    public void AJobTakesWholeSuppliesUntilEnoughOfThemAreIn()
     {
         var run = new RunState();
         Assert.False(ParrotJobs.IsHired(run, Job));
         ParrotJobs.Hire(run, Job, 5);
-        var bag = new Dictionary<string, int> { [Stone] = 20, [Wood] = 999 };
-        IReadOnlyList<ParrotSupply> first = ParrotJobs.Offer(run, Job, id => bag.GetValueOrDefault(id));
-        Assert.Equal(new[] { new ParrotSupply(Stone, 20), new ParrotSupply(Wood, 30) }, first);
-        ParrotJobs.Give(run, Job, first);
+        var bag = new Dictionary<string, int> { [MagmaCap] = 4, [CinderShard] = 999, [LavaEel] = 1 };
+        Assert.Equal(new[] { new ParrotSupply(CinderShard, 20), new ParrotSupply(LavaEel, 1) }, ParrotJobs.Offer(run, Job, id => bag.GetValueOrDefault(id)));
+        ParrotJobs.Give(run, Job, new ParrotSupply(CinderShard, 20));
 
         run = JsonSerializer.Deserialize<RunState>(JsonSerializer.Serialize(run))!;
         ParrotJobs.Hire(run, Job, 5);   // paid for once: hiring again loses nothing already given
-        Assert.Equal(new[] { new ParrotSupply(Stone, 30), new ParrotSupply(IronBar, 5) }, ParrotJobs.Missing(run, Job));
+        Assert.Equal(2, ParrotJobs.Left(run, Job));
+        Assert.DoesNotContain(ParrotJobs.Open(run, Job), s => s.ItemId == CinderShard);
         Assert.Equal(5, ParrotJobs.WalnutsInHand(run));
-        ParrotJobs.Give(run, Job, ParrotJobs.Missing(run, Job));
-        Assert.Empty(ParrotJobs.Missing(run, Job));
+        ParrotJobs.Give(run, Job, new ParrotSupply(LavaEel, 1));
+        ParrotJobs.Give(run, Job, new ParrotSupply(MagmaCap, 5));
+        Assert.Empty(ParrotJobs.Open(run, Job));   // the fourth is not wanted any more
         Assert.Equal(0, ParrotJobs.WalnutsInHand(run));
 
         run.BeginNewRun(1);
@@ -36,15 +37,15 @@ public class ParrotJobsTests
 
     [Fact]
     public void TheFirstParrotAsksForNothingMore()
-        => Assert.DoesNotContain("Hut", ParrotJobs.Supplies.Keys);
+        => Assert.DoesNotContain("Hut", ParrotJobs.All.Keys);
 
     [Fact]
-    public void EveryJobHasSuppliesAndNamesEachOnce()
-        => Assert.All(ParrotJobs.Supplies.Values, job =>
+    public void EveryJobHasAChoiceOfSuppliesNamedOnceAndEachIsOnSomeThemesCard()
+        => Assert.All(ParrotJobs.All.Values, job =>
         {
-            Assert.NotEmpty(job);
-            Assert.All(job, s => Assert.True(s.Count > 0));
-            Assert.Equal(job.Count, job.Select(s => s.ItemId).Distinct().Count());
+            Assert.InRange(job.Needed, 1, job.Supplies.Count - 1);
+            Assert.All(job.Supplies, s => Assert.True(s.Count > 0 && WeekGoals.ThemeOf(s.ItemId) != null, s.ItemId));
+            Assert.Equal(job.Supplies.Count, job.Supplies.Select(s => s.ItemId).Distinct().Count());
         });
 }
 

@@ -405,26 +405,21 @@ namespace TheLongestYear.UI
             /// <summary>Year 2: the parrot job the row is for, or null.</summary>
             public string Job { get; }
             public IReadOnlyList<Core.YearTwo.ParrotSupply> Supplies { get; }
-            private readonly IReadOnlyDictionary<string, int> _lacking;
 
-            /// <summary>How many of the job's <paramref name="k"/>th supply are still to bring.</summary>
-            public int Lacking(int k) => _lacking.TryGetValue(Supplies[k].ItemId, out int count) ? count : 0;
-
-            private BundleEntry(string job, string title, string place, IReadOnlyList<Core.YearTwo.ParrotSupply> supplies, IReadOnlyDictionary<string, int> lacking)
+            private BundleEntry(string job, string title, string place, Core.YearTwo.ParrotBundle bundle, int given)
             {
                 Job = job;
                 Title = title;
                 ThemeTag = place;
-                Supplies = supplies;
-                _lacking = lacking;
-                Need = supplies.Count;
-                Have = supplies.Count - lacking.Count;
-                MissingThisSeasonCount = lacking.Count;
-                MissingItems = supplies.Select(s => s.ItemId).ToList();
+                Supplies = bundle.Supplies;
+                Need = bundle.Needed;
+                Have = given;
+                MissingThisSeasonCount = Math.Max(0, bundle.Needed - given);
+                MissingItems = bundle.Supplies.Select(s => s.ItemId).ToList();
             }
 
-            public static BundleEntry ForJob(string job, string title, string place, IReadOnlyList<Core.YearTwo.ParrotSupply> supplies, IReadOnlyDictionary<string, int> lacking)
-                => new BundleEntry(job, title, place, supplies, lacking);
+            public static BundleEntry ForJob(string job, string title, string place, Core.YearTwo.ParrotBundle bundle, int given)
+                => new BundleEntry(job, title, place, bundle, given);
 
             private BundleEntry(int paid, int need, int missing)
             {

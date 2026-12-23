@@ -21,7 +21,8 @@ namespace TheLongestYear.Patches
     /// </summary>
     internal static class ParrotJobGlue
     {
-        private const string QuestionPrefix = "TLYParrot_";
+        private const string QuestionPrefix = "TLYParrot_", NotNow = "Leave";
+        private const double BalloonSeconds = 2;
 
         internal static IMonitor Monitor;
         internal static Func<RunState> Run = () => null;
@@ -64,7 +65,7 @@ namespace TheLongestYear.Patches
 
         /// <summary>The run, when this perch asks for supplies on this farm; otherwise null.</summary>
         internal static RunState RunFor(ParrotUpgradePerch perch)
-            => GrandpaShrineReadout.Active && ParrotJobs.Supplies.ContainsKey(perch.upgradeName.Value) ? Run() : null;
+            => GrandpaShrineReadout.Active && ParrotJobs.All.ContainsKey(perch.upgradeName.Value) ? Run() : null;
 
         /// <summary>The walnuts are paid: the parrot takes the job and says what it needs.</summary>
         internal static void Hire(ParrotUpgradePerch perch, RunState run)
@@ -82,13 +83,13 @@ namespace TheLongestYear.Patches
             Ask(perch, run);
         }
 
-        /// <summary>The parrot's list, with an offer to hand over what the player carries of it.</summary>
+        /// <summary>The parrot's list, and which of it to hand over now.</summary>
         internal static void Ask(ParrotUpgradePerch perch, RunState run)
         {
             string job = perch.upgradeName.Value;
             perch.squawkTime = perch.shakeTime = perch.costShakeTime = 0.5f;
             Game1.playSound("parrot_squawk");
-            string text = Strings.Get("year2.parrot.needs", new Dictionary<string, string> { ["list"] = Names(ParrotJobs.Missing(run, job)) });
+            string text = Strings.Get("year2.parrot.needs", new Dictionary<string, string> { ["count"] = ParrotJobs.Left(run, job).ToString(), ["list"] = string.Join(", ", ParrotJobs.Open(run, job).Select(Name)) });
             IReadOnlyList<ParrotSupply> offer = Carried(run, job);
             if (offer.Count == 0)
             {
@@ -96,22 +97,24 @@ namespace TheLongestYear.Patches
                 return;
             }
             GameLocation where = perch.locationRef.Value;
-            where.createQuestionDialogue(
-                text + "^" + Strings.Get("year2.parrot.give", new Dictionary<string, string> { ["list"] = Names(offer) }),
-                where.createYesNoResponses(), QuestionPrefix + job);
+            where.createQuestionDialogue(text,
+                offer.Select(s => new Response(s.ItemId, Strings.Get("year2.parrot.give", new Dictionary<string, string> { ["item"] = Name(s) })))
+                    .Append(new Response(NotNow, Strings.Get("year2.parrot.not-now"))).ToArray(),
+                QuestionPrefix + job);
         }
 
-        internal static bool IsYes(ParrotUpgradePerch perch, Response answer)
-            => answer?.responseKey == "Yes" && Game1.currentLocation?.lastQuestionKey == QuestionPrefix + perch.upgradeName.Value;
+        internal static bool IsAnswerTo(ParrotUpgradePerch perch, Response answer)
+            => answer != null && answer.responseKey != NotNow && Game1.currentLocation?.lastQuestionKey == QuestionPrefix + perch.upgradeName.Value;
 
-        internal static void Give(ParrotUpgradePerch perch, RunState run)
+        internal static void Give(ParrotUpgradePerch perch, RunState run, string itemId)
         {
             string job = perch.upgradeName.Value;
-            IReadOnlyList<ParrotSupply> offer = Carried(run, job);
-            foreach (ParrotSupply s in offer) Game1.player.Items.ReduceId(s.ItemId, s.Count);
-            ParrotJobs.Give(run, job, offer);
-            bool ready = ParrotJobs.Missing(run, job).Count == 0;
-            Monitor.Log($"Year 2: parrot job {job} given {string.Join(", ", offer.Select(s => $"{s.Count} {s.ItemId}"))}{(ready ? ", building" : "")}.", LogLevel.Info);
+            ParrotSupply given = Carried(run, job).FirstOrDefault(s => s.ItemId == itemId);
+            if (given.ItemId == null) return;
+            Game1.player.Items.ReduceId(given.ItemId, given.Count);
+            ParrotJobs.Give(run, job, given);
+            bool ready = ParrotJobs.IsFilled(run, job);
+            Monitor.Log($"Year 2: parrot job {job} given {given.Count} {given.ItemId}{(ready ? ", building" : "")}.", LogLevel.Info);
             if (ready)
             {
                 Finished();
@@ -124,12 +127,13 @@ namespace TheLongestYear.Patches
         internal static void Build(ParrotUpgradePerch perch)
             => perch.upgradeMutex.RequestLock(perch.StartAnimation);
 
-        /// <summary>A hired parrot's balloon shows the first supply it lacks, not walnuts.</summary>
+        /// <summary>A hired parrot's balloon shows what it takes, one supply after another, not walnuts.</summary>
         internal static void DrawNeed(ParrotUpgradePerch perch, RunState run, SpriteBatch b)
         {
             if (!perch.parrotPresent || !perch.isPlayerNearby || !perch.IsAvailable(use_cached_value: true)) return;
-            ParrotSupply need = ParrotJobs.Missing(run, perch.upgradeName.Value).FirstOrDefault();
-            if (need.ItemId == null) return;
+            IReadOnlyList<ParrotSupply> open = ParrotJobs.Open(run, perch.upgradeName.Value);
+            if (open.Count == 0) return;
+            ParrotSupply need = open[(int)(Game1.currentGameTime.TotalGameTime.TotalSeconds / BalloonSeconds) % open.Count];
             Vector2 tile = Utility.PointToVector2(perch.tilePosition.Value);
             float layer = tile.Y * 64f / 10000f;
             Vector2 shake = perch.costShakeTime > 0f
@@ -147,8 +151,7 @@ namespace TheLongestYear.Patches
         private static IReadOnlyList<ParrotSupply> Carried(RunState run, string job)
             => ParrotJobs.Offer(run, job, id => Game1.player.Items.CountId(id));
 
-        private static string Names(IEnumerable<ParrotSupply> supplies)
-            => string.Join(", ", supplies.Select(s => $"{s.Count} {ItemRegistry.GetDataOrErrorItem(s.ItemId).DisplayName}"));
+        private static string Name(ParrotSupply s) => $"{s.Count} {ItemRegistry.GetDataOrErrorItem(s.ItemId).DisplayName}";
     }
 
     /// <summary>The chat command that recounts walnuts takes off the game's price of what stands. A hired
@@ -179,7 +182,7 @@ namespace TheLongestYear.Patches
             if (ParrotJobGlue.RunFor(__instance) is not { } run || !ParrotJobs.IsHired(run, __instance.upgradeName.Value)) return true;
             if (!__instance.IsAtTile(tile_location.X, tile_location.Y) || !__instance.IsAvailable()) return true;
             // Given everything, but the game was left before the birds had finished.
-            if (ParrotJobs.Missing(run, __instance.upgradeName.Value).Count == 0) ParrotJobGlue.Build(__instance);
+            if (ParrotJobs.IsFilled(run, __instance.upgradeName.Value)) ParrotJobGlue.Build(__instance);
             else ParrotJobGlue.Ask(__instance, run);
             __result = true;
             return false;
@@ -196,8 +199,8 @@ namespace TheLongestYear.Patches
         [HarmonyPrefix, HarmonyPatch(nameof(ParrotUpgradePerch.AnswerQuestion))]
         private static bool BeforeAnswerQuestion(ParrotUpgradePerch __instance, Response answer, ref bool __result)
         {
-            if (ParrotJobGlue.RunFor(__instance) is not { } run || !ParrotJobGlue.IsYes(__instance, answer)) return true;
-            ParrotJobGlue.Give(__instance, run);
+            if (ParrotJobGlue.RunFor(__instance) is not { } run || !ParrotJobGlue.IsAnswerTo(__instance, answer)) return true;
+            ParrotJobGlue.Give(__instance, run, answer.responseKey);
             __result = true;
             return false;
         }

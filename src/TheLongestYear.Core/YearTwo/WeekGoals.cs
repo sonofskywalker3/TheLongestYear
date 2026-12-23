@@ -20,7 +20,7 @@ public sealed class WeekGoal
     /// <summary>The supply wanted (Supply).</summary>
     public string ItemId { get; set; } = "";
 
-    /// <summary>The heart level to reach, the walnuts to find, or the supplies still wanted when dealt.</summary>
+    /// <summary>The heart level to reach, the walnuts to find, or the supplies wanted.</summary>
     public int Due { get; set; }
 
     /// <summary>Walnuts found on this farm when the goal was dealt.</summary>
@@ -47,13 +47,17 @@ public static class WeekGoals
 
     private static readonly IReadOnlyDictionary<string, Theme> SupplyThemes = new Dictionary<string, Theme>(StringComparer.Ordinal)
     {
-        ["(O)388"] = Theme.Foraging, ["(O)709"] = Theme.Foraging, ["(O)771"] = Theme.Foraging, ["(O)88"] = Theme.Foraging,
-        ["(O)91"] = Theme.Farming,
-        ["(O)152"] = Theme.Fishing,
-        ["(O)390"] = Theme.Mining, ["(O)382"] = Theme.Mining, ["(O)335"] = Theme.Mining, ["(O)336"] = Theme.Mining,
-        ["(O)337"] = Theme.Mining,
-        ["(O)338"] = Theme.Artisan,
-        ["(O)848"] = Theme.Spelunking, ["(O)852"] = Theme.Spelunking,
+        ["(O)829"] = Theme.Foraging, ["(O)88"] = Theme.Foraging, ["(O)791"] = Theme.Foraging,
+        ["(O)248"] = Theme.Farming, ["(O)250"] = Theme.Farming, ["(O)190"] = Theme.Farming, ["(O)252"] = Theme.Farming,
+        ["(O)400"] = Theme.Farming, ["(O)260"] = Theme.Farming, ["(O)254"] = Theme.Farming, ["(O)270"] = Theme.Farming,
+        ["(O)266"] = Theme.Farming, ["(O)421"] = Theme.Farming, ["(O)431"] = Theme.Farming, ["(O)274"] = Theme.Farming,
+        ["(O)398"] = Theme.Farming, ["(O)268"] = Theme.Farming, ["(O)454"] = Theme.Farming, ["(O)830"] = Theme.Farming,
+        ["(O)91"] = Theme.Farming, ["(O)834"] = Theme.Farming, ["(O)832"] = Theme.Farming, ["(O)613"] = Theme.Farming, ["(O)637"] = Theme.Farming,
+        ["(O)838"] = Theme.Fishing, ["(O)701"] = Theme.Fishing, ["(O)162"] = Theme.Fishing, ["(O)837"] = Theme.Fishing,
+        ["(O)128"] = Theme.Fishing, ["(O)130"] = Theme.Fishing, ["(O)155"] = Theme.Fishing, ["(O)267"] = Theme.Fishing,
+        ["(O)82"] = Theme.Mining, ["(O)848"] = Theme.Mining,
+        ["(O)424"] = Theme.Artisan, ["(O)226"] = Theme.Artisan,
+        ["(O)851"] = Theme.Spelunking, ["(O)852"] = Theme.Spelunking,
     };
 
     /// <summary>The theme whose card asks for a parrot job's supply. Mixed asks for any of them.</summary>
@@ -81,8 +85,11 @@ public static class WeekGoals
         var goals = new List<WeekGoal>();
         if (theme != Theme.Friendship)
             goals.AddRange(run.ParrotSupplies.Keys.OrderBy(job => job, StringComparer.Ordinal)
-                .SelectMany(job => ParrotJobs.Missing(run, job).Select(s => (Job: job, Supply: s)))
-                .Where(s => (theme == Theme.Mixed || ThemeOf(s.Supply.ItemId) == theme) && !Taken(WeekGoalKind.Supply, s.Job, s.Supply.ItemId))
+                .SelectMany(job => ParrotJobs.Open(run, job)
+                    .Where(s => (theme == Theme.Mixed || ThemeOf(s.ItemId) == theme) && !Taken(WeekGoalKind.Supply, job, s.ItemId))
+                    // Never more of one job than it still takes.
+                    .Take(ParrotJobs.Left(run, job) - (taken?.Count(g => g.Kind == WeekGoalKind.Supply && g.Subject == job) ?? 0))
+                    .Select(s => (Job: job, Supply: s)))
                 .Take(PerCard)
                 .Select(s => new WeekGoal { Kind = WeekGoalKind.Supply, Subject = s.Job, ItemId = s.Supply.ItemId, Due = s.Supply.Count, List = list }));
         goals.AddRange(town.Where(p => p.Hearts < p.MostHearts && !Taken(WeekGoalKind.Hearts, p.Name))
@@ -102,7 +109,7 @@ public static class WeekGoals
             goal.Done = goal.Kind switch
             {
                 WeekGoalKind.Supply => ParrotJobs.IsHired(run, goal.Subject)
-                    && ParrotJobs.Missing(run, goal.Subject).All(s => s.ItemId != goal.ItemId),
+                    && ParrotJobs.Open(run, goal.Subject).All(s => s.ItemId != goal.ItemId),
                 WeekGoalKind.Hearts => heartsWith(goal.Subject) >= goal.Due,
                 _ => walnutsFound - goal.From >= goal.Due,
             };

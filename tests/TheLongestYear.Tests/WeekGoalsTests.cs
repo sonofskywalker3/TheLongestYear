@@ -8,7 +8,7 @@ namespace TheLongestYear.Tests;
 
 public class WeekGoalsTests
 {
-    private const string Bridge = "Bridge", Wood = "(O)388", Stone = "(O)390";
+    private const string Bridge = "Bridge", Ginger = "(O)829", FireQuartz = "(O)82";
     private static readonly Townsperson[] Town =
         { new("Gus", 2, 10), new("Pam", 0, 10), new("Clint", 4, 10), new("Robin", 10, 10), new("Marnie", 1, 10) };
 
@@ -33,7 +33,7 @@ public class WeekGoalsTests
         var run = new RunState();
         ParrotJobs.Hire(run, Bridge, 10);
         List<WeekGoal> goals = WeekGoals.Deal(1, 5, Theme.Mining, run, Town, 0);
-        Assert.Equal((WeekGoalKind.Supply, Stone, 50), (goals[0].Kind, goals[0].ItemId, goals[0].Due));
+        Assert.Equal((WeekGoalKind.Supply, FireQuartz, 3), (goals[0].Kind, goals[0].ItemId, goals[0].Due));
         Assert.Equal(WeekGoals.PerCard, goals.Count);
         Assert.All(goals.Skip(1), g => Assert.Equal(Town.Single(p => p.Name == g.Subject).Hearts + 1, g.Due));
         Assert.DoesNotContain(goals, g => g.Subject == "Robin");   // no heart left to gain
@@ -47,7 +47,7 @@ public class WeekGoalsTests
         ParrotJobs.Hire(run, Bridge, 10);
         List<WeekGoal> first = WeekGoals.Deal(1, 5, Theme.Mining, run, Town, 0);
         List<WeekGoal> second = WeekGoals.Deal(1, 5, Theme.Mixed, run, Town, 0, list: 1, taken: first);
-        Assert.Contains(second, g => g.ItemId == Wood);
+        Assert.Contains(second, g => g.ItemId != "" && g.ItemId != FireQuartz);
         Assert.Empty(first.Select(g => (g.Kind, g.Subject, g.ItemId)).Intersect(second.Select(g => (g.Kind, g.Subject, g.ItemId))));
     }
 
@@ -56,12 +56,12 @@ public class WeekGoalsTests
     {
         var run = new RunState();
         ParrotJobs.Hire(run, Bridge, 10);
-        run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Supply, Subject = Bridge, ItemId = Wood, Due = 100 });
+        run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Supply, Subject = Bridge, ItemId = Ginger, Due = 10 });
         run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Hearts, Subject = "Gus", Due = 3 });
         run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Walnuts, Due = 10, From = 20 });
         Assert.False(WeekGoals.Check(run, _ => 2, 29));
 
-        ParrotJobs.Give(run, Bridge, new[] { new ParrotSupply(Wood, 100) });
+        ParrotJobs.Give(run, Bridge, new ParrotSupply(Ginger, 10));
         Assert.True(WeekGoals.Check(run, _ => 3, 30));
         Assert.False(WeekGoals.Check(run, _ => 0, 30));
         Assert.All(run.YearTwoGoals, g => Assert.True(g.Done));
