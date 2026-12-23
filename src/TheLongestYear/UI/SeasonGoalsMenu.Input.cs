@@ -40,7 +40,7 @@ namespace TheLongestYear.UI
                 // Hover over an ingredient icon → show its name + a "missing" tag.
                 for (int k = 0; k < e.MissingItems.Count; k++)
                 {
-                    if (IconRect(_rowRects[i], k).Contains(x, y))
+                    if (IconRect(_rowRects[i], k, IconStride(e)).Contains(x, y))
                     {
                         _hoverText = MissingItemText(e, k);
                         return;
@@ -58,6 +58,7 @@ namespace TheLongestYear.UI
         /// <paramref name="spoken"/> puts a lowered line's full ask in words for a screen reader.</summary>
         private string MissingItemText(BundleEntry e, int k, bool spoken = false)
         {
+            if (e.Job != null) return JobItemText(e, k);
             string itemId = e.MissingItems[k];
             int stack = StackFor(e.Bundle, itemId);
             int quality = e.Bundle.IngredientQualities.TryGetValue(itemId, out int q) ? q : 0;

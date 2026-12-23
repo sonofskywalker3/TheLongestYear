@@ -38,8 +38,8 @@ namespace TheLongestYear.UI
 
         private int RowDownId(int row) => row == _rowsPerPage - 1 ? ScrollDownId : RowIdBase + row + 1;
 
-        private static Rectangle IconRect(Rectangle row, int icon)
-            => new Rectangle(row.X + 16 + icon * (IngredientIconSize + IngredientIconGap),
+        private static Rectangle IconRect(Rectangle row, int icon, int stride)
+            => new Rectangle(row.X + 16 + icon * stride,
                 row.Y + IngredientIconY, IngredientIconSize, IngredientIconSize);
 
         /// <summary>How many missing-item icons the row draws (the rest are the "+N more" note).</summary>
@@ -47,7 +47,7 @@ namespace TheLongestYear.UI
             => e.IsVault || e.IsMet
                 ? 0
                 : IconRowFit.Shown(e.MissingItems.Count, row.Width - 32,
-                    IngredientIconSize, IngredientIconSize + IngredientIconGap,
+                    IngredientIconSize, IconStride(e),
                     hidden => (int)Math.Ceiling(Game1.smallFont.MeasureString(MoreNote(hidden)).X));
 
         private void BuildIconPool()
@@ -73,7 +73,8 @@ namespace TheLongestYear.UI
                 int index = _scrollIndex + i;
                 int shown = index < _entries.Count ? Math.Min(IconIdStride, ShownIcons(_entries[index], row)) : 0;
                 ClickableComponent slot = _rowSlots[i];
-                slot.bounds = shown > 0 ? IconRect(row, 0) : row;
+                int stride = shown > 0 ? IconStride(_entries[index]) : 0;
+                slot.bounds = shown > 0 ? IconRect(row, 0, stride) : row;
                 // The game points a stop back at wherever the cursor came from; put the rows and arrows
                 // back on their own neighbours, so none is left pointing at an icon that has scrolled away.
                 slot.upNeighborID = RowUpId(i);
@@ -83,7 +84,7 @@ namespace TheLongestYear.UI
                 for (int k = 1; k < shown; k++)
                 {
                     ClickableComponent icon = _iconPool[i][k - 1];
-                    icon.bounds = IconRect(row, k);
+                    icon.bounds = IconRect(row, k, stride);
                     icon.leftNeighborID = k == 1 ? slot.myID : IconId(i, k - 1);
                     icon.rightNeighborID = k < shown - 1 ? IconId(i, k + 1) : ScrollUpId;
                     icon.upNeighborID = slot.upNeighborID;

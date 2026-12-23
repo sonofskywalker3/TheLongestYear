@@ -177,6 +177,11 @@ namespace TheLongestYear.UI
             _entries.Clear();
             _liveBoard = Game1.netWorldState?.Value?.BundleData;
             _liveStacks.Clear();
+            if (IsJobLog)
+            {
+                BuildJobEntries();
+                return;
+            }
 
             // Collect first, then sort. Completed bundles (Have >= Need) sink to the bottom
             // so the active obligations stay at the top where the player scans first
@@ -396,6 +401,30 @@ namespace TheLongestYear.UI
                 MissingThisSeasonCount = missingThisSeason;
                 MissingItems = missingItems;
             }
+
+            /// <summary>Year 2: the parrot job the row is for, or null.</summary>
+            public string Job { get; }
+            public IReadOnlyList<Core.YearTwo.ParrotSupply> Supplies { get; }
+            private readonly IReadOnlyDictionary<string, int> _lacking;
+
+            /// <summary>How many of the job's <paramref name="k"/>th supply are still to bring.</summary>
+            public int Lacking(int k) => _lacking.TryGetValue(Supplies[k].ItemId, out int count) ? count : 0;
+
+            private BundleEntry(string job, string title, string place, IReadOnlyList<Core.YearTwo.ParrotSupply> supplies, IReadOnlyDictionary<string, int> lacking)
+            {
+                Job = job;
+                Title = title;
+                ThemeTag = place;
+                Supplies = supplies;
+                _lacking = lacking;
+                Need = supplies.Count;
+                Have = supplies.Count - lacking.Count;
+                MissingThisSeasonCount = lacking.Count;
+                MissingItems = supplies.Select(s => s.ItemId).ToList();
+            }
+
+            public static BundleEntry ForJob(string job, string title, string place, IReadOnlyList<Core.YearTwo.ParrotSupply> supplies, IReadOnlyDictionary<string, int> lacking)
+                => new BundleEntry(job, title, place, supplies, lacking);
 
             private BundleEntry(int paid, int need, int missing)
             {

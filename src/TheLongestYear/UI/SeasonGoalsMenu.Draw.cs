@@ -43,6 +43,8 @@ namespace TheLongestYear.UI
             for (int i = 0; i < visibleCount; i++)
                 DrawRow(b, _rowRects[i], _entries[_scrollIndex + i]);
 
+            DrawNoJobs(b);
+
             // Scroll arrows.
             _scrollUp.draw(b, _scrollIndex > 0 ? Color.White : Color.Gray, 1f);
             _scrollDown.draw(b, _scrollIndex + _rowsPerPage < _entries.Count ? Color.White : Color.Gray, 1f);
@@ -65,6 +67,7 @@ namespace TheLongestYear.UI
         // make every key here report as having no call site.
         private string TitleText()
         {
+            if (IsJobLog) return Strings.Get("year2.job.title");
             bool held = _meta != null && _meta.ConsecutiveHolds > 0 && _meta.BundlesGeneratedForReset >= 0;
             string season = SeasonName(_season);
             string day = _run.DayOfMonth.ToString();
@@ -86,7 +89,7 @@ namespace TheLongestYear.UI
         /// <summary>A row's top line: "BundleName  (Theme)   N/X" (the vault row reuses the same
         /// shape via Title/ThemeTag).</summary>
         private static string Headline(BundleEntry e)
-            => Strings.Get("menu.goals.row-headline", new Dictionary<string, string>
+            => e.Job != null ? JobHeadline(e) : Strings.Get("menu.goals.row-headline", new Dictionary<string, string>
             {
                 ["title"] = e.Title,
                 ["theme"] = e.ThemeTag,
@@ -124,12 +127,17 @@ namespace TheLongestYear.UI
             int badgeY = badgeFits ? headY : slot.Y + TwoLineBadgeY;
             Utility.drawTextWithShadow(b, headline, Game1.smallFont,
                 new Vector2(slot.X + 16, headY), headColor);
-            Color badgeColor = satisfiedThisSeason ? Color.DarkGreen : new Color(160, 34, 34);
+            Color badgeColor = satisfiedThisSeason ? Color.DarkGreen : StillNeeded;
             Utility.drawTextWithShadow(b, badge, Game1.smallFont,
                 new Vector2(slot.X + slot.Width - 16 - badgeSize.X, badgeY), badgeColor);
 
             // Bottom line: missing-item icons (or a "done" marker).
             if (satisfiedThisSeason) return;
+            if (e.Job != null)
+            {
+                DrawJobIcons(b, slot, e);
+                return;
+            }
 
             int iconRowX = slot.X + 16;
             int iconRowY = slot.Y + IngredientIconY;
@@ -234,6 +242,7 @@ namespace TheLongestYear.UI
         /// since Winter day-28 IS the run-end checkpoint (no next-season day 1 to point at).</summary>
         private string BadgeFor(BundleEntry e)
         {
+            if (e.Job != null) return JobBadge(e);
             if (e.MissingThisSeasonCount == 0) return Strings.Get("menu.goals.badge-met");
             if (_season == CoreSeason.Winter)
                 return Strings.Get("menu.goals.badge-needs-end",
