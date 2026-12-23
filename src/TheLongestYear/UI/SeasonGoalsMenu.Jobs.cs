@@ -23,7 +23,8 @@ namespace TheLongestYear.UI
 
         private void BuildJobEntries()
             => _entries.AddRange(ParrotKeeps.All.Select(k => k.Job)
-                .Where(job => ParrotJobs.IsHired(_run, job) && !ParrotJobs.IsFilled(_run, job))
+                .Where(job => ParrotJobs.IsHired(_run, job))
+                .OrderBy(job => ParrotJobs.IsFilled(_run, job))   // the finished ones last
                 .Select(job => BundleEntry.ForJob(job, JobName(job), JobPlace(job), ParrotJobs.Asked(_run, job),
                     ParrotJobs.Given(_run, job))));
 

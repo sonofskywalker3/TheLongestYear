@@ -15,6 +15,7 @@ namespace TheLongestYear.Integration
         internal static string Visit(string name) => name switch
         {
             "Emily" => Strings.Get("year2.falling-out.emily.visit"),
+            "Leah" => Strings.Get("year2.falling-out.leah.visit"),
             _ => null,
         };
 
@@ -22,6 +23,7 @@ namespace TheLongestYear.Integration
         internal static string Apart(string name) => name switch
         {
             "Emily" => Strings.Get("year2.falling-out.emily.apart"),
+            "Leah" => Strings.Get("year2.falling-out.leah.apart"),
             _ => null,
         };
     }
