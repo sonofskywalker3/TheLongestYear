@@ -76,7 +76,11 @@ namespace TheLongestYear.Loop
         }
 
         /// <summary>The first morning of a Year 2 loop: nothing already here earns JP.</summary>
-        private void StartYearTwoPay() => YearTwoPay.Start(Run, WalnutsFound, AllHearts());
+        private void StartYearTwoPay()
+        {
+            YearTwoPay.Start(Run, WalnutsFound, AllHearts());
+            WalnutLog.Start(Run, TheLongestYear.Integration.WalnutsGone.Now());
+        }
 
         /// <summary>Once a second: walnuts found pay at once, and goals reached tick on the quest.</summary>
         public void TickYearTwoWeek(uint ticks)
@@ -84,6 +88,7 @@ namespace TheLongestYear.Loop
             if (ticks % WeekCheckTicks != 0 || !Context.IsWorldReady || !Context.IsMainPlayer || !RunActivation.IsActive || !IsYearTwo
                 || YearTwoRewind.Arriving || Game1.newDay) return;
             if (!YearTwoPay.HasStarted(Run)) StartYearTwoPay();
+            WalnutLog.Look(Run, TheLongestYear.Integration.WalnutsGone.Now());
             PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
             TheLongestYear.Patches.SiteGlue.Look();
@@ -103,6 +108,7 @@ namespace TheLongestYear.Loop
         private void PayYearTwoNight()
         {
             if (!IsYearTwo) return;
+            WalnutLog.Look(Run, TheLongestYear.Integration.WalnutsGone.Now());
             PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
             TheLongestYear.Patches.SiteGlue.Look();

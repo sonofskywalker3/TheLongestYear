@@ -112,12 +112,16 @@ public class YearTwoShopTests
     [Theory]
     [InlineData(false, false, 5)]
     [InlineData(false, true, 4)]
-    [InlineData(true, false, 0)]
-    [InlineData(true, true, 0)]
-    public void WalnutsPaidCountsAJobAtThisFarmsPriceAndAKeptOneAtNothing(bool kept, bool cheap, int paid)
+    [InlineData(true, false, 3)]
+    [InlineData(true, true, 3)]
+    public void WalnutsPaidCountsAJobAtThisFarmsPriceAndAKeptOneAtWhatItTook(bool kept, bool cheap, int paid)
     {
         var state = new MetaState { Year2Started = true };
-        if (kept) state.OwnedUpgrades.Add("keep_parrot_volcano_bridge");
+        if (kept)
+        {
+            state.OwnedUpgrades.Add("keep_parrot_volcano_bridge");
+            state.WalnutsKept["keep_parrot_volcano_bridge"] = 3;
+        }
         if (cheap) state.OwnedUpgrades.Add(YearTwoPowers.CheapParrots);
         Assert.Equal(paid, ParrotKeeps.WalnutsPaid(state, mail => mail == "Island_VolcanoBridge"));
         Assert.Equal(paid + 1, ParrotKeeps.WalnutsPaid(state, mail => mail is "Island_VolcanoBridge" or "Island_FirstParrot"));

@@ -314,6 +314,12 @@ public sealed partial class RunState
     /// <summary>Year 2: this week's goals, both cards' on a double week. Replaced by each pick.</summary>
     public List<YearTwo.WeekGoal> YearTwoGoals { get; set; } = new();
 
+    /// <summary>Year 2: what each walnut source had given on the loop's first morning. Null = not looked yet.</summary>
+    public Dictionary<string, int>? WalnutsAtStart { get; set; }
+
+    /// <summary>Year 2: the walnuts found this loop, first to last.</summary>
+    public List<YearTwo.WalnutFind> WalnutsFoundInOrder { get; set; } = new();
+
     /// <summary>Year 2: walnuts found that JP was already paid for. -1 = the loop has no starting point yet.</summary>
     public int WalnutsPaid { get; set; } = -1;
 
@@ -713,6 +719,8 @@ public sealed partial class RunState
         (Team ??= new()).Clear();
         (TeamHits ??= new()).Clear();
         WalnutsPaid = -1;
+        WalnutsAtStart = null;
+        (WalnutsFoundInOrder ??= new()).Clear();
         (HeartsPaid ??= new()).Clear();
         CartStockDay = -1;
         // A rewind means the festival has not happened yet for this farmer: the calendar is back

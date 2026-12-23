@@ -107,6 +107,7 @@ namespace TheLongestYear.Loop
             _monitor.Log($"Year 2 rewind ({reason}): loop {Run.RunNumber} ended on {Run.Season} {Run.DayOfMonth}.", LogLevel.Info);
             HandOverRetiredXpUpgrades($"year 2 rewind ({reason})");
             FestivalMemoryStore.Commit(_store.State, Run);
+            WalnutLog.TakeForKeeps(_store.State, Run);
             _store.State.CompletedResets++;
             // Banks the Junimo Stash while the old farm is still there. It writes to the loaded farm's
             // data only, which is thrown away.
@@ -130,6 +131,7 @@ namespace TheLongestYear.Loop
                 WayKeeps.MailFor(_store.State), _monitor))
                 _reset.ProfessionPicker.Enqueue(skill, to, from);
             TheLongestYear.Patches.ParrotJobGlue.BuildKept(_store.State);
+            TheLongestYear.Integration.WalnutsGone.Apply(_store.State);
             Run.SkullFloor = Math.Max(Run.SkullFloor, Descent.KeptFloor(_store.State));
         }
 

@@ -316,6 +316,12 @@ public sealed class MetaState
     /// <summary>Year 2: walnut puzzles solved in any loop, by the game's names for their walnuts.</summary>
     public List<string> PuzzlesSolved { get; set; } = new();
 
+    /// <summary>Year 2: the walnuts kept parrot jobs took. They are not there to find in any later loop.</summary>
+    public List<YearTwo.WalnutFind> WalnutsTaken { get; set; } = new();
+
+    /// <summary>Year 2: what each kept parrot job took, by its row in the shop.</summary>
+    public Dictionary<string, int> WalnutsKept { get; set; } = new();
+
     /// <summary>Year 2: the parts of a season the story has explained, on this loop or an earlier one.
     /// The others show as ???.</summary>
     public List<YearTwo.GatePart> KnownSeasonParts { get; set; } = new();

@@ -11,8 +11,8 @@ namespace TheLongestYear.Core.YearTwo;
 public sealed record ParrotKeep(string Job, string UpgradeId, string Mail, int Walnuts);
 
 /// <summary>
-/// Keeps for finished parrot jobs. A kept job stands on the first morning with nothing to pay: its walnuts
-/// are not taken, so every walnut found in the loop can be spent. Leo's first parrot has no keep.
+/// Keeps for finished parrot jobs. A kept job stands on the first morning, and the walnuts it cost are out of
+/// every later loop (<see cref="WalnutLog"/>). Leo's first parrot has no keep.
 /// </summary>
 public static class ParrotKeeps
 {
@@ -38,11 +38,11 @@ public static class ParrotKeeps
 
     public static IEnumerable<ParrotKeep> Bought(MetaState state) => All.Where(k => state.HasUpgrade(k.UpgradeId));
 
-    /// <summary>Walnuts this loop paid for what stands on the island. A kept job cost none.</summary>
+    /// <summary>Walnuts paid for what stands on the island, a kept job's too.</summary>
     /// <param name="hasMail">Whether the farmer has this mail, which says a job is built.</param>
     public static int WalnutsPaid(MetaState state, Func<string, bool> hasMail)
         => (hasMail(FirstParrotMail) ? FirstParrotWalnuts : 0)
-           + All.Where(k => hasMail(k.Mail) && !state.HasUpgrade(k.UpgradeId)).Sum(k => Price(k, state));
+           + All.Where(k => hasMail(k.Mail)).Sum(k => state.WalnutsKept.TryGetValue(k.UpgradeId, out int kept) ? kept : Price(k, state));
 
     /// <summary>The walnuts this farm's parrot takes for the job.</summary>
     public static int Price(ParrotKeep job, MetaState state)
