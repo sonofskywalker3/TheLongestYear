@@ -237,7 +237,7 @@ namespace TheLongestYear.UI
                 Utility.drawTextWithShadow(b, multLine, Game1.smallFont,
                     new Vector2(textX, multY), Game1.textColor);
             }
-            Utility.drawTextWithShadow(b, Strings.Get("menu.hub.bonus-week"), Game1.smallFont,
+            Utility.drawTextWithShadow(b, _runController.IsYearTwo ? Strings.Get("year2.goals-header") : Strings.Get("menu.hub.bonus-week"), Game1.smallFont,
                 new Vector2(textX, bonusHeaderY), Game1.textColor);
 
             // Bonus item icons (pre-computed bounds). An EMPTY pool (every slot this theme could

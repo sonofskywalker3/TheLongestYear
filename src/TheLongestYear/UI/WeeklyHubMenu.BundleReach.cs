@@ -39,7 +39,7 @@ namespace TheLongestYear.UI
         private readonly Func<IClickableMenu> _openBundleLog;
         private ClickableComponent _logButton;
 
-        private bool ShowsReach => !_isPreSelectForNextMonth && _run != null;
+        private bool ShowsReach => !_isPreSelectForNextMonth && _run != null && !_runController.IsYearTwo;
 
         private void LoadCardReach()
         {

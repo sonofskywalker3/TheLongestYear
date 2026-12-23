@@ -81,6 +81,7 @@ namespace TheLongestYear.Loop
         {
             if (ticks % WeekCheckTicks != 0 || !Context.IsWorldReady || !Context.IsMainPlayer || !RunActivation.IsActive || !IsYearTwo
                 || YearTwoRewind.Arriving || Game1.newDay) return;
+            if (!YearTwoPay.HasStarted(Run)) StartYearTwoPay();
             Earn(JpSource.Walnuts, YearTwoPay.ForWalnuts(Run, WalnutsFound,
                 ActiveEffectsProvider.ActiveBonus(YearTwoPay.WalnutsDouble), ActiveEffectsProvider.ActiveLiability(YearTwoPay.WalnutsUnpaid)));
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();

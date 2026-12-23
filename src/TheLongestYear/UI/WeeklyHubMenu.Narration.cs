@@ -74,7 +74,7 @@ namespace TheLongestYear.UI
                 parts.Add(Strings.Get("menu.hub.card-mult", new Dictionary<string, string> { ["mult"] = mult }));
             parts.Add(goals.Count == 0
                 ? Strings.Get("menu.hub.bonus-none")
-                : Strings.Get("narrate.hub.bonus-goals") + " " + NarrateGoals(goals, favoured, fullAsks));
+                : (_runController.IsYearTwo ? Strings.Get("year2.goals-header") : Strings.Get("narrate.hub.bonus-goals")) + " " + NarrateGoals(goals, favoured, fullAsks));
             return NarrationText.Sentences(parts);
         }
 

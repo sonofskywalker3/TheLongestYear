@@ -86,6 +86,15 @@ namespace TheLongestYear
             this.Monitor.Log($"tly_gate: {Integration.YearTwoGate.Describe(Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness))}.", LogLevel.Info);
         }
 
+        private void CmdGift(string command, string[] args)
+        {
+            NPC who = Context.IsWorldReady && args.Length > 1 ? Game1.getCharacterFromName(args[0]) : null;
+            if (who == null) { this.Monitor.Log("Usage: tly_gift <villager> <item id>, on a loaded farm.", LogLevel.Warn); return; }
+            int before = Game1.player.getFriendshipLevelForNPC(who.Name);
+            who.receiveGift(ItemRegistry.Create<StardewValley.Object>(args[1]), Game1.player, showResponse: false);
+            this.Monitor.Log($"tly_gift: {who.Name} {before} -> {Game1.player.getFriendshipLevelForNPC(who.Name)} for {args[1]}.", LogLevel.Info);
+        }
+
         private void CmdParrot(string command, string[] args)
         {
             if (!Context.IsWorldReady || Game1.currentLocation is not StardewValley.Locations.IslandLocation island)
