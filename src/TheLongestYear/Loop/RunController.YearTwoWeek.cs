@@ -98,6 +98,7 @@ namespace TheLongestYear.Loop
             TheLongestYear.Patches.ParrotJobGlue.SetPrices();
             TheLongestYear.Integration.WalnutFinder.Tick();
             TheLongestYear.Integration.SolvedPuzzles.Tick();
+            AskForTeammate();
         }
 
         private void PayWalnuts()
@@ -143,6 +144,19 @@ namespace TheLongestYear.Loop
             SeasonGate.Learn(_store.State, GatePart.Friends);
             _monitor.Log($"Year 2: {name} joins the team ({string.Join(", ", Run.Team)}).", LogLevel.Info);
             return true;
+        }
+
+        /// <summary>Once the week's theme is picked, ask who joins this season. The Wizard is there already.</summary>
+        private void AskForTeammate()
+        {
+            if (!Team.PickDue(Run) || Run.OfferPresentedWeek != Run.WeekOfYear || !Context.IsPlayerFree || Game1.eventUp || Game1.farmEvent != null) return;
+            List<NPC> people = TheLongestYear.Integration.GrandpaShrineReadout.Town().Where(v => Team.CanPick(Run, v.Name))
+                .Select(v => Game1.getCharacterFromName(v.Name)).Where(npc => npc is { CanSocialize: true })
+                .OrderBy(npc => npc.displayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+            if (people.Count == 0) return;
+            IEnumerable<NPC> team = Run.Team.Prepend(Team.Free).Select(name => Game1.getCharacterFromName(name)).Where(npc => npc != null);
+            Game1.activeClickableMenu = new TheLongestYear.UI.TeammatePickMenu(people, team, Game1.CurrentSeasonDisplayName.ToLower(), PickTeammate);
+            _monitor.Log($"Opened the teammate pick ({Run.Season}, {people.Count} villagers).", LogLevel.Info);
         }
 
         public void PayParrotJob() => Earn(JpSource.ParrotJobs, YearTwoPay.ParrotJob);
