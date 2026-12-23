@@ -16,6 +16,7 @@ namespace TheLongestYear.Integration
         {
             "Emily" => Strings.Get("year2.falling-out.emily.visit"),
             "Leah" => Strings.Get("year2.falling-out.leah.visit"),
+            "Linus" => Strings.Get("year2.falling-out.linus.visit"),
             "Willy" => Strings.Get("year2.falling-out.willy.visit"),
             _ => null,
         };
@@ -26,6 +27,7 @@ namespace TheLongestYear.Integration
         {
             "Emily" => Strings.Get("year2.falling-out.emily.apart"),
             "Leah" => Strings.Get("year2.falling-out.leah.apart"),
+            "Linus" => Strings.Get("year2.falling-out.linus.apart"),
             "Willy" when firstDay => Strings.Get("year2.falling-out.willy.repairing"),
             "Willy" => Strings.Get("year2.falling-out.willy.apart"),
             _ => null,
