@@ -2,6 +2,12 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.77
+
+**Fixed: bundles could ask for crops nobody can grow, with Cornucopia - More Crops and Stardew Valley Expanded together.** With both installed, Cornucopia stops selling its own Cucumber, Butternut Squash and Sweet Potato seeds and its Pear, Persimmon and Nectarine saplings, because Stardew Valley Expanded has its own. Bundles could still ask for the Cornucopia ones. Now they only ask for the ones you can get. If your board already asks for one, it's swapped for something else when you load your save. Anything you've donated stays. This only happened with mod items allowed in bundles, which is off by default.
+
+**Fixed: the health and energy bars could cover the JP counter.** In a small window, or once your bars had grown, they reached up over it. The counter now moves to the left of them.
+
 ## 1.2.76
 
 **Changed: the first load is quicker with more supported mods together.** The first time you load a save after adding a mod or updating this one, The Longest Year spends a few seconds working out when each item can be reached. The answers for 12 more pairs of supported mods now come with the mod, so it skips that step for them: Cornucopia - More Flowers with Stardew Valley Expanded, East Scarp, Ridgeside Village, Sunberry Village, Visit Mount Vapius or Archaeology Skill; Archaeology Skill with Cornucopia - More Crops, East Scarp or Ridgeside Village; and Visit Mount Vapius with Stardew Valley Expanded, East Scarp or Ridgeside Village. Your bundles don't change.
