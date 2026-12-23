@@ -16,14 +16,18 @@ namespace TheLongestYear.Integration
         {
             "Emily" => Strings.Get("year2.falling-out.emily.visit"),
             "Leah" => Strings.Get("year2.falling-out.leah.visit"),
+            "Willy" => Strings.Get("year2.falling-out.willy.visit"),
             _ => null,
         };
 
         /// <summary>What they say to the farmer while they keep away.</summary>
-        internal static string Apart(string name) => name switch
+        /// <param name="firstDay">It is still the day they came by.</param>
+        internal static string Apart(string name, bool firstDay) => name switch
         {
             "Emily" => Strings.Get("year2.falling-out.emily.apart"),
             "Leah" => Strings.Get("year2.falling-out.leah.apart"),
+            "Willy" when firstDay => Strings.Get("year2.falling-out.willy.repairing"),
+            "Willy" => Strings.Get("year2.falling-out.willy.apart"),
             _ => null,
         };
     }
@@ -41,7 +45,7 @@ namespace TheLongestYear.Integration
         {
             if (Run() is not { } run || !who.IsLocalPlayer || Game1.eventUp || Game1.dialogueUp || !who.CanMove
                 || __instance.IsInvisible || __instance.isSleeping.Value || !FallingOut.IsApart(run, __instance.Name)
-                || FallingOutScript.Apart(__instance.Name) is not { } line) return true;
+                || FallingOutScript.Apart(__instance.Name, FallingOut.IsFirstDay(run, __instance.Name)) is not { } line) return true;
             __instance.faceTowardFarmerForPeriod(4000, 3, faceAway: false, who);
             Game1.DrawDialogue(new Dialogue(__instance, null, line));
             __result = true;

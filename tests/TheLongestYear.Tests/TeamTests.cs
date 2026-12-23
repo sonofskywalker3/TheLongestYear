@@ -37,6 +37,9 @@ public class TeamTests
         run.DayOfMonth = 26;
         Assert.Equal("Emily", FallingOut.Visitor(run));
         Assert.False(FallingOut.IsApart(run, "Gus"));
+        Assert.True(FallingOut.IsFirstDay(run, "Emily"));
+        run.DayOfMonth = 27;
+        Assert.False(FallingOut.IsFirstDay(run, "Emily"));
         (run.Season, run.DayOfMonth) = (Season.Fall, 4);
         Assert.True(FallingOut.IsApart(run, "Emily"));
         run.DayOfMonth = 5;

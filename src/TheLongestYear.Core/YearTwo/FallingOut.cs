@@ -21,6 +21,9 @@ public static class FallingOut
     /// <summary>The villager keeps away from the farmer today.</summary>
     public static bool IsApart(RunState run, string name) => run.ApartUntil.TryGetValue(name, out int last) && Today(run) <= last;
 
+    /// <summary>Today is the morning they come by, the first of the days apart.</summary>
+    public static bool IsFirstDay(RunState run, string name) => run.ApartUntil.TryGetValue(name, out int last) && Today(run) == last - DaysApart + 1;
+
     /// <summary>Who still has to come by, or null. Someone who has stopped keeping away has nothing left to say.</summary>
     public static string? Visitor(RunState run) => run.VisitOwed is { Length: > 0 } name && IsApart(run, name) ? name : null;
 

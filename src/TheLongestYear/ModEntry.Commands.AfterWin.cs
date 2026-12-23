@@ -194,13 +194,14 @@ namespace TheLongestYear
         {
             if (!Context.IsWorldReady || !RunActivation.IsActive || !_meta.State.Year2Started)
             { this.Monitor.Log("tly_team: load a farm in Year 2 first.", LogLevel.Warn); return; }
+            if (args.Length > 1 && args[1] == "fallout") Core.YearTwo.FallingOut.Begin(_meta.Run, args[0]);   // then sleep: they come in the morning
             if (Game1.activeClickableMenu is UI.TeammatePickMenu menu && args.Length > 0)
             {
                 bool ask = args.Length == 1;   // tly_team <name> mark: only mark
                 this.Monitor.Log($"tly_team: {(ask ? "asked for" : "marked")} {args[0]} in the menu: {menu.Drive(args[0], ask)}.", LogLevel.Info);
                 return;
             }
-            string picked = args.Length > 0 ? $"pick {args[0]}: {_runController.PickTeammate(args[0])}, " : "";
+            string picked = args.Length == 1 ? $"pick {args[0]}: {_runController.PickTeammate(args[0])}, " : "";
             this.Monitor.Log($"tly_team: {picked}team [{string.Join(", ", _meta.Run.Team)}], pick due {Core.YearTwo.Team.PickDue(_meta.Run)}, " +
                 $"hit day {Core.YearTwo.Team.HitDay(_meta.Run.Seed, _meta.Run.Season)}, hits [{string.Join(", ", _meta.Run.TeamHits)}], " +
                 $"visit owed [{_meta.Run.VisitOwed}], apart [{string.Join(", ", _meta.Run.ApartUntil.Select(a => $"{a.Key} to day {a.Value}"))}].", LogLevel.Info);
