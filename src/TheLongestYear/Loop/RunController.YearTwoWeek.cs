@@ -149,7 +149,8 @@ namespace TheLongestYear.Loop
         /// <summary>Once the week's theme is picked, ask who joins this season. The Wizard is there already.</summary>
         private void AskForTeammate()
         {
-            if (!Team.PickDue(Run) || Run.OfferPresentedWeek != Run.WeekOfYear || !Context.IsPlayerFree || Game1.eventUp || Game1.farmEvent != null) return;
+            if (!Team.PickDue(Run) || Run.OfferPresentedWeek != Run.WeekOfYear || !Context.IsPlayerFree
+                || Game1.player.freezePause > 0 || Game1.eventUp || Game1.farmEvent != null) return;   // freezePause: holding up a gift, its message still to come
             List<NPC> people = TheLongestYear.Integration.GrandpaShrineReadout.Town().Where(v => Team.CanPick(Run, v.Name))
                 .Select(v => Game1.getCharacterFromName(v.Name)).Where(npc => npc is { CanSocialize: true })
                 .OrderBy(npc => npc.displayName, StringComparer.CurrentCultureIgnoreCase).ToList();
