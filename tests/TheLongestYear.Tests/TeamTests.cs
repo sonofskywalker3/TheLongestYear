@@ -30,6 +30,24 @@ public class TeamTests
         => Assert.Equal(left, Team.PointsAfterHit(name, 2000));
 
     [Fact]
+    public void A_falling_out_is_a_visit_and_seven_days_apart_that_can_run_into_the_next_season()
+    {
+        var run = new RunState { Season = Season.Summer, DayOfMonth = 25 };
+        FallingOut.Begin(run, "Emily");
+        run.DayOfMonth = 26;
+        Assert.Equal("Emily", FallingOut.Visitor(run));
+        Assert.False(FallingOut.IsApart(run, "Gus"));
+        (run.Season, run.DayOfMonth) = (Season.Fall, 4);
+        Assert.True(FallingOut.IsApart(run, "Emily"));
+        run.DayOfMonth = 5;
+        Assert.False(FallingOut.IsApart(run, "Emily"));
+        Assert.Null(FallingOut.Visitor(run));   // never met on the farm: nothing left to say
+        FallingOut.Begin(run, "Emily");
+        run.BeginNewRun(5);
+        Assert.False(FallingOut.IsApart(run, "Emily"));
+    }
+
+    [Fact]
     public void It_comes_once_in_summer_and_once_in_fall_and_waits_for_hearts_to_take()
     {
         foreach (int seed in Enumerable.Range(0, 100))

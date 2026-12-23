@@ -311,6 +311,12 @@ public sealed partial class RunState
     /// <summary>Year 2: the seasons the darkness already reached the team in.</summary>
     public List<Season> TeamHits { get; set; } = new();
 
+    /// <summary>Year 2: who still has to come to the porch about a falling out. Empty for nobody.</summary>
+    public string VisitOwed { get; set; } = "";
+
+    /// <summary>Year 2: the last day of the year each of them keeps away from the farmer.</summary>
+    public Dictionary<string, int> ApartUntil { get; set; } = new();
+
     /// <summary>Year 2: this week's goals, both cards' on a double week. Replaced by each pick.</summary>
     public List<YearTwo.WeekGoal> YearTwoGoals { get; set; } = new();
 
@@ -718,6 +724,8 @@ public sealed partial class RunState
         (YearTwoGoals ??= new()).Clear();
         (Team ??= new()).Clear();
         (TeamHits ??= new()).Clear();
+        VisitOwed = "";
+        (ApartUntil ??= new()).Clear();
         WalnutsPaid = -1;
         WalnutsAtStart = null;
         (WalnutsFoundInOrder ??= new()).Clear();

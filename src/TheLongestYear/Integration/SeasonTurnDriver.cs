@@ -138,6 +138,29 @@ namespace TheLongestYear.Integration
 
         public const string LoanSeenName = "RidgesideLoan";
 
+        /// <summary>Year 2: a villager at the porch with something to say, started the moment the farmer arrives
+        /// on the Farm, staged and ended like <see cref="StartTamperAtPorch"/>. False when it cannot start
+        /// here, and then nothing has changed and it stays owed for the next arrival. Skippable once seen.</summary>
+        public bool StartVisitAtPorch(string who, string words, Action onComplete)
+        {
+            GameLocation loc = Game1.currentLocation;
+            if (loc is not Farm || _running || Game1.eventUp || loc.currentEvent != null) return false;
+            if (FarmPorch() is not (int porchX, int porchY)) return false;
+            Microsoft.Xna.Framework.Point arrived = Game1.player.TilePoint;
+            string seen = "FallingOut" + who;
+            (int X, int Y) mark = Marks(porchX, porchY - PorchStepDown, 1)[0];
+            _monitor.Log($"Year 2: {who} is at the porch ({porchX},{porchY}), standing at ({mark.X},{mark.Y}).", LogLevel.Info);
+            loc.startEvent(new Event(SeasonTurnEventInjector.BuildVisit(who, words, porchX, porchY, arrived.X, arrived.Y,
+                Game1.player.FacingDirection, _meta.State.SeasonTurnsSeen.Contains(seen), mark), null, SeasonTurnEventKeys.EventId));
+            _reportReturn = true;
+            EndingEventCommands.HoldBlack();
+            _meta.State.SeasonTurnsSeen.Add(seen);
+            _onComplete = onComplete;
+            _running = true;
+            _startedTick = Game1.ticks;
+            return true;
+        }
+
         /// <summary>The Junimos' tiles round this door, clear of anything that would hide one
         /// (<see cref="PorchOcclusion"/>, <see cref="PorchMarks"/>), logged so a scene can be checked.</summary>
         private System.Collections.Generic.IReadOnlyList<(int X, int Y)> Marks(int doorX, int doorY, int count)

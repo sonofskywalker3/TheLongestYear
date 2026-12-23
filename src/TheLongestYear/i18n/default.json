@@ -68,6 +68,8 @@
     "year2.pick.team": "Team so far",
     "year2.pick.birthday": "Birthday: {{date}}",
     "year2.team.hit": "{{who}} seems distant this morning.",
+    "year2.falling-out.emily.visit": "@ I know we've been getting close, that's why I have to unburden my spirit to you.#$b#I dreamed that you were misaligning my crystals to cause unease and bad luck in my life.#$b#I know you wouldn't do that, but I need some time and space to process this. Please respect that.",
+    "year2.falling-out.emily.apart": "Please, I need some space...",
     "year2.box.floor": "Floor {{held}} of {{due}}",
     "year2.box.level": "Farmer level: {{held}} of {{due}}",
     "year2.box.hearts": "Hearts in town: {{held}} of {{due}}",

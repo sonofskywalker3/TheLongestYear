@@ -202,7 +202,8 @@ namespace TheLongestYear
             }
             string picked = args.Length > 0 ? $"pick {args[0]}: {_runController.PickTeammate(args[0])}, " : "";
             this.Monitor.Log($"tly_team: {picked}team [{string.Join(", ", _meta.Run.Team)}], pick due {Core.YearTwo.Team.PickDue(_meta.Run)}, " +
-                $"hit day {Core.YearTwo.Team.HitDay(_meta.Run.Seed, _meta.Run.Season)}, hits [{string.Join(", ", _meta.Run.TeamHits)}].", LogLevel.Info);
+                $"hit day {Core.YearTwo.Team.HitDay(_meta.Run.Seed, _meta.Run.Season)}, hits [{string.Join(", ", _meta.Run.TeamHits)}], " +
+                $"visit owed [{_meta.Run.VisitOwed}], apart [{string.Join(", ", _meta.Run.ApartUntil.Select(a => $"{a.Key} to day {a.Value}"))}].", LogLevel.Info);
         }
 
         private void CmdWalnut(string command, string[] args)

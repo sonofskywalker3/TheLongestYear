@@ -5,6 +5,7 @@ using StardewModdingAPI;
 using StardewValley;
 using TheLongestYear.Core;
 using TheLongestYear.Core.YearTwo;
+using TheLongestYear.Integration;
 using CoreSeason = TheLongestYear.Core.Season;
 
 namespace TheLongestYear.Loop
@@ -58,7 +59,7 @@ namespace TheLongestYear.Loop
                 if (Run.CurrentSelection == theme) return YearTwoGoalsOf(FirstCardSlot).ToList();
                 if (Run.SecondSelection == theme) return YearTwoGoalsOf(SecondCardSlot).ToList();
             }
-            return WeekGoals.Deal(Run.Seed, week, theme, Run, Town(), WalnutsFound,
+            return WeekGoals.Deal(Run.Seed, week, theme, Run, Town().Where(p => !FallingOut.IsApart(Run, p.Name)), WalnutsFound,
                 taken: firstCard is Theme first ? YearTwoGoalsFor(first, week) : null);
         }
 
@@ -68,9 +69,9 @@ namespace TheLongestYear.Loop
         {
             Run.YearTwoGoals.Clear();
             if (Run.CurrentSelection is Theme first)
-                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, first, Run, Town(), WalnutsFound, FirstCardSlot));
+                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, first, Run, Town().Where(p => !FallingOut.IsApart(Run, p.Name)), WalnutsFound, FirstCardSlot));
             if (Run.SecondSelection is Theme second)
-                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, second, Run, Town(), WalnutsFound, SecondCardSlot, Run.YearTwoGoals.ToList()));
+                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, second, Run, Town().Where(p => !FallingOut.IsApart(Run, p.Name)), WalnutsFound, SecondCardSlot, Run.YearTwoGoals.ToList()));
             _monitor.Log("Year 2: this week's goals: " + string.Join(", ",
                 Run.YearTwoGoals.Select(g => $"{g.Kind} {g.Subject} {g.ItemId} {g.Due}".Replace("  ", " "))) + ".", LogLevel.Info);
         }
@@ -125,7 +126,8 @@ namespace TheLongestYear.Loop
             Friendship friendship = Game1.player.friendshipData[name];
             int before = friendship.Points;
             friendship.Points = Team.PointsAfterHit(name, before);
-            _teamHitLastNight = name;
+            if (FallingOutScript.IsWritten(name)) FallingOut.Begin(Run, name);
+            else _teamHitLastNight = name;
             _monitor.Log($"Year 2: the darkness reached {name}, {before} -> {friendship.Points} friendship.", LogLevel.Info);
         }
 

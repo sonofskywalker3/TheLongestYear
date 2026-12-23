@@ -82,6 +82,34 @@ namespace TheLongestYear.Integration
             return BuildPorchLines(porchX, porchY, returnX, returnY, returnFacing, lines, lowSoundLine: -1, skippable, marks);
         }
 
+        /// <summary>Year 2: a villager waiting at the porch says their piece and goes. Staged and ended like
+        /// <see cref="BuildTamper"/>.</summary>
+        internal static string BuildVisit(string who, string words, int porchX, int porchY, int returnX, int returnY, int returnFacing,
+            bool skippable, (int X, int Y) mark)
+        {
+            const int up = 0, down = 2;
+            var s = new List<string>
+            {
+                "none",
+                "-1000 -1000",
+                $"farmer {porchX} {porchY} {down} {who} {mark.X} {mark.Y} {up}",
+                EndingEventCommands.BlackName,
+                $"{EndingEventCommands.ReturnToName} {returnX} {returnY} {returnFacing}",
+            };
+            if (skippable) s.Add("skippable");
+            s.Add($"warp farmer {porchX} {porchY}");
+            s.Add($"faceDirection farmer {down}");
+            s.Add($"viewport {porchX} {porchY} clamp");
+            s.Add($"{EndingEventCommands.FadeInName} {FadeMs}");
+            s.Add("pause 600");
+            s.Add($"{EndingEventCommands.SayName} {who} \"{Sanitise(words)}\"");
+            s.Add("pause 400");
+            s.Add($"{EndingEventCommands.FadeOutName} 1200");
+            s.Add($"addMailReceived {SeasonTurnEventKeys.SeenMail}");
+            s.Add("end");
+            return string.Join("/", s);
+        }
+
         /// <summary>A porch scene of spoken lines, the first and last from the first Junimo and the ones
         /// between from the second: behind black on the porch step, the lines, a fade, and the farmer back
         /// on the tile and facing he arrived at.</summary>

@@ -412,6 +412,7 @@ namespace TheLongestYear
             TheLongestYear.Patches.ParrotJobGlue.Monitor = this.Monitor;
             TheLongestYear.Patches.ParrotJobGlue.Run = () => RunActivation.IsActive ? _meta.Run : null;
             TheLongestYear.Patches.ParrotJobGlue.Meta = () => _meta.State;
+            TheLongestYear.Integration.FallingOutTalkPatch.Run = () => RunActivation.IsActive && _meta.State.Year2Started ? _meta.Run : null;
             TheLongestYear.Integration.GrandpaShrineReadout.Meta = () => RunActivation.IsActive ? _meta.State : null;
             helper.Events.GameLoop.Saved += (_, _) => { if (RunActivation.IsActive) TheLongestYear.Loop.YearTwoSave.OnSaved(_meta.State); };
             helper.Events.Specialized.LoadStageChanged += TheLongestYear.Loop.ResetSave.OnLoadStageChanged;
