@@ -92,11 +92,16 @@ public class YearTwoShopTests
         var state = new MetaState { Year2Started = true, OwnedUpgrades = { "keep_parrot_turtle", "keep_parrot_mailbox" } };
         Assert.Equal(15, ParrotKeeps.WalnutsNotPaid(state));
         Assert.Contains("Island_Turtle", WayKeeps.MailFor(state));
+        state.OwnedUpgrades.Add(YearTwoPowers.CheapParrots);
+        Assert.Equal(8 + 4, ParrotKeeps.WalnutsNotPaid(state));
     }
 
     [Theory]
     [InlineData(YearTwoPowers.Holes)]
     [InlineData(YearTwoPowers.HeartsStay)]
+    [InlineData(YearTwoPowers.CheapParrots)]
+    [InlineData(YearTwoPowers.WalnutFinder)]
+    [InlineData(YearTwoPowers.SolvedPuzzles)]
     [InlineData("keep_cavern_50")]
     public void AYearTwoPowerIsSoldInYearTwoOnly(string id)
     {

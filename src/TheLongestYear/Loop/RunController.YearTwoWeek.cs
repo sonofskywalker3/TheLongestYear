@@ -89,6 +89,9 @@ namespace TheLongestYear.Loop
             TheLongestYear.Patches.SiteGlue.Look();
             if (Context.IsPlayerFree) TheLongestYear.Integration.QiTotem.GiveIfDue(Run);
             TheLongestYear.Integration.MorrisOnIsland.Tick(Run);
+            TheLongestYear.Patches.ParrotJobGlue.SetPrices();
+            TheLongestYear.Integration.WalnutFinder.Tick();
+            TheLongestYear.Integration.SolvedPuzzles.Tick();
         }
 
         private void PayWalnuts()

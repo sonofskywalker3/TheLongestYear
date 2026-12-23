@@ -125,6 +125,12 @@ namespace TheLongestYear
                 case "bomb" when here.objects.Pairs.Where(p => p.Value.modData.ContainsKey("TheLongestYear/JojaDeposit")).Select(p => (Vector2?)p.Key).FirstOrDefault() is { } node:
                     here.explode(node + Vector2.One, 7, Game1.player);
                     break;
+                case "puzzles":
+                    foreach (string key in new[] { "IslandShrinePuzzle", "IslandWestCavePuzzle", "BananaShrine" }) Game1.player.team.MarkCollectedNut(key);
+                    break;
+                case "finder":
+                    this.Monitor.Log($"tly_site: {Game1.netWorldState.Value.GoldenWalnutsFound} walnuts found, {here.debris.Count(d => d.item?.QualifiedItemId == "(O)73")} on the ground, near: {Integration.WalnutFinder.Describe()}; remembered [{string.Join(",", _meta.State.PuzzlesSolved)}]; prices {string.Join(", ", (here as StardewValley.Locations.IslandLocation)?.parrotUpgradePerches.Select(p => $"{p.upgradeName.Value} {p.requiredNuts.Value}") ?? Array.Empty<string>())}.", LogLevel.Info);
+                    break;
                 case "trust" when args.Length > 1 && int.TryParse(args[1], out int trust):
                     _meta.Run.MorrisTrust = trust;
                     break;

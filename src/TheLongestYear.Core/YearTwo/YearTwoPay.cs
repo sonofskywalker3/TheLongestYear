@@ -8,7 +8,7 @@ namespace TheLongestYear.Core.YearTwo;
 public static class YearTwoPay
 {
     // Stand-in numbers until the economy is tuned.
-    public const int Walnut = 2, Heart = 10, ParrotJob = 60, Site = 150;
+    public const int Walnut = 2, Heart = 10, ParrotJob = 60, Site = 300;
 
     public const string WalnutsDouble = "walnut_jp_up", WalnutsUnpaid = "walnut_jp_off",
         GiftsUp = "gifts_up", GiftsDown = "gifts_down";

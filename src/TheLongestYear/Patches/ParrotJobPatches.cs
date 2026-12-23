@@ -51,6 +51,15 @@ namespace TheLongestYear.Patches
                     perch.UpdateCompletionStatus();
         }
 
+        /// <summary>Every perch asks what this farm pays. The game's own recount reads the same number.</summary>
+        internal static void SetPrices()
+        {
+            if (!GrandpaShrineReadout.Active) return;
+            foreach (ParrotUpgradePerch perch in Game1.locations.OfType<IslandLocation>().SelectMany(l => l.parrotUpgradePerches))
+                if (ParrotKeeps.All.FirstOrDefault(k => k.Job == perch.upgradeName.Value) is { } job)
+                    perch.requiredNuts.Value = ParrotKeeps.Price(job, Meta());
+        }
+
         private static T Island<T>() where T : IslandLocation => Game1.locations.OfType<T>().First();
 
         /// <summary>The run, when this perch asks for supplies on this farm; otherwise null.</summary>
