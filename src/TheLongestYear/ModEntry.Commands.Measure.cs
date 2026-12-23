@@ -177,6 +177,50 @@ namespace TheLongestYear
         /// living only in a log that gets archived on the next deploy.</summary>
         private const string SweepResultsFile = "forage-sweep-results.csv";
 
+        /// <summary><c>tly_volcanocount [days]</c>: build every volcano floor for that many different days and
+        /// count what lies there and what its monsters will drop, per full climb. Also today's wild ginger.
+        /// The live floors are cleared, so not while standing in the volcano.</summary>
+        private void CmdVolcanoCount(string command, string[] args)
+        {
+            if (!Context.IsWorldReady) { this.Monitor.Log("Load a save first.", LogLevel.Warn); return; }
+            int days = args.Length > 0 && int.TryParse(args[0], out int n) ? n : 10;
+            uint today = Game1.stats.DaysPlayed;
+            var found = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            void Add(string what, int count) => found[what] = found.GetValueOrDefault(what) + count;
+            try
+            {
+                for (int day = 0; day < days; day++)
+                {
+                    Game1.stats.DaysPlayed = today + (uint)day;   // the floors' seed
+                    StardewValley.Locations.VolcanoDungeon.ClearAllLevels();
+                    for (int floor = 0; floor < 10; floor++)
+                    {
+                        var level = StardewValley.Locations.VolcanoDungeon.GetLevel(StardewValley.Locations.VolcanoDungeon.GetLevelName(floor));
+                        foreach (StardewValley.Object o in level.objects.Values)
+                        {
+                            Add($"on floor: {o.QualifiedItemId} {o.Name}", 1);
+                            if (o is StardewValley.Objects.Chest chest)
+                                foreach (Item item in chest.Items) Add($"in chests: {item.QualifiedItemId} {item.Name}", item.Stack);
+                        }
+                        foreach (StardewValley.Monsters.Monster monster in level.characters.OfType<StardewValley.Monsters.Monster>())
+                        {
+                            Add($"monster: {monster.Name}", 1);
+                            foreach (string drop in monster.objectsToDrop) Add($"dropped: {drop}", 1);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                Game1.stats.DaysPlayed = today;
+                StardewValley.Locations.VolcanoDungeon.ClearAllLevels();
+            }
+            foreach ((string what, int count) in found)
+                this.Monitor.Log($"[Volcano] {what}: {(double)count / days:0.0} a climb", LogLevel.Info);
+            foreach (string name in new[] { "IslandWest", "IslandNorth" })
+                this.Monitor.Log($"[Volcano] wild ginger on {name} today: {Game1.getLocationFromName(name)?.terrainFeatures.Values.Count(f => f is StardewValley.TerrainFeatures.HoeDirt { crop: { } crop } && crop.forageCrop.Value)}", LogLevel.Info);
+        }
+
         /// <summary>Water bodies worth potting, one pot cluster each. Crab pot catch tables are
         /// keyed off whether the water is ocean or fresh (decompile CrabPot.DayUpdate), so the
         /// Beach is the one that matters most and the rest cover the freshwater table.</summary>
