@@ -5,6 +5,7 @@ using StardewModdingAPI;
 using StardewModdingAPI.Events;
 using StardewValley;
 using TheLongestYear.Core;
+using TheLongestYear.Core.YearTwo;
 using CoreSeason = TheLongestYear.Core.Season;
 using TheLongestYear.Core.Day28;
 
@@ -111,10 +112,18 @@ namespace TheLongestYear.Loop
         private void YearTwoArrive()
         {
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
+            NoteWaysAtStart();
             RunBaseline kept = RunBaselineBuilder.Build(_store.State, Run, new PlayerSnapshot(), 0);
             foreach ((int skill, int from, int to) in FarmerReset.RaiseToKeeps(
-                Game1.player, kept, _store.State.CookbookRecipes, _store.State.CraftbookRecipes, _monitor))
+                Game1.player, kept, _store.State.CookbookRecipes, _store.State.CraftbookRecipes,
+                WayKeeps.MailFor(_store.State), _monitor))
                 _reset.ProfessionPicker.Enqueue(skill, to, from);
+        }
+
+        private void NoteWaysAtStart()
+        {
+            WayKeeps.NoteStart(_store.State, Game1.player.hasOrWillReceiveMail);
+            _monitor.Log($"Year 2: the first morning has [{string.Join(", ", _store.State.WaysAtStart)}].", LogLevel.Trace);
         }
 
         /// <summary>The first morning again.</summary>
@@ -131,6 +140,7 @@ namespace TheLongestYear.Loop
         {
             long left = _store.State.JunimoPoints;
             TheLongestYear.Core.YearTwo.YearTwoFarm.Begin(_store.State);
+            NoteWaysAtStart();
             Run.ResetFocus();   // no focus cards in Year 2, so none left over from the winning loop either
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _store.Save();

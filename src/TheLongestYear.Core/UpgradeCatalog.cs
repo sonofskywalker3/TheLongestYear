@@ -446,6 +446,7 @@ public static class UpgradeCatalog
         entries.AddRange(UpgradeCatalogGenerators.CarryoverMasteryKeeps());
         entries.AddRange(UpgradeCatalogGenerators.CarryoverBookKeeps());
         entries.AddRange(UpgradeCatalogGenerators.CarryoverWalletKeeps());
+        entries.AddRange(YearTwo.WayKeeps.Rows());
         entries.AddRange(UpgradeCatalogGenerators.CarryoverStardropKeeps());
         entries.AddRange(UpgradeCatalogGenerators.EfficiencyExpBoosts());
         entries.AddRange(GearPowers.Rows());

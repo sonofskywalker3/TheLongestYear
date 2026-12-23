@@ -64,6 +64,24 @@ public class YearTwoShopTests
         Assert.False(YearTwoShop.HasPrerequisite(UpgradeCatalog.TryGet("stash_2")!, new MetaState { Year2Started = true }));
     }
 
+    [Fact]
+    public void AWayInIsSoldOnlyWhenTheFirstMorningLackedIt()
+    {
+        var state = new MetaState();
+        UpgradeDefinition boat = UpgradeCatalog.TryGet(WayKeeps.BoatId)!, key = UpgradeCatalog.TryGet(WayKeeps.SkullKeyId)!;
+        Assert.False(YearTwoShop.Sells(boat, state));
+        Assert.True(YearTwoShop.Sells(key, state));
+
+        state.Year2Started = true;
+        WayKeeps.NoteStart(state, mail => mail == "HasSkullKey");
+        Assert.True(YearTwoShop.Sells(boat, state));
+        Assert.False(YearTwoShop.Sells(key, state));
+        Assert.False(KeepShopFilter.IsBuyable(boat, state, _ => false));
+        Assert.Empty(WayKeeps.MailFor(state));
+        state.OwnedUpgrades.Add(WayKeeps.BoatId);
+        Assert.Contains("willyBoatFixed", WayKeeps.MailFor(state));
+    }
+
     [Theory]
     [InlineData(1, 30, 15)]
     [InlineData(10, 300, 150)]

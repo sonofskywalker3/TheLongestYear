@@ -304,6 +304,9 @@ public sealed class MetaState
     /// <summary>The farm is in Year 2.</summary>
     public bool Year2Started { get; set; }
 
+    /// <summary>Year 2: the ways in the farm already had on its first morning (<see cref="YearTwo.WayKeeps"/>).</summary>
+    public List<string> WaysAtStart { get; set; } = new();
+
     /// <summary>Year 2: the parts of a season the story has explained, on this loop or an earlier one.
     /// The others show as ???.</summary>
     public List<YearTwo.GatePart> KnownSeasonParts { get; set; } = new();

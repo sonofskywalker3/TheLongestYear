@@ -10,10 +10,11 @@ namespace TheLongestYear.Loop
     internal sealed partial class FarmerReset
     {
         /// <summary>A Year 2 loop starts from a farmer who has already lived a year, so a keep there only
-        /// ever raises: skill levels, hearts, and the recipes in the two books. Returns each skill raised,
+        /// ever raises: skill levels, hearts, the ways in, and the recipes in the two books. Returns each skill raised,
         /// with the level it had, for the profession picks.</summary>
         internal static IReadOnlyList<(int Skill, int From, int To)> RaiseToKeeps(
-            Farmer p, RunBaseline kept, IReadOnlyList<string> cookbook, IReadOnlyList<string> craftbook, IMonitor monitor)
+            Farmer p, RunBaseline kept, IReadOnlyList<string> cookbook, IReadOnlyList<string> craftbook,
+            IReadOnlyList<string> waysIn, IMonitor monitor)
         {
             var raised = new List<(int Skill, int From, int To)>();
             foreach ((int skill, int to) in kept.SkillLevels)
@@ -42,13 +43,15 @@ namespace TheLongestYear.Loop
                 hearts.Add($"{name} {points / AfterWinPowers.PointsPerHeart}");
             }
 
+            foreach (string flag in waysIn) p.mailReceived.Add(flag);
+
             GrantBankedRecipes(p.cookingRecipes, cookbook);
             GrantBankedRecipes(p.craftingRecipes, craftbook);
             GrantLevelGatedRecipes(p);
 
             monitor.Log(
                 $"Year 2 keeps: skills [{string.Join(", ", raised.Select(r => $"{Farmer.getSkillNameFromIndex(r.Skill)} {r.From} -> {r.To}"))}], " +
-                $"hearts [{string.Join(", ", hearts)}], recipes in the books {cookbook.Count} and {craftbook.Count}.", LogLevel.Info);
+                $"hearts [{string.Join(", ", hearts)}], ways in [{string.Join(", ", waysIn)}], recipes in the books {cookbook.Count} and {craftbook.Count}.", LogLevel.Info);
             return raised;
         }
     }
