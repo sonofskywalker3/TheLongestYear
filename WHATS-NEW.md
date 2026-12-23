@@ -2,6 +2,10 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.76
+
+**Changed: the first load is quicker with more supported mods together.** The first time you load a save after adding a mod or updating this one, The Longest Year spends a few seconds working out when each item can be reached. The answers for 12 more pairs of supported mods now come with the mod, so it skips that step for them: Cornucopia - More Flowers with Stardew Valley Expanded, East Scarp, Ridgeside Village, Sunberry Village, Visit Mount Vapius or Archaeology Skill; Archaeology Skill with Cornucopia - More Crops, East Scarp or Ridgeside Village; and Visit Mount Vapius with Stardew Valley Expanded, East Scarp or Ridgeside Village. Your bundles don't change.
+
 ## 1.2.75
 
 **Fixed: a Lava Eel ask could turn into another fish.** If a bundle asked for Lava Eel, the ask was swapped for a different fish the next time you opened the save. You can catch Lava Eel in the mines (floors 80 to 119), so the ask now stays. An ask that was already swapped keeps its new fish.
