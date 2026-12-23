@@ -41,6 +41,17 @@ public class WeekGoalsTests
     }
 
     [Fact]
+    public void A_double_weeks_second_card_asks_for_nothing_the_first_does()
+    {
+        var run = new RunState();
+        ParrotJobs.Hire(run, Bridge, 10);
+        List<WeekGoal> first = WeekGoals.Deal(1, 5, Theme.Mining, run, Town, 0);
+        List<WeekGoal> second = WeekGoals.Deal(1, 5, Theme.Mixed, run, Town, 0, list: 1, taken: first);
+        Assert.Contains(second, g => g.ItemId == Wood);
+        Assert.Empty(first.Select(g => (g.Kind, g.Subject, g.ItemId)).Intersect(second.Select(g => (g.Kind, g.Subject, g.ItemId))));
+    }
+
+    [Fact]
     public void Each_kind_of_goal_is_reached_once_and_paid_once()
     {
         var run = new RunState();

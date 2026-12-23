@@ -236,7 +236,7 @@ namespace TheLongestYear.Loop
             TheLongestYear.Integration.FamiliarityGlue.Rollup(_store.State, Run, _monitor);
             // Heart keeps: today's hearts go on the record before tonight's save.
             TheLongestYear.Integration.HeartKeepGlue.Refresh(_store.State, _monitor);
-            PayYearTwoHearts();
+            PayYearTwoNight();
             HitTeamTonight();
             TheLongestYear.Integration.VaultPaymentSync.Reconcile(Run);
             // Mirror the ledger from the board before the gate reads it, so the gate judges exactly

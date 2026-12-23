@@ -50,14 +50,16 @@ namespace TheLongestYear.Loop
             => Enum.GetValues<Theme>().Where(t => !picked.Contains(t) && YearTwoAskable(t) > 0).ToList();
 
         /// <summary>The goals a Year 2 card shows: the week's own once its theme is picked, otherwise what the pick would deal.</summary>
-        public IReadOnlyList<WeekGoal> YearTwoGoalsFor(Theme theme, int week)
+        /// <param name="firstCard">On a double week's second card, the first card's theme.</param>
+        public IReadOnlyList<WeekGoal> YearTwoGoalsFor(Theme theme, int week, Theme? firstCard = null)
         {
             if (week == Run.WeekOfYear && Run.OfferPresentedWeek == week)
             {
                 if (Run.CurrentSelection == theme) return YearTwoGoalsOf(FirstCardSlot).ToList();
                 if (Run.SecondSelection == theme) return YearTwoGoalsOf(SecondCardSlot).ToList();
             }
-            return WeekGoals.Deal(Run.Seed, week, theme, Run, Town(), WalnutsFound);
+            return WeekGoals.Deal(Run.Seed, week, theme, Run, Town(), WalnutsFound,
+                taken: firstCard is Theme first ? YearTwoGoalsFor(first, week) : null);
         }
 
         private IEnumerable<WeekGoal> YearTwoGoalsOf(int list) => Run.YearTwoGoals.Where(g => g.List == list);
@@ -68,7 +70,7 @@ namespace TheLongestYear.Loop
             if (Run.CurrentSelection is Theme first)
                 Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, first, Run, Town(), WalnutsFound, FirstCardSlot));
             if (Run.SecondSelection is Theme second)
-                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, second, Run, Town(), WalnutsFound, SecondCardSlot));
+                Run.YearTwoGoals.AddRange(WeekGoals.Deal(Run.Seed, Run.WeekOfYear, second, Run, Town(), WalnutsFound, SecondCardSlot, Run.YearTwoGoals.ToList()));
             _monitor.Log("Year 2: this week's goals: " + string.Join(", ",
                 Run.YearTwoGoals.Select(g => $"{g.Kind} {g.Subject} {g.ItemId} {g.Due}".Replace("  ", " "))) + ".", LogLevel.Info);
         }
@@ -82,15 +84,19 @@ namespace TheLongestYear.Loop
             if (ticks % WeekCheckTicks != 0 || !Context.IsWorldReady || !Context.IsMainPlayer || !RunActivation.IsActive || !IsYearTwo
                 || YearTwoRewind.Arriving || Game1.newDay) return;
             if (!YearTwoPay.HasStarted(Run)) StartYearTwoPay();
-            Earn(JpSource.Walnuts, YearTwoPay.ForWalnuts(Run, WalnutsFound,
-                ActiveEffectsProvider.ActiveBonus(YearTwoPay.WalnutsDouble), ActiveEffectsProvider.ActiveLiability(YearTwoPay.WalnutsUnpaid)));
+            PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
         }
 
-        /// <summary>The night's pay for hearts gained, before the save.</summary>
-        private void PayYearTwoHearts()
+        private void PayWalnuts()
+            => Earn(JpSource.Walnuts, YearTwoPay.ForWalnuts(Run, WalnutsFound,
+                ActiveEffectsProvider.ActiveBonus(YearTwoPay.WalnutsDouble), ActiveEffectsProvider.ActiveLiability(YearTwoPay.WalnutsUnpaid)));
+
+        /// <summary>The night's pay, before the save: hearts gained, and a walnut found in the day's last second.</summary>
+        private void PayYearTwoNight()
         {
             if (!IsYearTwo) return;
+            PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
             Earn(JpSource.Hearts, YearTwoPay.ForHearts(Run, AllHearts()));
         }

@@ -67,9 +67,14 @@ public static class WeekGoals
             .Take(SelectionService.OfferSize).ToList();
 
     /// <summary>A card's goals. A gathering card asks for its open supplies first and fills up with people.</summary>
+    /// <param name="taken">A double week's first card: nothing on it is asked for again.</param>
     public static List<WeekGoal> Deal(
-        int seed, int week, Theme theme, RunState run, IEnumerable<Townsperson> town, int walnutsFound, int list = 0)
+        int seed, int week, Theme theme, RunState run, IEnumerable<Townsperson> town, int walnutsFound, int list = 0,
+        IReadOnlyCollection<WeekGoal>? taken = null)
     {
+        bool Taken(WeekGoalKind kind, string subject, string itemId = "")
+            => taken?.Any(g => g.Kind == kind && g.Subject == subject && g.ItemId == itemId) == true;
+
         if (theme == Theme.Walnuts)
             return new List<WeekGoal> { new() { Kind = WeekGoalKind.Walnuts, Due = WalnutsDue, From = walnutsFound, List = list } };
 
@@ -77,10 +82,10 @@ public static class WeekGoals
         if (theme != Theme.Friendship)
             goals.AddRange(run.ParrotSupplies.Keys.OrderBy(job => job, StringComparer.Ordinal)
                 .SelectMany(job => ParrotJobs.Missing(run, job).Select(s => (Job: job, Supply: s)))
-                .Where(s => theme == Theme.Mixed || ThemeOf(s.Supply.ItemId) == theme)
+                .Where(s => (theme == Theme.Mixed || ThemeOf(s.Supply.ItemId) == theme) && !Taken(WeekGoalKind.Supply, s.Job, s.Supply.ItemId))
                 .Take(PerCard)
                 .Select(s => new WeekGoal { Kind = WeekGoalKind.Supply, Subject = s.Job, ItemId = s.Supply.ItemId, Due = s.Supply.Count, List = list }));
-        goals.AddRange(town.Where(p => p.Hearts < p.MostHearts)
+        goals.AddRange(town.Where(p => p.Hearts < p.MostHearts && !Taken(WeekGoalKind.Hearts, p.Name))
             .OrderBy(p => p.Name, StringComparer.Ordinal).ToList()
             .Select((p, i) => (Person: p, Order: RollSeed.Mix(seed, week, DealSalt, (int)theme, i)))
             .OrderBy(p => p.Order).Take(PerCard - goals.Count)

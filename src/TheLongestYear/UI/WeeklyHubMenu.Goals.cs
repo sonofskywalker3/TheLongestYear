@@ -60,7 +60,7 @@ namespace TheLongestYear.UI
 
             if (_runController.IsYearTwo)
             {
-                foreach (var goal in _runController.YearTwoGoalsFor(theme.Value, OfferWeek))
+                foreach (var goal in _runController.YearTwoGoalsFor(theme.Value, OfferWeek, ownedByOtherCard != null ? _offer[LeftSlot] : null))
                 {
                     dest.Add(HeartGoalIcon.For(goal));
                     bundleDest.Add("");
