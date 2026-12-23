@@ -15,8 +15,9 @@
 #
 # Usage:  pwsh -NoProfile -File release.ps1            (build + GitHub release + Nexus file)
 #         pwsh -NoProfile -File release.ps1 -SkipBuild (reuse existing zip)
+#         pwsh -NoProfile -File release.ps1 -CheckOnly (only say what stands in the way)
 
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$CheckOnly)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Push-Location $root
@@ -30,6 +31,12 @@ try {
     if (git status --porcelain) {
         throw "Working tree is dirty. Commit (and bump manifest/docs) before releasing."
     }
+    # Guard: no story text that is only standing in for the written version.
+    $placeholders = Get-Content (Join-Path $root 'tools\placeholder-script.txt') | Where-Object { $_ -and $_ -notlike '#*' }
+    $keys = (Get-Content (Join-Path $root 'src\TheLongestYear\i18n\default.json') | Select-String '^\s*"([^"]+)"\s*:').ForEach({ $_.Matches[0].Groups[1].Value })
+    $left = $keys | Where-Object { $key = $_; $placeholders | Where-Object { $key -like $_ } }
+    if ($left) { throw "Story text still to be written:`n  $($left -join "`n  ")" }
+    if ($CheckOnly) { Write-Host 'Nothing stands in the way of a release.'; return }
     # Guard: tag not already released.
     if (gh release view $tag 2>$null) {
         throw "Release $tag already exists. Bump the version in manifest.json first."

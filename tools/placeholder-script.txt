@@ -1,0 +1,6 @@
+# Story text that is only standing in until the written version is ready: scenes, dialogue, letters and notes.
+# One i18n key a line; a trailing * covers every key that starts that way. Take a line out when its final text
+# is in. release.ps1 refuses while any key here is still in i18n/default.json.
+year2.morris.*
+year2.team.hit
+year2.site.cove-not-empty
