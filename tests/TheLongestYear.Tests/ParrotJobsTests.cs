@@ -88,6 +88,16 @@ public class WalnutLogTests
     }
 
     [Fact]
+    public void BirdiesFiveGoTogetherAndTheSpareOnesAreInHand()
+    {
+        (MetaState meta, RunState run) = Loop(("Bush_A", 1), ("Birdie", 5));
+        meta.OwnedUpgrades.Add("keep_parrot_volcano_bridge");   // 5 walnuts
+        WalnutLog.TakeForKeeps(meta, run);
+        Assert.Equal(Found(("Bush_A", 1), ("Birdie", 5)), WalnutLog.Taken(meta));
+        Assert.Equal(1, WalnutLog.LeftOver(meta));
+    }
+
+    [Fact]
     public void AKeepTakesTheFirstOnesFoundAndTheNextKeepTakesFromTheLoopItWasBoughtIn()
     {
         (MetaState meta, RunState run) = Loop(("Bush_A", 1), ("IslandFishing", 1), ("Buried_B", 1), ("IslandFishing", 2), ("Bush_C", 1), ("Bush_D", 1));

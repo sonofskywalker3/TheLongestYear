@@ -31,8 +31,11 @@ public static class WalnutLog
         ["TigerSlimeNut"] = 1, ["MusselStone"] = 5, ["IslandFarming"] = 5, ["IslandFishing"] = 5, ["VolcanoNormalChest"] = 1,
         ["VolcanoRareChest"] = 1, ["VolcanoBarrel"] = 5, ["VolcanoMining"] = 5, ["VolcanoMonsterDrop"] = 5,
         ["Island_N_BuriedTreasureNut"] = 1, ["Island_W_BuriedTreasureNut"] = 1, ["Island_W_BuriedTreasureNut2"] = 1,
-        ["Darts"] = 3, ["Birdie"] = 5,
+        ["Darts"] = 3, [Birdie] = 5,
     };
+
+    /// <summary>On the game's list of repeating ones, but she gives them all at once and only once.</summary>
+    private const string Birdie = "Birdie";
 
     public static int WorthOf(string source) => Worth.GetValueOrDefault(source, 1);
 
@@ -70,7 +73,7 @@ public static class WalnutLog
     }
 
     /// <summary>At the end of a loop: each parrot job kept since the last one takes the first walnuts of this
-    /// loop, as many as it cost. A puzzle that gives several goes whole; what it gave over the cost is in hand
+    /// loop, as many as it cost. A puzzle that gives several goes whole, and so does Birdie; what it gave over the cost is in hand
     /// on the first morning (<see cref="LeftOver"/>).</summary>
     public static void TakeForKeeps(MetaState meta, RunState run)
     {
@@ -81,7 +84,7 @@ public static class WalnutLog
         foreach (WalnutFind find in run.WalnutsFoundInOrder)
         {
             if (still <= 0) return;
-            int count = Repeating.ContainsKey(find.Source) ? Math.Min(find.Count, still) : find.Count;
+            int count = Repeating.ContainsKey(find.Source) && find.Source != Birdie ? Math.Min(find.Count, still) : find.Count;
             meta.WalnutsTaken.Add(find with { Count = count });
             still -= count;
         }
