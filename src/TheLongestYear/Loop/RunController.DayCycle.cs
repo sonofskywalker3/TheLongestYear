@@ -120,6 +120,7 @@ namespace TheLongestYear.Loop
                 Game1.player, kept, _store.State.CookbookRecipes, _store.State.CraftbookRecipes,
                 WayKeeps.MailFor(_store.State), _monitor))
                 _reset.ProfessionPicker.Enqueue(skill, to, from);
+            TheLongestYear.Patches.ParrotJobGlue.BuildKept(_store.State);
         }
 
         private void NoteWaysAtStart()

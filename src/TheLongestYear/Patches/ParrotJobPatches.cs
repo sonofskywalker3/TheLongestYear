@@ -7,6 +7,7 @@ using Microsoft.Xna.Framework.Graphics;
 using StardewModdingAPI;
 using StardewValley;
 using StardewValley.BellsAndWhistles;
+using StardewValley.Locations;
 using TheLongestYear.Core;
 using TheLongestYear.Core.YearTwo;
 using TheLongestYear.Integration;
@@ -24,9 +25,33 @@ namespace TheLongestYear.Patches
 
         internal static IMonitor Monitor;
         internal static Func<RunState> Run = () => null;
+        internal static Func<MetaState> Meta = () => null;
 
         /// <summary>A job has all its supplies: it pays its JP.</summary>
         internal static Action Finished = () => { };
+
+        /// <summary>The jobs this farm keeps, standing on the first morning. Their mail is already there.</summary>
+        internal static void BuildKept(MetaState state)
+        {
+            foreach (ParrotKeep keep in ParrotKeeps.Bought(state))
+                switch (keep.Job)
+                {
+                    case "Turtle": Island<IslandSouth>().westernTurtleMoved.Value = true; break;
+                    case "Resort": Island<IslandSouth>().resortRestored.Value = true; break;
+                    case "Bridge": Island<IslandNorth>().bridgeFixed.Value = true; break;
+                    case "Trader": Island<IslandNorth>().traderActivated.Value = true; break;
+                    case "House": Island<IslandWest>().farmhouseRestored.Value = true; break;
+                    case "House_Mailbox": Island<IslandWest>().farmhouseMailbox.Value = true; break;
+                    case "Obelisk": Island<IslandWest>().farmObelisk.Value = true; break;
+                    case "ParrotPlatforms": Game1.netWorldState.Value.ParrotPlatformsUnlocked = true; break;
+                    // The volcano is built anew at each visit and reads the mail.
+                }
+            foreach (IslandLocation island in Game1.locations.OfType<IslandLocation>())
+                foreach (ParrotUpgradePerch perch in island.parrotUpgradePerches)
+                    perch.UpdateCompletionStatus();
+        }
+
+        private static T Island<T>() where T : IslandLocation => Game1.locations.OfType<T>().First();
 
         /// <summary>The run, when this perch asks for supplies on this farm; otherwise null.</summary>
         internal static RunState RunFor(ParrotUpgradePerch perch)
@@ -118,7 +143,7 @@ namespace TheLongestYear.Patches
     }
 
     /// <summary>The chat command that recounts walnuts gives back every walnut no standing building
-    /// accounts for, and a hired parrot has built nothing yet.</summary>
+    /// accounts for. A hired parrot has built nothing yet, and a kept job cost nothing this loop.</summary>
     [HarmonyPatch(typeof(Game1), nameof(Game1.RecountWalnuts))]
     internal static class ParrotJobRecountPatch
     {
@@ -127,7 +152,8 @@ namespace TheLongestYear.Patches
         private static void AfterRecount()
         {
             if (!GrandpaShrineReadout.Active || ParrotJobGlue.Run() is not { } run || Game1.netWorldState.Value.ActivatedGoldenParrot) return;
-            Game1.netWorldState.Value.GoldenWalnuts = Math.Max(0, Game1.netWorldState.Value.GoldenWalnuts - ParrotJobs.WalnutsInHand(run));
+            Game1.netWorldState.Value.GoldenWalnuts = Math.Max(0, Game1.netWorldState.Value.GoldenWalnuts
+                - ParrotJobs.WalnutsInHand(run) + ParrotKeeps.WalnutsNotPaid(ParrotJobGlue.Meta()));
         }
     }
 

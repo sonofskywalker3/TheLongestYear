@@ -84,6 +84,16 @@ public class YearTwoShopTests
         Assert.Contains("willyBoatFixed", WayKeeps.MailFor(state));
     }
 
+    [Fact]
+    public void EveryParrotJobHasAKeepAtFifteenJpAWalnut()
+    {
+        Assert.Equal(ParrotJobs.Supplies.Keys.OrderBy(j => j), ParrotKeeps.All.Select(k => k.Job).OrderBy(j => j));
+        Assert.Equal(300, UpgradeCatalog.TryGet("keep_parrot_resort")!.Cost);
+        var state = new MetaState { Year2Started = true, OwnedUpgrades = { "keep_parrot_turtle", "keep_parrot_mailbox" } };
+        Assert.Equal(15, ParrotKeeps.WalnutsNotPaid(state));
+        Assert.Contains("Island_Turtle", WayKeeps.MailFor(state));
+    }
+
     [Theory]
     [InlineData(1, 30, 15)]
     [InlineData(10, 300, 150)]

@@ -1,0 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace TheLongestYear.Core.YearTwo;
+
+/// <summary>A parrot job that can be kept.</summary>
+/// <param name="Job">The game's name for its perch.</param>
+/// <param name="Mail">The mail the game marks it built with.</param>
+/// <param name="Walnuts">The game's price for it.</param>
+public sealed record ParrotKeep(string Job, string UpgradeId, string Mail, int Walnuts);
+
+/// <summary>
+/// Keeps for finished parrot jobs. A kept job stands on the first morning with nothing to pay: its walnuts
+/// are not taken, so every walnut found in the loop can be spent. Leo's first parrot has no keep.
+/// </summary>
+public static class ParrotKeeps
+{
+    public const string IdPrefix = "keep_parrot_";
+    private const long CostPerWalnut = 15;
+
+    public static readonly IReadOnlyList<ParrotKeep> All = new[]
+    {
+        new ParrotKeep("Turtle", IdPrefix + "turtle", "Island_Turtle", 10),
+        new ParrotKeep("Bridge", IdPrefix + "bridge", "Island_UpgradeBridge", 10),
+        new ParrotKeep("Trader", IdPrefix + "trader", "Island_UpgradeTrader", 10),
+        new ParrotKeep("Resort", IdPrefix + "resort", "Island_Resort", 20),
+        new ParrotKeep("House", IdPrefix + "house", "Island_UpgradeHouse", 20),
+        new ParrotKeep("House_Mailbox", IdPrefix + "mailbox", "Island_UpgradeHouse_Mailbox", 5),
+        new ParrotKeep("Obelisk", IdPrefix + "obelisk", "Island_W_Obelisk", 20),
+        new ParrotKeep("ParrotPlatforms", IdPrefix + "platforms", "Island_UpgradeParrotPlatform", 10),
+        new ParrotKeep("VolcanoBridge", IdPrefix + "volcano_bridge", "Island_VolcanoBridge", 5),
+        new ParrotKeep("VolcanoShortcutOut", IdPrefix + "volcano_exit", "Island_VolcanoShortcutOut", 5),
+    };
+
+    public static IEnumerable<ParrotKeep> Bought(MetaState state) => All.Where(k => state.HasUpgrade(k.UpgradeId));
+
+    /// <summary>Walnuts the game's recount takes off for jobs that cost none this loop.</summary>
+    public static int WalnutsNotPaid(MetaState state) => Bought(state).Sum(k => k.Walnuts);
+
+    public static long Cost(ParrotKeep keep) => keep.Walnuts * CostPerWalnut;
+}

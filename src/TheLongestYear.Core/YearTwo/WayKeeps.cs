@@ -8,7 +8,7 @@ namespace TheLongestYear.Core.YearTwo;
 public sealed record WayKeep(string UpgradeId, string EarnedMail, IReadOnlyList<string> MailFlags);
 
 /// <summary>
-/// Year 2's keeps for ways in. One is offered only when the farm's first Year 2 morning did not have it:
+/// Year 2's keeps for ways in and for finished parrot jobs. One is offered only when the farm's first Year 2 morning did not have it:
 /// a rewind already brings back a way in that was open that morning.
 /// </summary>
 public static class WayKeeps
@@ -25,13 +25,14 @@ public static class WayKeeps
         new WayKeep(BoatId, "willyBoatFixed", new[] { "willyBackRoomInvitation", "willyBoatTicketMachine", "willyBoatHull", "willyBoatAnchor", "willyBoatFixed" }),
         new WayKeep(SkullKeyId, "HasSkullKey", WalletKeepTable.TryGet(SkullKeyId)!.MailFlags),
         new WayKeep(TheaterId, "ccMovieTheater", new[] { "abandonedJojaMartAccessible", "ccMovieTheater" }),
-    };
+    }.Concat(ParrotKeeps.All.Select(k => new WayKeep(k.UpgradeId, k.Mail, new[] { k.Mail }))).ToArray();
 
     /// <summary>The rows only Year 2 has.</summary>
     public static IEnumerable<UpgradeDefinition> Rows()
     {
         yield return Row(BoatId, BoatCost);
         yield return Row(TheaterId, TheaterCost);
+        foreach (ParrotKeep keep in ParrotKeeps.All) yield return Row(keep.UpgradeId, ParrotKeeps.Cost(keep));
     }
 
     public static bool Is(string upgradeId) => All.Any(w => w.UpgradeId == upgradeId);
