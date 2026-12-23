@@ -8,8 +8,9 @@ namespace TheLongestYear.Core.YearTwo;
 public readonly record struct TeammateHearts(string Name, int Hearts);
 
 /// <summary>
-/// Year 2's team (Jeff, 2026-12-22). The Junimos ask for one teammate on the first day of each season, the
-/// Wizard is on it from the start, and a teammate stays until the loop ends. Everyone picked must be at
+/// Year 2's team (Jeff, 2026-12-22). The Junimos ask for one teammate on the first day of each season, and
+/// a teammate stays until the loop ends. The Wizard stands with the farmer without being asked: he is never
+/// picked, held to a heart level or reached by the darkness. Everyone picked must be at
 /// <see cref="HeartsDue"/> hearts on every season's last night. In Summer and Fall the darkness takes hearts
 /// from one of them. How many depends on the villager, and nothing in the game says which kind they are.
 /// </summary>
@@ -22,7 +23,7 @@ public static class Team
     private const int DaySalt = 0x7EA1, WhoSalt = 0x7EA2;
 
     /// <summary>In tune with nature.</summary>
-    private static readonly IReadOnlySet<string> InTune = new HashSet<string>(StringComparer.Ordinal) { "Emily", "Leah", "Linus", "Willy", Free };
+    private static readonly IReadOnlySet<string> InTune = new HashSet<string>(StringComparer.Ordinal) { "Emily", "Leah", "Linus", "Willy" };
 
     /// <summary>Have a darkness of their own behind them.</summary>
     private static readonly IReadOnlySet<string> Tested = new HashSet<string>(StringComparer.Ordinal) { "Elliott", "Shane", "Leo", "Kent", "Krobus" };
