@@ -144,10 +144,13 @@ namespace TheLongestYear
                     for (int skill = 0; skill < 5; skill++) Game1.player.gainExperience(skill, topSkill);
                     for (Core.Season s = Core.Season.Spring; s <= Core.Season.Winter; s++)
                         if (!_meta.Run.StoppedSites.Contains(s)) _meta.Run.StoppedSites.Add(s);
-                    Game1.season = StardewValley.Season.Winter;
-                    Game1.dayOfMonth = 28;
-                    _meta.Run.Season = Core.Season.Winter;
-                    _meta.Run.DayOfMonth = 28;
+                    if (args.Length < 2 || args[1] != "here")   // "here": this season's gate instead
+                    {
+                        Game1.season = StardewValley.Season.Winter;
+                        Game1.dayOfMonth = 28;
+                        _meta.Run.Season = Core.Season.Winter;
+                        _meta.Run.DayOfMonth = 28;
+                    }
                     _meta.Run.SkullFloor = deepFloor;
                     foreach (string name in new[] { "Emily", "Leah", "Linus", "Willy" }) Core.YearTwo.Team.Pick(_meta.Run, name);
                     break;
