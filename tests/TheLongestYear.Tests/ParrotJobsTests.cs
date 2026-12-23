@@ -16,23 +16,41 @@ public class ParrotJobsTests
     {
         var run = new RunState();
         Assert.False(ParrotJobs.IsHired(run, Job));
-        ParrotJobs.Hire(run, Job, 5);
-        var bag = new Dictionary<string, int> { [MagmaCap] = 4, [CinderShard] = 999, [LavaEel] = 1 };
-        Assert.Equal(new[] { new ParrotSupply(CinderShard, 20), new ParrotSupply(LavaEel, 1) }, ParrotJobs.Offer(run, Job, id => bag.GetValueOrDefault(id)));
-        ParrotJobs.Give(run, Job, new ParrotSupply(CinderShard, 20));
+        ParrotJobs.Hire(run, Job, 5, new DifficultyProfile());
+        Dictionary<string, ParrotSupply> asked = ParrotJobs.Asked(run, Job).Supplies.ToDictionary(x => x.ItemId);
+        var bag = new Dictionary<string, int> { [MagmaCap] = asked[MagmaCap].Count - 1, [CinderShard] = 999, [LavaEel] = asked[LavaEel].Count };
+        Assert.Equal(new[] { asked[CinderShard], asked[LavaEel] }, ParrotJobs.Offer(run, Job, id => bag.GetValueOrDefault(id)));
+        ParrotJobs.Give(run, Job, asked[CinderShard]);
 
         run = JsonSerializer.Deserialize<RunState>(JsonSerializer.Serialize(run))!;
-        ParrotJobs.Hire(run, Job, 5);   // paid for once: hiring again loses nothing already given
+        ParrotJobs.Hire(run, Job, 5, new DifficultyProfile());   // paid for once: hiring again loses nothing already given
         Assert.Equal(2, ParrotJobs.Left(run, Job));
         Assert.DoesNotContain(ParrotJobs.Open(run, Job), s => s.ItemId == CinderShard);
         Assert.Equal(5, ParrotJobs.WalnutsInHand(run));
-        ParrotJobs.Give(run, Job, new ParrotSupply(LavaEel, 1));
-        ParrotJobs.Give(run, Job, new ParrotSupply(MagmaCap, 5));
+        ParrotJobs.Give(run, Job, asked[LavaEel]);
+        ParrotJobs.Give(run, Job, asked[MagmaCap]);
         Assert.Empty(ParrotJobs.Open(run, Job));   // the fourth is not wanted any more
         Assert.Equal(0, ParrotJobs.WalnutsInHand(run));
 
         run.BeginNewRun(1);
         Assert.False(ParrotJobs.IsHired(run, Job));
+    }
+
+    [Fact]
+    public void AnAskIsAsLargeAsTheCommunityCentersAndStaysAsItWasWhenHired()
+    {
+        static DifficultyProfile At(DifficultyStep step) => new()
+            { AskBandLow = AskBands.For(step).Low, AskBandHigh = AskBands.For(step).High, RequireAllSlots = step == DifficultyStep.Extreme };
+        const string Job = "Trader", Corn = "(O)270";
+        int Corns(DifficultyStep step) => ParrotJobs.Size(Job, At(step)).Supplies.Single(s => s.ItemId == Corn).Count;
+        Assert.Equal((20, 35, 57, 72), (Corns(DifficultyStep.Easy), Corns(DifficultyStep.Normal), Corns(DifficultyStep.Hard), Corns(DifficultyStep.Extreme)));
+
+        var run = new RunState();
+        ParrotJobs.Hire(run, Job, 10, At(DifficultyStep.Extreme));
+        ParrotJobs.Hire(run, Job, 10, At(DifficultyStep.Easy));
+        ParrotBundle asked = ParrotJobs.Asked(run, Job);
+        Assert.Equal(asked.Supplies.Count, asked.Needed);
+        Assert.Equal(72, asked.Supplies.Single(s => s.ItemId == Corn).Count);
     }
 
     [Fact]
@@ -43,7 +61,7 @@ public class ParrotJobsTests
     public void EveryJobHasAChoiceOfSuppliesNamedOnceAndEachIsOnSomeThemesCard()
         => Assert.All(ParrotJobs.All.Values, job =>
         {
-            Assert.InRange(job.Needed, 1, job.Supplies.Count - 1);
+            Assert.InRange(job.Needed, 3, job.Supplies.Count - 1);
             Assert.All(job.Supplies, s => Assert.True(s.Count > 0 && WeekGoals.ThemeOf(s.ItemId) != null, s.ItemId));
             Assert.Equal(job.Supplies.Count, job.Supplies.Select(s => s.ItemId).Distinct().Count());
         });

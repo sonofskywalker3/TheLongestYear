@@ -217,6 +217,9 @@ namespace TheLongestYear
             }
             foreach ((string what, int count) in found)
                 this.Monitor.Log($"[Volcano] {what}: {(double)count / days:0.0} a climb", LogLevel.Info);
+            foreach (StardewValley.Locations.IslandLocation island in Game1.locations.OfType<StardewValley.Locations.IslandLocation>())
+                this.Monitor.Log($"[Volcano] {island.Name}: {island.terrainFeatures.Values.OfType<StardewValley.TerrainFeatures.Tree>().Count(t => t.growthStage.Value >= 5 && t.treeType.Value is "6" or "9")} grown palms, "
+                    + $"lying there: {string.Join(", ", island.objects.Values.Where(o => o.IsSpawnedObject).GroupBy(o => o.Name).Select(g => $"{g.Count()} {g.Key}"))}", LogLevel.Info);
             foreach (string name in new[] { "IslandWest", "IslandNorth" })
                 this.Monitor.Log($"[Volcano] wild ginger on {name} today: {Game1.getLocationFromName(name)?.terrainFeatures.Values.Count(f => f is StardewValley.TerrainFeatures.HoeDirt { crop: { } crop } && crop.forageCrop.Value)}", LogLevel.Info);
         }

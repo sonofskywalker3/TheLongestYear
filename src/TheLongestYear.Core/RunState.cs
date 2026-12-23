@@ -302,6 +302,10 @@ public sealed partial class RunState
     /// over so far by item id.</summary>
     public Dictionary<string, Dictionary<string, int>> ParrotSupplies { get; set; } = new();
 
+    /// <summary>Year 2: what each of those jobs asked for when it was hired, by item id, and how many of those it takes.</summary>
+    public Dictionary<string, Dictionary<string, int>> ParrotAsks { get; set; } = new();
+    public Dictionary<string, int> ParrotTakes { get; set; } = new();
+
     /// <summary>Year 2: the walnuts each of those jobs cost.</summary>
     public Dictionary<string, int> ParrotWalnuts { get; set; } = new();
 
@@ -721,6 +725,8 @@ public sealed partial class RunState
         DepositLeft = YearTwo.Sites.DepositNodes;
         (ParrotSupplies ??= new()).Clear();
         (ParrotWalnuts ??= new()).Clear();
+        (ParrotAsks ??= new()).Clear();
+        (ParrotTakes ??= new()).Clear();
         (YearTwoGoals ??= new()).Clear();
         (Team ??= new()).Clear();
         (TeamHits ??= new()).Clear();

@@ -27,6 +27,7 @@ namespace TheLongestYear.Patches
         internal static IMonitor Monitor;
         internal static Func<RunState> Run = () => null;
         internal static Func<MetaState> Meta = () => null;
+        internal static Func<DifficultyProfile> Difficulty = () => new DifficultyProfile();
 
         /// <summary>A job has all its supplies: it pays its JP.</summary>
         internal static Action Finished = () => { };
@@ -77,7 +78,7 @@ namespace TheLongestYear.Patches
                 return;
             }
             Game1.netWorldState.Value.GoldenWalnuts -= perch.requiredNuts.Value;
-            ParrotJobs.Hire(run, job, perch.requiredNuts.Value);
+            ParrotJobs.Hire(run, job, perch.requiredNuts.Value, Difficulty());
             Game1.playSound("eat");
             Monitor.Log($"Year 2: parrot job {job} hired for {perch.requiredNuts.Value} walnut(s).", LogLevel.Info);
             Ask(perch, run);

@@ -24,7 +24,7 @@ namespace TheLongestYear.UI
         private void BuildJobEntries()
             => _entries.AddRange(ParrotKeeps.All.Select(k => k.Job)
                 .Where(job => ParrotJobs.IsHired(_run, job) && !ParrotJobs.IsFilled(_run, job))
-                .Select(job => BundleEntry.ForJob(job, JobName(job), JobPlace(job), ParrotJobs.All[job],
+                .Select(job => BundleEntry.ForJob(job, JobName(job), JobPlace(job), ParrotJobs.Asked(_run, job),
                     ParrotJobs.Given(_run, job))));
 
         private static int IconStride(BundleEntry e) => e.Job != null ? JobIconStride : IngredientIconSize + IngredientIconGap;

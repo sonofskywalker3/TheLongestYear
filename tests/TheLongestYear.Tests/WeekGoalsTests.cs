@@ -31,9 +31,9 @@ public class WeekGoalsTests
     public void A_gathering_card_asks_for_its_open_supplies_and_fills_up_with_people()
     {
         var run = new RunState();
-        ParrotJobs.Hire(run, Bridge, 10);
+        ParrotJobs.Hire(run, Bridge, 10, new DifficultyProfile());
         List<WeekGoal> goals = WeekGoals.Deal(1, 5, Theme.Mining, run, Town, 0);
-        Assert.Equal((WeekGoalKind.Supply, FireQuartz, 3), (goals[0].Kind, goals[0].ItemId, goals[0].Due));
+        Assert.Equal((WeekGoalKind.Supply, FireQuartz, ParrotJobs.Asked(run, Bridge).Supplies.Single(s => s.ItemId == FireQuartz).Count), (goals[0].Kind, goals[0].ItemId, goals[0].Due));
         Assert.Equal(WeekGoals.PerCard, goals.Count);
         Assert.All(goals.Skip(1), g => Assert.Equal(Town.Single(p => p.Name == g.Subject).Hearts + 1, g.Due));
         Assert.DoesNotContain(goals, g => g.Subject == "Robin");   // no heart left to gain
@@ -44,7 +44,7 @@ public class WeekGoalsTests
     public void A_double_weeks_second_card_asks_for_nothing_the_first_does()
     {
         var run = new RunState();
-        ParrotJobs.Hire(run, Bridge, 10);
+        ParrotJobs.Hire(run, Bridge, 10, new DifficultyProfile());
         List<WeekGoal> first = WeekGoals.Deal(1, 5, Theme.Mining, run, Town, 0);
         List<WeekGoal> second = WeekGoals.Deal(1, 5, Theme.Mixed, run, Town, 0, list: 1, taken: first);
         Assert.Contains(second, g => g.ItemId != "" && g.ItemId != FireQuartz);
@@ -55,13 +55,13 @@ public class WeekGoalsTests
     public void Each_kind_of_goal_is_reached_once_and_paid_once()
     {
         var run = new RunState();
-        ParrotJobs.Hire(run, Bridge, 10);
+        ParrotJobs.Hire(run, Bridge, 10, new DifficultyProfile());
         run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Supply, Subject = Bridge, ItemId = Ginger, Due = 10 });
         run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Hearts, Subject = "Gus", Due = 3 });
         run.YearTwoGoals.Add(new WeekGoal { Kind = WeekGoalKind.Walnuts, Due = 10, From = 20 });
         Assert.False(WeekGoals.Check(run, _ => 2, 29));
 
-        ParrotJobs.Give(run, Bridge, new ParrotSupply(Ginger, 10));
+        ParrotJobs.Give(run, Bridge, new ParrotSupply(Ginger, 999));
         Assert.True(WeekGoals.Check(run, _ => 3, 30));
         Assert.False(WeekGoals.Check(run, _ => 0, 30));
         Assert.All(run.YearTwoGoals, g => Assert.True(g.Done));

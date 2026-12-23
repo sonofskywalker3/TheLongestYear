@@ -7,7 +7,9 @@ namespace TheLongestYear.Core.YearTwo;
 /// <summary>One kind of supply a parrot job takes, always the whole count at once.</summary>
 public readonly record struct ParrotSupply(string ItemId, int Count);
 
-/// <summary>What a parrot job asks for: any <paramref name="Needed"/> of its supplies.</summary>
+/// <summary>What a parrot job asks for: any <paramref name="Needed"/> of its supplies.
+/// In <see cref="ParrotJobs.All"/> a count is what a good week or season of gathering yields, the same measure
+/// the Community Center's asks are taken from; <see cref="ParrotJobs.Size"/> turns it into an ask.</summary>
 public sealed record ParrotBundle(int Needed, IReadOnlyList<ParrotSupply> Supplies);
 
 /// <summary>
@@ -28,30 +30,55 @@ public static class ParrotJobs
         BlueDiscus = "(O)838", Tilapia = "(O)701", LavaEel = "(O)162", Lionfish = "(O)837", Pufferfish = "(O)128", Tuna = "(O)130",
         SuperCucumber = "(O)155", Flounder = "(O)267";
 
+    private const int FewestNeeded = 2;
+
     /// <summary>Nothing a job asks for is behind that job, or behind one that needs it built first.</summary>
     public static readonly IReadOnlyDictionary<string, ParrotBundle> All =
         new Dictionary<string, ParrotBundle>(StringComparer.Ordinal)
         {
-            ["Turtle"] = Any(4, (Ginger, 5), (Coconut, 5), (Garlic, 5), (Kale, 5), (Cauliflower, 5), (Rhubarb, 3)),
-            ["House"] = Any(4, (Ginger, 10), (GoldenCoconut, 1), (MagmaCap, 3), (CinderShard, 10), (Strawberry, 5), (Cheese, 3)),
-            ["Bridge"] = Any(4, (BlueDiscus, 1), (Tilapia, 2), (GoldenCoconut, 2), (Ginger, 10), (MagmaCap, 3), (FireQuartz, 3)),
-            ["VolcanoBridge"] = Any(3, (MagmaCap, 5), (CinderShard, 20), (FireQuartz, 5), (LavaEel, 1)),
-            ["VolcanoShortcutOut"] = Any(3, (HotPepper, 10), (MagmaCap, 5), (SpicyEel, 1), (DragonTooth, 1)),
-            ["Trader"] = Any(4, (SunflowerSeeds, 20), (Sunflower, 5), (Corn, 10), (GoldenCoconut, 2), (RedCabbage, 3), (Artichoke, 3)),
-            ["Resort"] = Any(4, (Lionfish, 1), (Pufferfish, 1), (Tuna, 1), (SuperCucumber, 1), (Flounder, 1), (BlueDiscus, 1)),
-            ["House_Mailbox"] = Any(2, (Coconut, 5), (Ginger, 5), (TaroRoot, 5)),
-            ["ParrotPlatforms"] = Any(5, (Banana, 3), (Mango, 3), (Pineapple, 3), (Apple, 3), (Pomegranate, 3), (Melon, 3), (Grape, 5)),
-            ["Obelisk"] = Any(4, (Banana, 5), (Mango, 5), (DragonTooth, 2), (Starfruit, 5), (AncientFruit, 3)),
+            // Half of what the crops yield: the island farm behind the turtle is Spring's own site.
+            ["Turtle"] = Any(4, (Ginger, 50), (Coconut, 20), (Garlic, 50), (Kale, 50), (Cauliflower, 50), (Rhubarb, 50)),
+            ["House"] = Any(4, (Ginger, 99), (GoldenCoconut, 4), (MagmaCap, 20), (CinderShard, 99), (Strawberry, 99), (Cheese, 56)),
+            ["Bridge"] = Any(4, (BlueDiscus, 57), (Tilapia, 50), (GoldenCoconut, 4), (Ginger, 99), (MagmaCap, 20), (FireQuartz, 18)),
+            ["VolcanoBridge"] = Any(3, (MagmaCap, 20), (CinderShard, 99), (FireQuartz, 18), (LavaEel, 8)),
+            ["VolcanoShortcutOut"] = Any(3, (HotPepper, 99), (MagmaCap, 20), (SpicyEel, 6), (DragonTooth, 10)),
+            ["Trader"] = Any(4, (SunflowerSeeds, 99), (Sunflower, 99), (Corn, 99), (GoldenCoconut, 4), (RedCabbage, 99), (Artichoke, 99)),
+            ["Resort"] = Any(4, (Lionfish, 63), (Pufferfish, 12), (Tuna, 28), (SuperCucumber, 23), (Flounder, 28), (BlueDiscus, 57)),
+            ["House_Mailbox"] = Any(3, (Coconut, 20), (Ginger, 99), (TaroRoot, 50), (Tuna, 28)),
+            ["ParrotPlatforms"] = Any(5, (Banana, 14), (Mango, 14), (Pineapple, 50), (Apple, 14), (Pomegranate, 14), (Melon, 99), (Grape, 99)),
+            ["Obelisk"] = Any(4, (Banana, 28), (Mango, 28), (DragonTooth, 10), (Starfruit, 99), (AncientFruit, 5)),
         };
 
     public static bool IsHired(RunState run, string job) => run.ParrotSupplies.ContainsKey(job);
 
-    public static void Hire(RunState run, string job, int walnuts)
+    /// <summary>What the job asks for at this difficulty: the middle of the band a Community Center ask rolls
+    /// in, so it is as hard as those and the same every loop, and as many of its supplies as that difficulty takes.</summary>
+    public static ParrotBundle Size(string job, DifficultyProfile difficulty)
+    {
+        ParrotBundle all = All[job];
+        double share = (difficulty.AskBandLow + difficulty.AskBandHigh) / 2;
+        int needed = difficulty.RequireAllSlots ? all.Supplies.Count
+            : Math.Clamp(all.Needed + difficulty.RequiredSlotsDelta, FewestNeeded, all.Supplies.Count);
+        return new ParrotBundle(needed, all.Supplies
+            .Select(s => s with { Count = Math.Max(1, (int)Math.Round(s.Count * share, MidpointRounding.AwayFromZero)) }).ToArray());
+    }
+
+    /// <summary>The job is taken and what it asks for is settled: a later change of difficulty does not move it.</summary>
+    public static void Hire(RunState run, string job, int walnuts, DifficultyProfile difficulty)
     {
         if (!All.ContainsKey(job)) throw new ArgumentException($"No supplies are listed for '{job}'.", nameof(job));
-        run.ParrotSupplies.TryAdd(job, new Dictionary<string, int>());
-        run.ParrotWalnuts.TryAdd(job, walnuts);
+        if (!run.ParrotSupplies.TryAdd(job, new Dictionary<string, int>())) return;
+        run.ParrotWalnuts[job] = walnuts;
+        ParrotBundle asked = Size(job, difficulty);
+        run.ParrotAsks[job] = asked.Supplies.ToDictionary(s => s.ItemId, s => s.Count);
+        run.ParrotTakes[job] = asked.Needed;
     }
+
+    /// <summary>What a hired job asked for.</summary>
+    public static ParrotBundle Asked(RunState run, string job)
+        => run.ParrotAsks.TryGetValue(job, out Dictionary<string, int>? asks)
+            ? new ParrotBundle(run.ParrotTakes.GetValueOrDefault(job), asks.Select(a => new ParrotSupply(a.Key, a.Value)).ToArray())
+            : Size(job, new DifficultyProfile());
 
     /// <summary>Walnuts paid for jobs not built yet. The game counts spent walnuts by what stands.</summary>
     public static int WalnutsInHand(RunState run)
@@ -61,16 +88,16 @@ public static class ParrotJobs
         => run.ParrotSupplies[job].GetValueOrDefault(supply.ItemId) >= supply.Count;
 
     /// <summary>How many of the supplies were given.</summary>
-    public static int Given(RunState run, string job) => All[job].Supplies.Count(s => IsGiven(run, job, s));
+    public static int Given(RunState run, string job) => Asked(run, job).Supplies.Count(s => IsGiven(run, job, s));
 
     /// <summary>How many more supplies the job takes before it is built.</summary>
-    public static int Left(RunState run, string job) => Math.Max(0, All[job].Needed - Given(run, job));
+    public static int Left(RunState run, string job) => Math.Max(0, Asked(run, job).Needed - Given(run, job));
 
     public static bool IsFilled(RunState run, string job) => Left(run, job) == 0;
 
     /// <summary>The supplies the job would still take, in its listed order. Empty when it can be built.</summary>
     public static IReadOnlyList<ParrotSupply> Open(RunState run, string job)
-        => IsFilled(run, job) ? Array.Empty<ParrotSupply>() : All[job].Supplies.Where(s => !IsGiven(run, job, s)).ToList();
+        => IsFilled(run, job) ? Array.Empty<ParrotSupply>() : Asked(run, job).Supplies.Where(s => !IsGiven(run, job, s)).ToList();
 
     /// <summary>The supplies the player could hand over now.</summary>
     /// <param name="carried">How many of an item id the player carries.</param>
