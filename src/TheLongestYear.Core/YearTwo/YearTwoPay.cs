@@ -3,12 +3,12 @@ using System.Collections.Generic;
 
 namespace TheLongestYear.Core.YearTwo;
 
-/// <summary>What Year 2 pays JP for besides the week's goals: walnuts found, hearts gained and parrot jobs
-/// finished. Each pays once a loop, and nothing the loop began with pays.</summary>
+/// <summary>What Year 2 pays JP for besides the week's goals: walnuts found, hearts gained, parrot jobs
+/// finished and sites stopped. Each pays once a loop, and nothing the loop began with pays.</summary>
 public static class YearTwoPay
 {
     // Stand-in numbers until the economy is tuned.
-    public const int Walnut = 2, Heart = 10, ParrotJob = 60;
+    public const int Walnut = 2, Heart = 10, ParrotJob = 60, Site = 150;
 
     public const string WalnutsDouble = "walnut_jp_up", WalnutsUnpaid = "walnut_jp_off",
         GiftsUp = "gifts_up", GiftsDown = "gifts_down";

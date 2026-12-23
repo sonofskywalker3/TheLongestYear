@@ -83,7 +83,56 @@ namespace TheLongestYear
             { this.Monitor.Log("tly_gate: load a farm in Year 2 first.", LogLevel.Warn); return; }
             if (args.Length > 0 && args[0] == "stop" && !_meta.Run.StoppedSites.Contains(_meta.Run.Season))
                 _meta.Run.StoppedSites.Add(_meta.Run.Season);
-            this.Monitor.Log($"tly_gate: {Integration.YearTwoGate.Describe(Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness))}.", LogLevel.Info);
+            this.Monitor.Log($"tly_gate: {Integration.YearTwoGate.Describe(Integration.YearTwoGate.Read(_meta.Run, _meta.State.EffectiveDifficulty(_config).Darkness))}, taro {Patches.SiteGlue.TaroGrowing()}, deposit {_meta.Run.DepositLeft}, cove flooded {Patches.SiteGlue.CoveFlooded}.", LogLevel.Info);
+        }
+
+        private void CmdSite(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive || !_meta.State.Year2Started || args.Length == 0)
+            { this.Monitor.Log("tly_site: load a farm in Year 2 first, and say what to do.", LogLevel.Warn); return; }
+            GameLocation here = Game1.currentLocation;
+            switch (args[0])
+            {
+                case "season" when args.Length > 1 && Enum.TryParse(args[1], true, out Core.Season season):
+                    _meta.Run.Season = season;
+                    break;
+                case "taro" when args.Length > 1 && int.TryParse(args[1], out int count):
+                    GameLocation farm = Game1.getLocationFromName("IslandWest");
+                    for (int y = 0; y < farm.Map.Layers[0].LayerHeight && count > 0; y++)
+                        for (int x = 0; x < farm.Map.Layers[0].LayerWidth && count > 0; x++)
+                        {
+                            var tile = new Vector2(x, y);
+                            if (farm.doesTileHaveProperty(x, y, "Diggable", "Back") == null || farm.terrainFeatures.ContainsKey(tile) || farm.objects.ContainsKey(tile)) continue;
+                            var dirt = new StardewValley.TerrainFeatures.HoeDirt(1, farm);
+                            farm.terrainFeatures[tile] = dirt;
+                            if (dirt.plant("831", Game1.player, false)) count--;
+                        }
+                    break;
+                case "nuts":
+                    while (Game1.player.team.GetDroppedLimitedNutCount("Darts") < 3) Game1.player.team.limitedNutDrops["Darts"] = Game1.player.team.GetDroppedLimitedNutCount("Darts") + 1;
+                    Game1.player.team.collectedNutTracker.Add("Buried_IslandSouthEastCave_36_26");
+                    break;
+                case "song" when here is StardewValley.Locations.IslandSouthEast beach:
+                    here.GetWeather().IsRaining = true;
+                    foreach (int pitch in new[] { 600, 1500, 1300, 900, 1100 }) beach.OnFlutePlayed(pitch);
+                    break;
+                case "use" when args.Length > 1 && Game1.player.Items.Take(12).ToList().FindIndex(i => i?.QualifiedItemId == args[1]) is >= 0 and int slot:
+                    Game1.player.CurrentToolIndex = slot;
+                    Vector2 faced = Game1.player.GetGrabTile();
+                    if (!here.checkAction(new xTile.Dimensions.Location((int)faced.X, (int)faced.Y), Game1.viewport, Game1.player) && Game1.player.ActiveObject is { } held)
+                        held.performUseAction(here);
+                    break;
+                case "bomb" when here.objects.Pairs.Where(p => p.Value.modData.ContainsKey("TheLongestYear/JojaDeposit")).Select(p => (Vector2?)p.Key).FirstOrDefault() is { } node:
+                    here.explode(node + Vector2.One, 7, Game1.player);
+                    break;
+                case "warps":
+                    this.Monitor.Log("tly_site: " + string.Join(", ", here.warps.Select(w => $"{w.X},{w.Y} -> {w.TargetName}")), LogLevel.Info);
+                    break;
+                default:
+                    this.Monitor.Log("tly_site: cannot do that here.", LogLevel.Warn);
+                    return;
+            }
+            this.Monitor.Log($"tly_site: {string.Join(" ", args)} done.", LogLevel.Info);
         }
 
         private void CmdGift(string command, string[] args)

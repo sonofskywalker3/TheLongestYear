@@ -15,6 +15,8 @@ public enum JpSource
     Walnuts,
     /// <summary>Year 2: parrot jobs finished.</summary>
     ParrotJobs,
+    /// <summary>Year 2: Joja stopped at a site.</summary>
+    Sites,
 }
 
 /// <summary>JP earned this loop, by source (spec 2026-11-10 shrine planning, amendment F). Only
@@ -30,6 +32,7 @@ public sealed class JpLedger
     public long Hearts { get; set; }
     public long Walnuts { get; set; }
     public long ParrotJobs { get; set; }
+    public long Sites { get; set; }
 
     /// <summary>The ledger started part way through the loop (a save from before the ledger), so
     /// it covers only what was earned since the update.</summary>
@@ -45,10 +48,11 @@ public sealed class JpLedger
         JpSource.Hearts => Hearts,
         JpSource.Walnuts => Walnuts,
         JpSource.ParrotJobs => ParrotJobs,
+        JpSource.Sites => Sites,
         _ => 0,
     };
 
-    public long Total() => Bundles + Rooms + WeeklyThemes + ShrineGoals + Checkpoints + Hearts + Walnuts + ParrotJobs;
+    public long Total() => Bundles + Rooms + WeeklyThemes + ShrineGoals + Checkpoints + Hearts + Walnuts + ParrotJobs + Sites;
 
     public void Add(JpSource source, long amount)
     {
@@ -63,6 +67,7 @@ public sealed class JpLedger
             case JpSource.Hearts: Hearts += amount; break;
             case JpSource.Walnuts: Walnuts += amount; break;
             case JpSource.ParrotJobs: ParrotJobs += amount; break;
+            case JpSource.Sites: Sites += amount; break;
         }
     }
 
@@ -76,6 +81,7 @@ public sealed class JpLedger
         Hearts = Hearts,
         Walnuts = Walnuts,
         ParrotJobs = ParrotJobs,
+        Sites = Sites,
         SinceUpdate = SinceUpdate,
     };
 }

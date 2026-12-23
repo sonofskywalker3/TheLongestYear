@@ -273,6 +273,15 @@ public sealed partial class RunState
     /// <summary>Year 2: the seasons whose site Joja was stopped at this loop.</summary>
     public List<Season> StoppedSites { get; set; } = new();
 
+    /// <summary>Year 2: the day (Game1.Date.TotalDays) the island's mermaid was freed. -1 = not this loop.</summary>
+    public int MermaidFreedDay { get; set; } = -1;
+
+    /// <summary>Year 2: Mr. Qi's totem was handed over this loop.</summary>
+    public bool QiTotemGiven { get; set; }
+
+    /// <summary>Year 2: iridium nodes still standing in the deposit on Skull Cavern floor 100.</summary>
+    public int DepositLeft { get; set; } = YearTwo.Sites.DepositNodes;
+
     /// <summary>Year 2: the parrot jobs whose walnuts are paid this loop, each with the supplies handed
     /// over so far by item id.</summary>
     public Dictionary<string, Dictionary<string, int>> ParrotSupplies { get; set; } = new();
@@ -672,6 +681,9 @@ public sealed partial class RunState
         PeakMineFloor = 0;
         SkullFloor = 0;
         (StoppedSites ??= new()).Clear();
+        MermaidFreedDay = -1;
+        QiTotemGiven = false;
+        DepositLeft = YearTwo.Sites.DepositNodes;
         (ParrotSupplies ??= new()).Clear();
         (ParrotWalnuts ??= new()).Clear();
         (YearTwoGoals ??= new()).Clear();

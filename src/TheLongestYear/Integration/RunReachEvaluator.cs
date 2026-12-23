@@ -90,6 +90,7 @@ namespace TheLongestYear.Integration
                     ? SpaceCoreSkillCatalog.LiveLevel(_registry, p, entry.Skill.SkillId) : -1,
                 HeartKeeps.ReachMetric => HeartKeepGlue.Reached(_meta?.Invoke(), p, r.Key),
                 "mine"     => p.deepestMineLevel,
+                TheLongestYear.Core.YearTwo.Descent.ReachMetric => _runState?.Invoke()?.SkullFloor ?? 0,
                 "mastery"  => MasteryTrackerMenu.getCurrentMasteryLevel(),
                 "book"     => p.stats.Get(r.Key) != 0 ? 1 : 0,   // vanilla Book_* flag, set by Object.readBook
                 "mail"     => HasMail(p, r.Key) ? 1 : 0,            // wallet items / Stardrop source markers

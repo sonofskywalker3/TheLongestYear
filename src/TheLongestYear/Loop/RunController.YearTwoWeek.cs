@@ -86,6 +86,8 @@ namespace TheLongestYear.Loop
             if (!YearTwoPay.HasStarted(Run)) StartYearTwoPay();
             PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
+            TheLongestYear.Patches.SiteGlue.Look();
+            if (Context.IsPlayerFree) TheLongestYear.Integration.QiTotem.GiveIfDue(Run);
         }
 
         private void PayWalnuts()
@@ -98,6 +100,7 @@ namespace TheLongestYear.Loop
             if (!IsYearTwo) return;
             PayWalnuts();
             if (WeekGoals.Check(Run, HeartsWith, WalnutsFound)) _questService?.OnItemDonated();
+            TheLongestYear.Patches.SiteGlue.Look();
             Earn(JpSource.Hearts, YearTwoPay.ForHearts(Run, AllHearts()));
         }
 
@@ -132,6 +135,13 @@ namespace TheLongestYear.Loop
         }
 
         public void PayParrotJob() => Earn(JpSource.ParrotJobs, YearTwoPay.ParrotJob);
+
+        public void SiteStopped(CoreSeason site)
+        {
+            _monitor.Log($"Year 2: Joja is stopped at the {site} site.", LogLevel.Info);
+            Game1.addHUDMessage(new HUDMessage(Strings.Get("year2.site.stopped"), HUDMessage.achievement_type));
+            Earn(JpSource.Sites, YearTwoPay.Site);
+        }
 
         private void Earn(JpSource source, long jp)
         {

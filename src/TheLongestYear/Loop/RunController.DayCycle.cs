@@ -121,6 +121,7 @@ namespace TheLongestYear.Loop
                 WayKeeps.MailFor(_store.State), _monitor))
                 _reset.ProfessionPicker.Enqueue(skill, to, from);
             TheLongestYear.Patches.ParrotJobGlue.BuildKept(_store.State);
+            Run.SkullFloor = Math.Max(Run.SkullFloor, Descent.KeptFloor(_store.State));
         }
 
         private void NoteWaysAtStart()

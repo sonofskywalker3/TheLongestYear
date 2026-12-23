@@ -402,6 +402,9 @@ namespace TheLongestYear
                 : null;
             TheLongestYear.Patches.ParrotJobGlue.Finished = () => _runController?.PayParrotJob();
             helper.Events.GameLoop.UpdateTicked += (_, e) => _runController?.TickYearTwoWeek(e.Ticks);
+            helper.Events.Content.AssetRequested += TheLongestYear.Integration.QiTotem.OnAssetRequested;
+            TheLongestYear.Patches.SiteGlue.Run = () => _meta.Run;
+            TheLongestYear.Patches.SiteGlue.Stopped = site => _runController?.SiteStopped(site);
             TheLongestYear.Patches.ParrotJobGlue.Monitor = this.Monitor;
             TheLongestYear.Patches.ParrotJobGlue.Run = () => RunActivation.IsActive ? _meta.Run : null;
             TheLongestYear.Patches.ParrotJobGlue.Meta = () => _meta.State;

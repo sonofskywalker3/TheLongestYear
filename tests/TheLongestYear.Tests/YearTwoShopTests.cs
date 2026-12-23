@@ -95,6 +95,16 @@ public class YearTwoShopTests
     }
 
     [Theory]
+    [InlineData(YearTwoPowers.Holes)]
+    [InlineData(YearTwoPowers.HeartsStay)]
+    [InlineData("keep_cavern_50")]
+    public void AYearTwoPowerIsSoldInYearTwoOnly(string id)
+    {
+        Assert.False(YearTwoShop.Sells(UpgradeCatalog.TryGet(id)!, new MetaState()));
+        Assert.True(YearTwoShop.Sells(UpgradeCatalog.TryGet(id)!, new MetaState { Year2Started = true }));
+    }
+
+    [Theory]
     [InlineData(1, 30, 15)]
     [InlineData(10, 300, 150)]
     public void AHeartCostsHalfInYearTwo(int heart, long yearOne, long yearTwo)

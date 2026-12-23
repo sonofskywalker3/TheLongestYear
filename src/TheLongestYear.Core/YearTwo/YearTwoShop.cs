@@ -7,7 +7,7 @@ namespace TheLongestYear.Core.YearTwo;
 /// <summary>
 /// What the JP shop sells in Year 2. Every Year 2 loop starts from a farm that already lived a year, so
 /// the keeps and start-with rows that rebuild a year 1 farm are left out. Rows that work during play stay,
-/// and so do the keeps a Year 2 season asks for: hearts, skill levels (grandpa's candles) and ways in.
+/// and so do the keeps a Year 2 season asks for: hearts, skill levels (grandpa's candles), Skull Cavern depth and ways in.
 /// </summary>
 public static class YearTwoShop
 {
@@ -30,6 +30,7 @@ public static class YearTwoShop
     public static bool Sells(UpgradeDefinition row, MetaState state)
     {
         if (WayKeeps.Is(row.Id)) return WayKeeps.Sells(row.Id, state);
+        if (Descent.IsKeep(row.Id) || YearTwoPowers.Is(row.Id)) return state.Year2Started;
         if (!state.Year2Started) return true;
         if (row.Category is UpgradeCategory.Gifts or UpgradeCategory.AfterWin) return false;
         if (row.Id.StartsWith(HeartKeeps.IdPrefix, StringComparison.Ordinal) || StartsWithAny(row.Id, SkillKeepPrefixes)) return true;
