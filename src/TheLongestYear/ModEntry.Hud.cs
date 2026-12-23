@@ -103,7 +103,7 @@ namespace TheLongestYear
             }
             int y = boxTopY + hudBoxHeight + 24;
             int x = HudBars.RightEdge(Game1.uiViewport.Width, Game1.uiViewport.Height, y + boxHeight + FocusHudIcons.Height,
-                Game1.player.MaxStamina, Game1.player.maxHealth, Game1.showingHealth) - boxWidth;
+                Game1.player.MaxStamina, Game1.player.maxHealth, Game1.showingHealth, Game1.player.exhausted.Value) - boxWidth;
 
             StardewValley.Menus.IClickableMenu.drawTextureBox(b, x, y, boxWidth, boxHeight,
                 Microsoft.Xna.Framework.Color.White);
