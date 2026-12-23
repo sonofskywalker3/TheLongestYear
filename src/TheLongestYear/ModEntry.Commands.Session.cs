@@ -234,6 +234,13 @@ namespace TheLongestYear
             // code does (left profession, or the right one with "tly_dismiss right").
             if (name == "SkillLevelUpMenu" && this.PickSpaceCoreProfession(menu, args.Length > 0 && args[0] == "right"))
                 return;
+            // Closing the season card from outside only makes its driver put it up again.
+            if (menu is UI.Day28CutsceneMenu card)
+            {
+                card.receiveLeftClick(0, 0);
+                this.Monitor.Log($"tly_dismiss: {name} turned a page.", LogLevel.Info);
+                return;
+            }
             if (menu is UI.JojaGameOverMenu)
             {
                 // Its own key path (exit to the title, no save); exitThisMenu would strand the event.
