@@ -283,7 +283,7 @@ namespace TheLongestYear.Loop
             bool vaultGateSatisfied = VaultRules.IsVaultGateSatisfied(Run.Season, Run, TheLongestYear.Integration.VaultBundleMap.Count());
             bool yearTwo = _store.State.Year2Started;
             RunAction action = yearTwo
-                ? TheLongestYear.Integration.YearTwoGate.JudgeNight(Run, _store.State.EffectiveDifficulty(_config).Darkness, _monitor)
+                ? TheLongestYear.Integration.YearTwoGate.JudgeNight(_store.State, Run, _store.State.EffectiveDifficulty(_config).Darkness, _monitor)
                 : _runManager.EvaluateDayEnd(Run, _requirements, vaultGateSatisfied);
             switch (action)
             {

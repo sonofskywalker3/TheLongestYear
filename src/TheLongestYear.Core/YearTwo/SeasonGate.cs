@@ -66,6 +66,16 @@ public static class SeasonGate
             CandleGoals.Due(run.Season, CandleGoals.FullHearts(villagers)));
     }
 
+    /// <summary>The player has found out what one part of a season asks. Kept through rewinds.</summary>
+    public static void Learn(MetaState meta, GatePart part)
+    {
+        if (!meta.KnownSeasonParts.Contains(part)) meta.KnownSeasonParts.Add(part);
+    }
+
+    /// <summary>Whose failure a failed season is told as: one part only, and one not known yet when there is one.</summary>
+    public static GatePart ToldBy(IReadOnlyList<GatePart> failed, ICollection<GatePart> known)
+        => failed.Where(p => !known.Contains(p)).Concat(failed).First();
+
     /// <summary>What a Year 2 night does. Only a season's last night is judged.</summary>
     public static RunAction Judge(SeasonStanding standing, int dayOfMonth)
     {

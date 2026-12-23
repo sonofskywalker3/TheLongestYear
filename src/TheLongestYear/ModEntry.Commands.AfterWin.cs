@@ -125,6 +125,14 @@ namespace TheLongestYear
                 case "bomb" when here.objects.Pairs.Where(p => p.Value.modData.ContainsKey("TheLongestYear/JojaDeposit")).Select(p => (Vector2?)p.Key).FirstOrDefault() is { } node:
                     here.explode(node + Vector2.One, 7, Game1.player);
                     break;
+                case "volcano" when args.Length > 1:
+                    Game1.warpFarmer("VolcanoDungeon" + args[1], 0, 1, flip: false);
+                    break;
+                case "recount":
+                    int inHand = Game1.netWorldState.Value.GoldenWalnuts;
+                    Game1.game1.RecountWalnuts();
+                    this.Monitor.Log($"tly_site: walnuts in hand {inHand} -> {Game1.netWorldState.Value.GoldenWalnuts}, found {Game1.netWorldState.Value.GoldenWalnutsFound}.", LogLevel.Info);
+                    break;
                 case "win":
                     // Everything Winter's gate asks, held: the night itself is judged as usual.
                     const int allHearts = 2500, topSkill = 15000, deepFloor = 1000;

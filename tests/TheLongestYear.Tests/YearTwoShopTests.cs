@@ -90,10 +90,21 @@ public class YearTwoShopTests
         Assert.Equal(ParrotJobs.Supplies.Keys.OrderBy(j => j), ParrotKeeps.All.Select(k => k.Job).OrderBy(j => j));
         Assert.Equal(300, UpgradeCatalog.TryGet("keep_parrot_resort")!.Cost);
         var state = new MetaState { Year2Started = true, OwnedUpgrades = { "keep_parrot_turtle", "keep_parrot_mailbox" } };
-        Assert.Equal(15, ParrotKeeps.WalnutsNotPaid(state));
         Assert.Contains("Island_Turtle", WayKeeps.MailFor(state));
-        state.OwnedUpgrades.Add(YearTwoPowers.CheapParrots);
-        Assert.Equal(8 + 4, ParrotKeeps.WalnutsNotPaid(state));
+    }
+
+    [Theory]
+    [InlineData(false, false, 5)]
+    [InlineData(false, true, 4)]
+    [InlineData(true, false, 0)]
+    [InlineData(true, true, 0)]
+    public void WalnutsPaidCountsAJobAtThisFarmsPriceAndAKeptOneAtNothing(bool kept, bool cheap, int paid)
+    {
+        var state = new MetaState { Year2Started = true };
+        if (kept) state.OwnedUpgrades.Add("keep_parrot_volcano_bridge");
+        if (cheap) state.OwnedUpgrades.Add(YearTwoPowers.CheapParrots);
+        Assert.Equal(paid, ParrotKeeps.WalnutsPaid(state, mail => mail == "Island_VolcanoBridge"));
+        Assert.Equal(paid + 1, ParrotKeeps.WalnutsPaid(state, mail => mail is "Island_VolcanoBridge" or "Island_FirstParrot"));
     }
 
     [Theory]

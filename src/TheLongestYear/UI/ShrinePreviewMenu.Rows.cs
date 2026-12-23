@@ -66,7 +66,7 @@ namespace TheLongestYear.UI
             {
                 JpLedger earned = _run.JpEarnedSnapshot();
                 _rows.Add(Header(LoopRecapText.EarnedSoFar(earned)));
-                _rows.Add(Note(LoopRecapText.SourcesLine(earned)));
+                _rows.Add(Note(LoopRecapText.SourcesLine(earned, _state.Year2Started)));
             }
 
             _rows.Add(Header(Strings.Get("shrine.active.running")));

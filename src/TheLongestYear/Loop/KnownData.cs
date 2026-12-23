@@ -61,7 +61,7 @@ namespace TheLongestYear.Loop
             // A filtered copy and an unfiltered one of the same asset are different readings.
             ConditionalWeakTable<object, object> copies = filter ? Filtered : PinnedOnly;
             if (copies.TryGetValue(raw, out object had)) return (T)had;
-            T kept = filter ? AssetIds.Filter(asset, raw, _known, id => DroppedIds.Add(id)) : raw;
+            T kept = filter ? AssetIds.Filter(asset, raw, _known, id => { if (!IsOurs(id)) DroppedIds.Add(id); }) : raw;
             if (pin) kept = (T)(object)PinnedFishData.Apply((Dictionary<string, string>)(object)kept, _fishData);
             if (fieldPins != null) kept = (T)PinnedDataFields.Apply(kept, fieldPins);
             // A SpaceCore skill's level unlock first, so a layer's own pin for the same recipe wins.
@@ -70,6 +70,11 @@ namespace TheLongestYear.Loop
             copies.Add(raw, kept);
             return kept;
         }
+
+        /// <summary>This mod's own items (Mr. Qi's totem). Never asked for, so they stay out of the ids files: in
+        /// them, one new item would make every layer's stored answers out of date.</summary>
+        private static bool IsOurs(string id) => id.Contains(KnownIds.Separator + OwnPrefix, StringComparison.Ordinal);
+        private const string OwnPrefix = "TheLongestYear.";
 
         private const string FishAsset = "Data/Fish";
         private static readonly ConditionalWeakTable<object, object> PinnedOnly = new();
@@ -213,7 +218,7 @@ namespace TheLongestYear.Loop
         {
             var ids = new List<string>();
             foreach (var (asset, load) in SeenAssets.OrderBy(a => a.Key, StringComparer.Ordinal))
-                ids.AddRange(AssetIds.Ids(asset, load()));
+                ids.AddRange(AssetIds.Ids(asset, load()).Where(id => !IsOurs(id)));
             // A numbered copy of a map (Cellar2 to Cellar8, made on a farm's first night) is that map
             // to KnowsLocation, so it is not listed: it would land in whichever file was written that day.
             var names = new HashSet<string>(Game1.locations.Where(l => l?.Name != null).Select(l => l.Name), StringComparer.Ordinal);

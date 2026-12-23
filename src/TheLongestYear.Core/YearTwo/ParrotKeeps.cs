@@ -18,6 +18,8 @@ public static class ParrotKeeps
 {
     public const string IdPrefix = "keep_parrot_";
     private const long CostPerWalnut = 15;
+    private const string FirstParrotMail = "Island_FirstParrot";
+    private const int FirstParrotWalnuts = 1;
     private const int CheapNumerator = 3, CheapDenominator = 4; // a quarter off, rounded up
 
     public static readonly IReadOnlyList<ParrotKeep> All = new[]
@@ -36,8 +38,11 @@ public static class ParrotKeeps
 
     public static IEnumerable<ParrotKeep> Bought(MetaState state) => All.Where(k => state.HasUpgrade(k.UpgradeId));
 
-    /// <summary>Walnuts the game's recount takes off for jobs that cost none this loop.</summary>
-    public static int WalnutsNotPaid(MetaState state) => Bought(state).Sum(k => Price(k, state));
+    /// <summary>Walnuts this loop paid for what stands on the island. A kept job cost none.</summary>
+    /// <param name="hasMail">Whether the farmer has this mail, which says a job is built.</param>
+    public static int WalnutsPaid(MetaState state, Func<string, bool> hasMail)
+        => (hasMail(FirstParrotMail) ? FirstParrotWalnuts : 0)
+           + All.Where(k => hasMail(k.Mail) && !state.HasUpgrade(k.UpgradeId)).Sum(k => Price(k, state));
 
     /// <summary>The walnuts this farm's parrot takes for the job.</summary>
     public static int Price(ParrotKeep job, MetaState state)

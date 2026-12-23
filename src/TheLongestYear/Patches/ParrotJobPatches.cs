@@ -51,11 +51,11 @@ namespace TheLongestYear.Patches
                     perch.UpdateCompletionStatus();
         }
 
-        /// <summary>Every perch asks what this farm pays. The game's own recount reads the same number.</summary>
+        /// <summary>Every perch asks what this farm pays, the volcano's too.</summary>
         internal static void SetPrices()
         {
             if (!GrandpaShrineReadout.Active) return;
-            foreach (ParrotUpgradePerch perch in Game1.locations.OfType<IslandLocation>().SelectMany(l => l.parrotUpgradePerches))
+            foreach (ParrotUpgradePerch perch in Game1.locations.OfType<IslandLocation>().Concat(VolcanoDungeon.activeLevels).SelectMany(l => l.parrotUpgradePerches))
                 if (ParrotKeeps.All.FirstOrDefault(k => k.Job == perch.upgradeName.Value) is { } job)
                     perch.requiredNuts.Value = ParrotKeeps.Price(job, Meta());
         }
@@ -151,8 +151,9 @@ namespace TheLongestYear.Patches
             => string.Join(", ", supplies.Select(s => $"{s.Count} {ItemRegistry.GetDataOrErrorItem(s.ItemId).DisplayName}"));
     }
 
-    /// <summary>The chat command that recounts walnuts gives back every walnut no standing building
-    /// accounts for. A hired parrot has built nothing yet, and a kept job cost nothing this loop.</summary>
+    /// <summary>The chat command that recounts walnuts takes off the game's price of what stands. A hired
+    /// parrot has built nothing yet, a kept job cost nothing this loop, and prices can be lower here, so in
+    /// Year 2 what is left is worked out from the walnuts found.</summary>
     [HarmonyPatch(typeof(Game1), nameof(Game1.RecountWalnuts))]
     internal static class ParrotJobRecountPatch
     {
@@ -161,8 +162,8 @@ namespace TheLongestYear.Patches
         private static void AfterRecount()
         {
             if (!GrandpaShrineReadout.Active || ParrotJobGlue.Run() is not { } run || Game1.netWorldState.Value.ActivatedGoldenParrot) return;
-            Game1.netWorldState.Value.GoldenWalnuts = Math.Max(0, Game1.netWorldState.Value.GoldenWalnuts
-                - ParrotJobs.WalnutsInHand(run) + ParrotKeeps.WalnutsNotPaid(ParrotJobGlue.Meta()));
+            Game1.netWorldState.Value.GoldenWalnuts = Math.Max(0, Game1.netWorldState.Value.GoldenWalnutsFound
+                - ParrotKeeps.WalnutsPaid(ParrotJobGlue.Meta(), Game1.MasterPlayer.hasOrWillReceiveMail) - ParrotJobs.WalnutsInHand(run));
         }
     }
 

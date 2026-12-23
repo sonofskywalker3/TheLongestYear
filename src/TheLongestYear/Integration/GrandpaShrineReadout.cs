@@ -76,6 +76,7 @@ namespace TheLongestYear.Integration
             Microsoft.Xna.Framework.Point shrine = __instance.GetGrandpaShrinePosition();
             if (tileLocation.Y != shrine.Y || Math.Abs(tileLocation.X - shrine.X) > 1) return true;
             Game1.drawObjectDialogue(GrandpaShrineReadout.Text(who));
+            SeasonGate.Learn(GrandpaShrineReadout.Meta(), GatePart.Grandpa);
             __result = true;
             return false;
         }

@@ -77,6 +77,20 @@ public class SeasonGateTests
         Assert.Equal(RunAction.Win, SeasonGate.Judge(Read(run, points, level: 25), 28));
     }
 
+    [Fact]
+    public void AFailedSeasonTeachesOnePartNotKnownYet()
+    {
+        var meta = new MetaState();
+        GatePart[] failed = { GatePart.Friends, GatePart.SkullCavern };
+        foreach (GatePart expected in new[] { GatePart.Friends, GatePart.SkullCavern, GatePart.Friends })
+        {
+            GatePart told = SeasonGate.ToldBy(failed, meta.KnownSeasonParts);
+            Assert.Equal(expected, told);
+            SeasonGate.Learn(meta, told);
+        }
+        Assert.Equal(failed, meta.KnownSeasonParts);
+    }
+
     [Theory]
     [InlineData(Season.Spring, 1, 50, 100)]
     [InlineData(Season.Summer, 2, 100, 200)]

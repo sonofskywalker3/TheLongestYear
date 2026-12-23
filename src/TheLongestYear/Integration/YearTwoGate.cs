@@ -17,12 +17,13 @@ namespace TheLongestYear.Integration
         }
 
         /// <summary>Tonight's outcome. Grandpa's candle is lit only on a season that passes.</summary>
-        internal static RunAction JudgeNight(RunState run, DifficultyStep level, IMonitor monitor)
+        internal static RunAction JudgeNight(MetaState meta, RunState run, DifficultyStep level, IMonitor monitor)
         {
             if (!Calendar.IsMonthEnd(run.DayOfMonth)) return RunAction.Continue;
             SeasonStanding standing = Read(run, level);
             RunAction action = SeasonGate.Judge(standing, run.DayOfMonth);
             if (action != RunAction.FailReset) GrandpaShrineReadout.LightCandle();
+            else SeasonGate.Learn(meta, SeasonGate.ToldBy(standing.Failed, meta.KnownSeasonParts));
             monitor.Log($"Year 2: {Describe(standing)} -> {action}, {Game1.getFarm().grandpaScore.Value} candle(s) burning.", LogLevel.Info);
             return action;
         }

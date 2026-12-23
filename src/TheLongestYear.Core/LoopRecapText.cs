@@ -41,7 +41,7 @@ public static class LoopRecapText
             ? Strings.Get("recap.jp-since-update", new Dictionary<string, string> { ["jp"] = s.Earned.Total().ToString() })
             : Strings.Get("recap.jp", new Dictionary<string, string> { ["jp"] = s.Earned.Total().ToString() });
 
-    public static string SourcesLine(LoopSummary s) => SourcesLine(s.Earned);
+    public static string SourcesLine(LoopSummary s) => SourcesLine(s.Earned, yearTwo: !s.HasBoard);
 
     /// <summary>The Junimo Shrine's Active tab heading: this loop's JP so far. The recap sums
     /// the same ledger at the rewind.</summary>
@@ -50,8 +50,8 @@ public static class LoopRecapText
             new Dictionary<string, string> { ["jp"] = earned.Total().ToString() });
 
     /// <summary>Where a ledger's JP came from, on one line.</summary>
-    public static string SourcesLine(JpLedger earned)
-        => earned.Hearts + earned.Walnuts + earned.ParrotJobs + earned.Sites > 0
+    public static string SourcesLine(JpLedger earned, bool yearTwo)
+        => yearTwo
             ? Strings.Get("recap.jp-sources-year2", new Dictionary<string, string>
             {
                 ["a"] = earned.WeeklyThemes.ToString(),

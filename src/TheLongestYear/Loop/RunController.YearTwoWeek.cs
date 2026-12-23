@@ -89,6 +89,7 @@ namespace TheLongestYear.Loop
             TheLongestYear.Patches.SiteGlue.Look();
             if (Context.IsPlayerFree) TheLongestYear.Integration.QiTotem.GiveIfDue(Run);
             TheLongestYear.Integration.MorrisOnIsland.Tick(Run);
+            if (Run.RevealedSites.Count + Run.StoppedSites.Count > 0) SeasonGate.Learn(_store.State, GatePart.Morris);
             TheLongestYear.Patches.ParrotJobGlue.SetPrices();
             TheLongestYear.Integration.WalnutFinder.Tick();
             TheLongestYear.Integration.SolvedPuzzles.Tick();
@@ -133,7 +134,7 @@ namespace TheLongestYear.Loop
         public bool PickTeammate(string name)
         {
             if (!IsYearTwo || !Team.Pick(Run, name)) return false;
-            if (!_store.State.KnownSeasonParts.Contains(GatePart.Friends)) _store.State.KnownSeasonParts.Add(GatePart.Friends);
+            SeasonGate.Learn(_store.State, GatePart.Friends);
             _monitor.Log($"Year 2: {name} joins the team ({string.Join(", ", Run.Team)}).", LogLevel.Info);
             return true;
         }

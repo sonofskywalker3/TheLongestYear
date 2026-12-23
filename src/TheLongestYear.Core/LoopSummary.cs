@@ -14,6 +14,10 @@ public sealed class LoopSummary
     public int BundlesDone { get; }
     public int BundlesTotal { get; }
     public int DonationsStillNeeded { get; }
+
+    /// <summary>False in Year 2, which has no Community Center board.</summary>
+    public bool HasBoard => BundlesTotal > 0;
+
     public int Tampers { get; }
     public int BlightNights { get; }
 
