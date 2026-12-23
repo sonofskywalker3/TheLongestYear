@@ -3,6 +3,12 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.76 - 2026-12-23
+
+### Changed
+
+- **Stored answers for 12 more pairs of supported mods**, so a save with one of them installed is served instead of computed on its first load. More Flowers with Stardew Valley Expanded, East Scarp, Ridgeside Village, Sunberry Village, Visit Mount Vapius and Archaeology Skill; Archaeology Skill with More Crops, East Scarp and Ridgeside Village; Visit Mount Vapius with Stardew Valley Expanded, East Scarp and Ridgeside Village. No ask changes. With three or more supported mods, every pair among them needs its file.
+
 ## 1.2.75 - 2026-12-22
 
 ### Added
