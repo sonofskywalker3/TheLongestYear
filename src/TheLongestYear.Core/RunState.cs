@@ -280,6 +280,12 @@ public sealed partial class RunState
     /// <summary>Year 2: the walnuts each of those jobs cost.</summary>
     public Dictionary<string, int> ParrotWalnuts { get; set; } = new();
 
+    /// <summary>Year 2: the teammates picked this loop, in order. The Wizard is always on the team and never listed.</summary>
+    public List<string> Team { get; set; } = new();
+
+    /// <summary>Year 2: the seasons the darkness already reached the team in.</summary>
+    public List<Season> TeamHits { get; set; } = new();
+
     /// <summary>Year 2: this week's goals, both cards' on a double week. Replaced by each pick.</summary>
     public List<YearTwo.WeekGoal> YearTwoGoals { get; set; } = new();
 
@@ -669,6 +675,8 @@ public sealed partial class RunState
         (ParrotSupplies ??= new()).Clear();
         (ParrotWalnuts ??= new()).Clear();
         (YearTwoGoals ??= new()).Clear();
+        (Team ??= new()).Clear();
+        (TeamHits ??= new()).Clear();
         WalnutsPaid = -1;
         (HeartsPaid ??= new()).Clear();
         CartStockDay = -1;

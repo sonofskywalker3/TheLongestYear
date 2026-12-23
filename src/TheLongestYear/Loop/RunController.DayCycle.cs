@@ -149,6 +149,7 @@ namespace TheLongestYear.Loop
             // What the darkness took in the night, before the hub can cover it. A changed board's
             // report waits for the Junimos' scene at the farmhouse door; the morning goes on at once.
             _sabotage?.ShowMorning();
+            ShowTeamHit();
             DoDayStartSeasonAndHubCore();
         }
 
@@ -236,6 +237,7 @@ namespace TheLongestYear.Loop
             // Heart keeps: today's hearts go on the record before tonight's save.
             TheLongestYear.Integration.HeartKeepGlue.Refresh(_store.State, _monitor);
             PayYearTwoHearts();
+            HitTeamTonight();
             TheLongestYear.Integration.VaultPaymentSync.Reconcile(Run);
             // Mirror the ledger from the board before the gate reads it, so the gate judges exactly
             // what the player sees on the board (a deposit the observer missed cannot fail an

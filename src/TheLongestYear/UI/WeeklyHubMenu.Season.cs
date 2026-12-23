@@ -100,8 +100,11 @@ namespace TheLongestYear.UI
                 Strings.Get("year2.box.hearts", new Dictionary<string, string> { ["held"] = s.Grandpa.Hearts.ToString(), ["due"] = s.GrandpaDue.Hearts.ToString() }),
             },
             GatePart.Morris => new[] { s.SiteStopped ? Strings.Get("year2.box.stopped") : Strings.Get("year2.box.not-stopped") },
-            // The team is not built yet, so nothing can explain this part and it stays ???.
-            _ => new[] { Strings.Get("year2.box.unknown") },
+            _ => new[]
+            {
+                Strings.Get("year2.box.team", new Dictionary<string, string> { ["held"] = s.TeamReady.ToString(), ["due"] = s.TeamDue.ToString() }),
+                Strings.Get("year2.box.team-hearts", new Dictionary<string, string> { ["count"] = Team.HeartsDue.ToString() }),
+            },
         };
     }
 }

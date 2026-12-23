@@ -28,8 +28,8 @@ namespace TheLongestYear.Integration
         }
 
         internal static string Describe(SeasonStanding s)
-            => $"{s.Season} gate: friends {string.Join(", ", s.Core.Select(f => $"{f.Name} {f.Hearts}"))} of {s.HeartsDue}, "
-               + $"others {s.OthersAtLevel} of {SeasonGate.OthersDue}; site {(s.SiteStopped ? "stopped" : "not stopped")}; "
+            => $"{s.Season} gate: team [{string.Join(", ", s.Teammates.Select(t => $"{t.Name} {t.Hearts}"))}], {s.TeamReady} of {s.TeamDue} at {Team.HeartsDue} hearts; "
+               + $"site {(s.SiteStopped ? "stopped" : "not stopped")}; "
                + $"Skull Cavern {s.Floor} of {s.FloorDue}; grandpa level {s.Grandpa.FarmerLevel} of {s.GrandpaDue.FarmerLevel}, "
                + $"hearts {s.Grandpa.Hearts} of {s.GrandpaDue.Hearts}; failed: {(s.Failed.Count == 0 ? "none" : string.Join(", ", s.Failed))}";
     }

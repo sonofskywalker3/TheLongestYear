@@ -235,6 +235,9 @@ namespace TheLongestYear
             yield return new DebugCommand("tly_housefurn",
                 "Debug: set up and inspect Keep Farmhouse Furniture cases. Usage: tly_housefurn <list|place id x y [rotations]|fill x y|check>",
                 (cmd, a) => { if (Context.IsWorldReady) FarmhouseFurnitureDebug.Run(a, _meta.State, this.Monitor); });
+            yield return new DebugCommand("tly_team",
+                "Year 2: log the team, or pick a teammate as the Junimos' question does. Usage: tly_team [villager]",
+                this.CmdTeam);
             yield return new DebugCommand("tly_gift",
                 "Debug: give a villager an item through the game's own gift path and log the friendship it gave. Usage: tly_gift <villager> <item id>",
                 this.CmdGift);

@@ -7,20 +7,19 @@ namespace TheLongestYear.Core.YearTwo;
 /// <summary>The four parts of a Year 2 season, in the order their gatekeepers speak when several fail.</summary>
 public enum GatePart { Friends, Morris, SkullCavern, Grandpa }
 
-/// <summary>The core five, each with the hearts held now.</summary>
-public readonly record struct FriendHearts(string Name, int Hearts);
-
 /// <summary>Where a Year 2 season stands, today or on its last night.</summary>
-/// <param name="HeartsDue">The level the core five and the others are held to this season.</param>
-/// <param name="Core">The core five, in their fixed order.</param>
-/// <param name="OthersAtLevel">Villagers outside the five at that level or above.</param>
+/// <param name="Teammates">Everyone picked so far, in the order they joined.</param>
+/// <param name="TeamDue">How many the season asks for.</param>
 public sealed record SeasonStanding(
-    Season Season, int HeartsDue, IReadOnlyList<FriendHearts> Core, int OthersAtLevel,
+    Season Season, IReadOnlyList<TeammateHearts> Teammates, int TeamDue,
     bool SiteStopped, int Floor, int FloorDue, CandleTotals Grandpa, CandleTotals GrandpaDue)
 {
+    /// <summary>Teammates at the level the team is held to.</summary>
+    public int TeamReady => Teammates.Count(t => t.Hearts >= Team.HeartsDue);
+
     public bool Passes(GatePart part) => part switch
     {
-        GatePart.Friends => Core.All(f => f.Hearts >= HeartsDue) && OthersAtLevel >= SeasonGate.OthersDue,
+        GatePart.Friends => TeamReady == Teammates.Count && Teammates.Count >= TeamDue,
         GatePart.Morris => SiteStopped,
         GatePart.SkullCavern => Floor >= FloorDue,
         GatePart.Grandpa => CandleGoals.Met(Grandpa, GrandpaDue),
@@ -37,11 +36,6 @@ public sealed record SeasonStanding(
 /// </summary>
 public static class SeasonGate
 {
-    /// <summary>The five the Junimos name (Jeff, 2026-12-22).</summary>
-    public static readonly IReadOnlyList<string> CoreFive = new[] { "Emily", "Leah", "Linus", "Willy", "Wizard" };
-
-    public const int OthersDue = 5;
-    private const int HeartsPerSeason = 2;
     private const int FloorsPerSeason = 50;
     private const int ExtremeFloorFactor = 2;
 
@@ -49,8 +43,6 @@ public static class SeasonGate
     private const int LastMineFloor = 120;
     /// <summary>The quarry's mine is the same kind of place under a number of its own.</summary>
     private const int QuarryMine = 77377;
-
-    public static int HeartsDue(Season season) => HeartsPerSeason * ((int)season + 1);
 
     public static int FloorDue(Season season, DifficultyStep level)
         => FloorsPerSeason * ((int)season + 1) * (level == DifficultyStep.Extreme ? ExtremeFloorFactor : 1);
@@ -65,13 +57,9 @@ public static class SeasonGate
         RunState run, IReadOnlyCollection<VillagerInfo> villagers, IReadOnlyDictionary<string, int> points,
         int farmerLevel, DifficultyStep level)
     {
-        int due = HeartsDue(run.Season);
         int HeartsWith(string name) => points.TryGetValue(name, out int held) ? HeartKeeps.Hearts(held) : 0;
         return new SeasonStanding(
-            run.Season, due,
-            CoreFive.Select(n => new FriendHearts(n, HeartsWith(n))).ToList(),
-            villagers.Select(v => v.Name).Distinct(StringComparer.Ordinal)
-                .Count(n => !CoreFive.Contains(n) && HeartsWith(n) >= due),
+            run.Season, run.Team.Select(n => new TeammateHearts(n, HeartsWith(n))).ToList(), Team.SizeDue(run.Season),
             run.StoppedSites.Contains(run.Season),
             run.SkullFloor, FloorDue(run.Season, level),
             new CandleTotals(farmerLevel, CandleGoals.HeartsHeld(villagers, points)),

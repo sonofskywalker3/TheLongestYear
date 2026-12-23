@@ -95,6 +95,15 @@ namespace TheLongestYear
             this.Monitor.Log($"tly_gift: {who.Name} {before} -> {Game1.player.getFriendshipLevelForNPC(who.Name)} for {args[1]}.", LogLevel.Info);
         }
 
+        private void CmdTeam(string command, string[] args)
+        {
+            if (!Context.IsWorldReady || !RunActivation.IsActive || !_meta.State.Year2Started)
+            { this.Monitor.Log("tly_team: load a farm in Year 2 first.", LogLevel.Warn); return; }
+            string picked = args.Length > 0 ? $"pick {args[0]}: {_runController.PickTeammate(args[0])}, " : "";
+            this.Monitor.Log($"tly_team: {picked}team [{string.Join(", ", _meta.Run.Team)}], pick due {Core.YearTwo.Team.PickDue(_meta.Run)}, " +
+                $"hit day {Core.YearTwo.Team.HitDay(_meta.Run.Seed, _meta.Run.Season)}, hits [{string.Join(", ", _meta.Run.TeamHits)}].", LogLevel.Info);
+        }
+
         private void CmdParrot(string command, string[] args)
         {
             if (!Context.IsWorldReady || Game1.currentLocation is not StardewValley.Locations.IslandLocation island)

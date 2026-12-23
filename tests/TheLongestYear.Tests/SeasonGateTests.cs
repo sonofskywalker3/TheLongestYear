@@ -10,13 +10,12 @@ namespace TheLongestYear.Tests;
 public class SeasonGateTests
 {
     private const int Heart = 250;
-    private static readonly VillagerInfo[] Town = SeasonGate.CoreFive
-        .Concat(new[] { "Gus", "Pam", "Clint", "Marnie", "Robin", "Evelyn" })
+    private static readonly VillagerInfo[] Town = new[] { "Emily", "Leah", "Linus", "Willy", "Wizard", "Gus", "Pam", "Clint", "Marnie", "Robin", "Evelyn" }
         .Select(n => new VillagerInfo(n, n, false)).ToArray();
 
-    /// <summary>A Spring that passes exactly: two hearts with the five and five others, floor 50.</summary>
+    /// <summary>A Spring that passes exactly: one teammate at six hearts, floor 50.</summary>
     private static (RunState Run, Dictionary<string, int> Points) PassingSpring()
-        => (new RunState { Season = Season.Spring, DayOfMonth = 28, SkullFloor = 50, StoppedSites = { Season.Spring } },
+        => (new RunState { Season = Season.Spring, DayOfMonth = 28, SkullFloor = 50, StoppedSites = { Season.Spring }, Team = { "Gus" } },
             Town.ToDictionary(v => v.Name, v => v.Name == "Evelyn" ? 0 : v.Name == "Gus" ? 9 * Heart : 2 * Heart));
 
     private static SeasonStanding Read(RunState run, Dictionary<string, int> points, int level = 7, DifficultyStep step = DifficultyStep.Normal)
@@ -35,8 +34,8 @@ public class SeasonGateTests
         run.SkullFloor = 49;
         Assert.Equal(new[] { GatePart.SkullCavern }, Read(run, points).Failed);
         run.StoppedSites.Clear();
-        points["Willy"] = 2 * Heart - 1;
-        points["Gus"] = 10 * Heart;
+        points["Gus"] = 6 * Heart - 1;
+        points["Robin"] = 10 * Heart;
         SeasonStanding failed = Read(run, points);
         Assert.Equal(new[] { GatePart.Friends, GatePart.Morris, GatePart.SkullCavern }, failed.Failed);
         Assert.Equal(RunAction.FailReset, SeasonGate.Judge(failed, 28));
@@ -44,15 +43,18 @@ public class SeasonGateTests
     }
 
     [Fact]
-    public void FiveOthersAreNeededBesideTheCore()
+    public void EveryTeammateSoFarIsHeldToSixHeartsAndEachSeasonNeedsOneMore()
     {
         (RunState run, Dictionary<string, int> points) = PassingSpring();
-        points["Robin"] = Heart;
-        Assert.Equal(4, Read(run, points).OthersAtLevel);
+        run.Season = Season.Summer;
+        Assert.False(Read(run, points).Passes(GatePart.Friends));   // nobody joined in Summer
+        run.Team.Add("Robin");
         Assert.False(Read(run, points).Passes(GatePart.Friends));
-        points.Remove("Robin");
-        points["Evelyn"] = 2 * Heart;
+        points["Robin"] = 6 * Heart;
         Assert.True(Read(run, points).Passes(GatePart.Friends));
+        points["Gus"] = 5 * Heart;
+        Assert.Equal(1, Read(run, points).TeamReady);
+        Assert.False(Read(run, points).Passes(GatePart.Friends));
     }
 
     [Fact]
@@ -70,18 +72,19 @@ public class SeasonGateTests
         run.Season = Season.Winter;
         run.SkullFloor = 200;
         run.StoppedSites.Add(Season.Winter);
+        run.Team.AddRange(new[] { "Pam", "Robin", "Clint" });
         foreach (string name in points.Keys.ToList()) points[name] = 10 * Heart;
         Assert.Equal(RunAction.Win, SeasonGate.Judge(Read(run, points, level: 25), 28));
     }
 
     [Theory]
-    [InlineData(Season.Spring, 2, 50, 100)]
-    [InlineData(Season.Summer, 4, 100, 200)]
-    [InlineData(Season.Fall, 6, 150, 300)]
-    [InlineData(Season.Winter, 8, 200, 400)]
-    public void MarksClimbEverySeason(Season season, int hearts, int floor, int extremeFloor)
+    [InlineData(Season.Spring, 1, 50, 100)]
+    [InlineData(Season.Summer, 2, 100, 200)]
+    [InlineData(Season.Fall, 3, 150, 300)]
+    [InlineData(Season.Winter, 4, 200, 400)]
+    public void MarksClimbEverySeason(Season season, int team, int floor, int extremeFloor)
     {
-        Assert.Equal(hearts, SeasonGate.HeartsDue(season));
+        Assert.Equal(team, Team.SizeDue(season));
         Assert.Equal(floor, SeasonGate.FloorDue(season, DifficultyStep.Hard));
         Assert.Equal(extremeFloor, SeasonGate.FloorDue(season, DifficultyStep.Extreme));
     }

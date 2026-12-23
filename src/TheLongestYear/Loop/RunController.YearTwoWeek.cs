@@ -95,6 +95,36 @@ namespace TheLongestYear.Loop
             Earn(JpSource.Hearts, YearTwoPay.ForHearts(Run, AllHearts()));
         }
 
+        private string _teamHitLastNight;
+
+        /// <summary>After the night's pay and before the save: the darkness takes hearts from a teammate.</summary>
+        private void HitTeamTonight()
+        {
+            if (!IsYearTwo || Team.HitTonight(Run, HeartsWith) is not { } name) return;
+            Friendship friendship = Game1.player.friendshipData[name];
+            int before = friendship.Points;
+            friendship.Points = Team.PointsAfterHit(name, before);
+            _teamHitLastNight = name;
+            _monitor.Log($"Year 2: the darkness reached {name}, {before} -> {friendship.Points} friendship.", LogLevel.Info);
+        }
+
+        private void ShowTeamHit()
+        {
+            if (_teamHitLastNight is not { } name) return;
+            _teamHitLastNight = null;
+            Game1.addHUDMessage(new HUDMessage(Strings.Get("year2.team.hit", new Dictionary<string, string>
+                { ["who"] = Game1.getCharacterFromName(name)?.displayName ?? name }), HUDMessage.error_type));
+        }
+
+        /// <summary>The Junimos are told who joins this season. The first time, the player learns what they ask for.</summary>
+        public bool PickTeammate(string name)
+        {
+            if (!IsYearTwo || !Team.Pick(Run, name)) return false;
+            if (!_store.State.KnownSeasonParts.Contains(GatePart.Friends)) _store.State.KnownSeasonParts.Add(GatePart.Friends);
+            _monitor.Log($"Year 2: {name} joins the team ({string.Join(", ", Run.Team)}).", LogLevel.Info);
+            return true;
+        }
+
         public void PayParrotJob() => Earn(JpSource.ParrotJobs, YearTwoPay.ParrotJob);
 
         private void Earn(JpSource source, long jp)
