@@ -54,7 +54,7 @@ namespace TheLongestYear.UI
             {
                 myID = UndoButtonId,
                 downNeighborID = RowIdBase,
-                leftNeighborID = TabIdBase,
+                leftNeighborID = TabId(0),
                 rightNeighborID = AffordableToggleId,
                 upNeighborID = -1,
             };
@@ -70,7 +70,7 @@ namespace TheLongestYear.UI
                 return;
             bool shown = UndoShown;
             _undoButton.visible = shown;
-            _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabIdBase;
+            _affordableToggle.leftNeighborID = shown ? UndoButtonId : TabId(0);
             _affordableToggle.leftNeighborImmutable = true;
         }
 
@@ -127,7 +127,7 @@ namespace TheLongestYear.UI
             {
                 myID = AffordableToggleId,
                 downNeighborID = RowIdBase,
-                leftNeighborID = TabIdBase,
+                leftNeighborID = TabId(0),
                 rightNeighborID = -1,
                 upNeighborID = -1,
             };

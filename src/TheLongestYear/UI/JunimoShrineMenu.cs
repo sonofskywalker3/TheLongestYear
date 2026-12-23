@@ -62,6 +62,9 @@ namespace TheLongestYear.UI
         private int _tabHeight = TabHeight;
 
         private readonly List<ClickableTextureComponent> _tabs = new List<ClickableTextureComponent>();
+        /// <summary>The category of each tab. A category with nothing to sell on this farm has no tab.</summary>
+        private IReadOnlyList<UpgradeCategory> _tabCategories = Array.Empty<UpgradeCategory>();
+        private int TabId(int index) => TabIdBase + (int)_tabCategories[index];
         private readonly List<ClickableComponent> _rowSlots = new List<ClickableComponent>();
         private ClickableTextureComponent _scrollUp;
         private ClickableTextureComponent _scrollDown;
@@ -149,14 +152,14 @@ namespace TheLongestYear.UI
 
             // Tabs (vertical strip on the left)
             _tabs.Clear();
-            UpgradeCategory[] categories = (UpgradeCategory[])Enum.GetValues(typeof(UpgradeCategory));
-            // After the Win is the last category and stays hidden until the player has won and looped.
+            _tabCategories = KeepShopFilter.Tabs(_store.State);
+            IReadOnlyList<UpgradeCategory> categories = _tabCategories;
+            if (!categories.Contains(_activeCategory)) _activeCategory = categories[0];
             _tabHeight = TabHeight;
-            if (_store.State.LoopedAfterWin)
-                _tabHeight = (categories.Length * (TabHeight + TabSpacing)) / (categories.Length + 1) - TabSpacing;
-            else
-                categories = categories.Where(c => c != UpgradeCategory.AfterWin).ToArray();
-            for (int i = 0; i < categories.Length; i++)
+            // The panel has room for every category but After the Win at full height.
+            if (categories.Contains(UpgradeCategory.AfterWin))
+                _tabHeight = (categories.Count * (TabHeight + TabSpacing)) / (categories.Count + 1) - TabSpacing;
+            for (int i = 0; i < categories.Count; i++)
             {
                 int tabX = xPositionOnScreen + PanelPadding;
                 int tabY = yPositionOnScreen + 80 + (i * (_tabHeight + TabSpacing));
@@ -169,15 +172,15 @@ namespace TheLongestYear.UI
                     sourceRect: new Rectangle(16, 368, 16, 16), // simple panel slice — re-skin later
                     scale: 1f)
                 {
-                    myID = TabIdBase + i,
-                    upNeighborID = i == 0 ? -1 : TabIdBase + i - 1,
-                    downNeighborID = i == categories.Length - 1 ? PinnedTabId : TabIdBase + i + 1,
+                    myID = TabId(i),
+                    upNeighborID = i == 0 ? -1 : TabId(i - 1),
+                    downNeighborID = i == categories.Count - 1 ? PinnedTabId : TabId(i + 1),
                     rightNeighborID = RowIdBase,
                     rightNeighborImmutable = true,
                 };
                 _tabs.Add(tab);
             }
-            _pinnedTabButton = BuildPinnedTab(categories.Length);
+            _pinnedTabButton = BuildPinnedTab(categories.Count);
 
             // Row slots (visible window into ByCategory).
             _rowSlots.Clear();
@@ -190,7 +193,7 @@ namespace TheLongestYear.UI
                     myID = RowIdBase + i,
                     upNeighborID = CustomSnap,
                     downNeighborID = CustomSnap,
-                    leftNeighborID = TabIdBase,
+                    leftNeighborID = TabId(0),
                     // Otherwise the game rewrites a row's up and down neighbours to wherever the snap came from.
                     upNeighborImmutable = true,
                     downNeighborImmutable = true,
@@ -264,7 +267,7 @@ namespace TheLongestYear.UI
         public override void snapToDefaultClickableComponent()
         {
             currentlySnappedComponent = _pinnedTab ? _pinnedTabButton
-                : _tabs.Count > 0 ? (ClickableComponent)_tabs[(int)_activeCategory] : null;
+                : _tabs.Count > 0 ? getComponentWithID(TabIdBase + (int)_activeCategory) : null;
             if (currentlySnappedComponent != null)
                 this.snapCursorToCurrentSnappedComponent();
         }
@@ -321,7 +324,7 @@ namespace TheLongestYear.UI
             base.receiveLeftClick(x, y, playSound);
 
             for (int i = 0; i < _tabs.Count; i++)
-                if (_tabs[i].containsPoint(x, y)) { SetActiveCategory((UpgradeCategory)i); return; }
+                if (_tabs[i].containsPoint(x, y)) { SetActiveCategory(_tabCategories[i]); return; }
             if (_pinnedTabButton.containsPoint(x, y)) { ShowPinnedTab(); return; }
 
             if (_scrollUp.containsPoint(x, y)) { Scroll(-1); return; }
@@ -571,8 +574,8 @@ namespace TheLongestYear.UI
 
             // TabStrip scales a long label (e.g. "Obtainability") down to fit inside the frame.
             for (int i = 0; i < _tabs.Count; i++)
-                TabStrip.DrawTab(b, _tabs[i].bounds, ThemeDisplay.CategoryTabName((UpgradeCategory)i),
-                    !_pinnedTab && (UpgradeCategory)i == _activeCategory, TabCount((UpgradeCategory)i));
+                TabStrip.DrawTab(b, _tabs[i].bounds, ThemeDisplay.CategoryTabName(_tabCategories[i]),
+                    !_pinnedTab && _tabCategories[i] == _activeCategory, TabCount(_tabCategories[i]));
             TabStrip.DrawTab(b, _pinnedTabButton.bounds, Strings.Get("menu.shrine.tab.pinned"), _pinnedTab, PinnedTabCount());
             DrawHeaderBand(b);
             DrawUndoButton(b);

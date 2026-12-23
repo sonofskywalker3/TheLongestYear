@@ -53,6 +53,9 @@ namespace TheLongestYear.Loop
         /// <summary>The rewound farm is loaded and not yet saved. Play waits for the save.</summary>
         internal static bool Arriving { get; private set; }
 
+        /// <summary>From before the rebuilt farm loads until its morning starts, no scene may begin.</summary>
+        internal static bool HoldsScenes => _rebuilt != null || Arriving;
+
         internal static void Init(IMonitor monitor) => _monitor = monitor;
 
         private static string Root => Path.Combine(Constants.DataPath, ModFolder, FarmsFolder);

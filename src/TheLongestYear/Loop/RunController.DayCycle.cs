@@ -112,6 +112,8 @@ namespace TheLongestYear.Loop
         private void YearTwoArrive()
         {
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
+            int scenes = FarmerReset.MarkSeenScenes(Game1.player, _store.State.SeenEventsEver);
+            _monitor.Log($"Year 2: {scenes} scene(s) watched in earlier loops will not play again.", LogLevel.Trace);
             NoteWaysAtStart();
             RunBaseline kept = RunBaselineBuilder.Build(_store.State, Run, new PlayerSnapshot(), 0);
             foreach ((int skill, int from, int to) in FarmerReset.RaiseToKeeps(
@@ -131,6 +133,8 @@ namespace TheLongestYear.Loop
         {
             _reset.ProfessionPicker.DrainOnDayStart();
             _monitor.Log($"Year 2: loop {Run.RunNumber} begins (seed {Run.Seed}).", LogLevel.Info);
+            // Scenes were held while the farm came back.
+            Game1.currentLocation.checkForEvents();
             StartYearTwoPay();
             DoDayStartSeasonAndHub();
             _store.Save();

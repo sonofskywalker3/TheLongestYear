@@ -43,6 +43,8 @@ public class YearTwoShopTests
         Assert.NotEmpty(UpgradeCatalog.ByCategory(category));
         Assert.DoesNotContain(UpgradeCatalog.ByCategory(category), r => YearTwoShop.Sells(r, state));
         Assert.Equal((0, 0), KeepShopFilter.CategoryProgress(category, state));
+        Assert.DoesNotContain(category, KeepShopFilter.Tabs(state));
+        Assert.Equal(category != UpgradeCategory.AfterWin, KeepShopFilter.Tabs(new MetaState()).Contains(category));
     }
 
     [Fact]

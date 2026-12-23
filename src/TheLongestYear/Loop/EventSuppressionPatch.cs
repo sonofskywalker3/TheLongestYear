@@ -61,8 +61,10 @@ namespace TheLongestYear.Loop
         // ReSharper disable once UnusedMember.Local — discovered by PatchAll.
         private static bool Prefix(string precondition, ref string __result)
         {
-            if (!RunActivation.IsActive) return true; // dormant on non-TLY saves — defer to vanilla
-            if (HoldAll)
+            // A Year 2 farm just brought back: its save does not know yet which scenes were watched since.
+            bool arriving = YearTwoRewind.HoldsScenes;
+            if (!RunActivation.IsActive && !arriving) return true; // dormant on non-TLY saves — defer to vanilla
+            if (HoldAll || arriving)
             {
                 __result = "-1";
                 return false;

@@ -36,7 +36,7 @@ namespace TheLongestYear.UI
                 scale: 1f)
             {
                 myID = PinnedTabId,
-                upNeighborID = TabIdBase + index - 1,
+                upNeighborID = TabId(index - 1),
                 downNeighborID = -1,
                 rightNeighborID = RowIdBase,
                 rightNeighborImmutable = true,

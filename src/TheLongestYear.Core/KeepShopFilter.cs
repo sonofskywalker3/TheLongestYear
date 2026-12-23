@@ -17,6 +17,12 @@ public static class KeepShopFilter
     public static IReadOnlyList<UpgradeDefinition> Rows(UpgradeCategory category, MetaState state)
         => UpgradeCatalog.ByCategory(category).Where(d => YearTwo.YearTwoShop.Sells(d, state)).ToList();
 
+    /// <summary>The shop's tabs, in order: every category this farm's shop has rows in. After the Win waits
+    /// until the player has won and looped.</summary>
+    public static IReadOnlyList<UpgradeCategory> Tabs(MetaState state)
+        => Enum.GetValues<UpgradeCategory>()
+            .Where(c => (c != UpgradeCategory.AfterWin || state.LoopedAfterWin) && Rows(c, state).Count > 0).ToList();
+
     /// <summary>True if <paramref name="def"/> should be offered for purchase right now.</summary>
     public static bool IsBuyable(UpgradeDefinition def, MetaState state, Func<string?, bool> reachMet)
     {
