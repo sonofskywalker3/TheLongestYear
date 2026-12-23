@@ -418,6 +418,7 @@ namespace TheLongestYear
             TheLongestYear.Loop.BoostEffectsService.FastFriendsActive = () => _boostEffects.Active(BoostId.FastFriends);
             TheLongestYear.Loop.BoostEffectsService.HagglerActive = () => _boostEffects.Active(BoostId.Haggler);
             ActiveEffectsProvider.AttachBoosts(() => TheLongestYear.Core.BoostState.ActiveModifierIds(_meta.Run, TodayDayOfYear()));
+            TheLongestYear.Loop.BoostEffectsService.RunChanged = () => { _boostEffects.ApplyDailyBuffs(); TheLongestYear.Loop.RingPowerService.Refresh(); };
             _boostEffects.ApplyDailyBuffs();
             TheLongestYear.Integration.RunReachEvaluator.AttachRunState(() => _meta.Run);
             TheLongestYear.Integration.RunReachEvaluator.AttachModRegistry(this.Helper.ModRegistry);

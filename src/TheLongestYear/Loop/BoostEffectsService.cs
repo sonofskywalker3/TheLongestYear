@@ -25,6 +25,8 @@ namespace TheLongestYear.Loop
         public static Func<bool> SecondWindTonight;
         public static Func<bool> FastFriendsActive;
         public static Func<bool> HagglerActive;
+        /// <summary>Puts on or takes off the day's buffs and ring powers after the run changed mid-morning.</summary>
+        public static Action RunChanged;
 
         private readonly IMonitor _monitor;
         private readonly MetaStore _store;

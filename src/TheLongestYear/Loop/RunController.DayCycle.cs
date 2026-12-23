@@ -159,6 +159,7 @@ namespace TheLongestYear.Loop
             // Nothing of the winning loop comes along: its boosts, its totals, the darkness's marks.
             FestivalMemoryStore.Commit(_store.State, Run);
             Run.BeginNewRun(NewSeed());
+            BoostEffectsService.RunChanged?.Invoke();   // this morning put the old boosts on already
             TheLongestYear.Integration.GrandpaShrineReadout.BlowOut();
             _store.Save();
             _monitor.Log($"Year 2 begins. {left} unspent JP cleared.", LogLevel.Info);
