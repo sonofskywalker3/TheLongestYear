@@ -21,13 +21,11 @@ Channel: [youtube.com/@emmalution](https://www.youtube.com/@emmalution)
 
 ---
 
-## What's New in 1.2.77
+## What's New in 1.2.78
 
 **If you've already been looping a lot after a win, please read this.** Year 2 will start from a copy of your farm, made when you win. If you won before this update and looped again, your next win makes that copy. If you've already looped many times, you may still want to start a new farm before moving to year 2, or you may find it too easy. I'm trying to balance it for an average year 1 completion, not one with tons of extra JP and upgrades going in.
 
-**Fixed: bundles could ask for crops nobody can grow, with Cornucopia - More Crops and Stardew Valley Expanded together.** With both installed, Cornucopia stops selling its own Cucumber, Butternut Squash and Sweet Potato seeds and its Pear, Persimmon and Nectarine saplings, because Stardew Valley Expanded has its own. Bundles could still ask for the Cornucopia ones. Now they only ask for the ones you can get. If your board already asks for one, it's swapped for something else when you load your save. Anything you've donated stays. This only happened with mod items allowed in bundles, which is off by default.
-
-**Fixed: the health and energy bars could cover the JP counter.** In a small window, or once your bars had grown, they reached up over it. The counter now moves to the left of them.
+**Fixed: some bundles had no picture, or the wrong one.** The extra bundles from the Hard and Extreme Bundles per room settings had a blank space where their picture should be, and many other bundles on TLY Custom boards showed a different bundle's picture. Now every bundle has its own, using the game's art. Boards you've already started get their pictures when you load your save, and nothing you've donated changes. Thanks to Zivse for asking about it.
 
 **Older versions:** see [What's New in each release](WHATS-NEW.md) on GitHub.
 

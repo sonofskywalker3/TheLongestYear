@@ -191,7 +191,7 @@ public class LegendaryFishRulesTests
     [Fact]
     public void An_authored_fish_bundle_holds_at_most_one_legendary_on_normal()
     {
-        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6,
+        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6, "29",
             AuthoredSlotSource.Fish, 5, 4, new List<string>());
         var pools = new ItemPools { Fish = Legendaries.Concat(Fillers(8)).ToList() };
         for (int seed = 0; seed < 40; seed++)
@@ -230,7 +230,7 @@ public class LegendaryFishRulesTests
             Assert.Empty(LegendariesIn(filled));
             Assert.Equal(5, filled.Slots.Count);
         }
-        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6, AuthoredSlotSource.Fish, 5, 4, new List<string>());
+        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6, "29", AuthoredSlotSource.Fish, 5, 4, new List<string>());
         BundleSpec? composed = AuthoredBundleComposer.Compose(def, 0, pools, new BundleGenerationTuning(), true, new Random(3), banned: LegendaryFishRules.Ids);
         Assert.NotNull(composed);
         Assert.Empty(LegendariesIn(composed!));

@@ -15,7 +15,8 @@ public sealed record BundleSlotSpec(string ItemId, int Stack, int Quality);
 /// (SlotPoolBuilder, quota tables) match bundles by name. PickCount mirrors RandomBundles'
 /// Pick field: how many of the candidate Slots are actually SHOWN after the seeded
 /// generation-time trim (SlotTrimmer); -1 (default, and all standard Data/Bundles entries)
-/// = show all.</summary>
+/// = show all. Picture is the raw picture field: an index into LooseSprites\JunimoNote, or
+/// "texture:index"; empty means the game uses the bundle's own Index.</summary>
 public sealed record BundleSpec(
     string Room,
     int Index,
@@ -25,4 +26,5 @@ public sealed record BundleSpec(
     int Color,
     int NumberOfSlots,
     IReadOnlyList<BundleSlotSpec> Slots,
-    int PickCount = -1);
+    int PickCount = -1,
+    string Picture = "");

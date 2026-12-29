@@ -168,4 +168,19 @@ public class RoomBundleCountPlannerTests
         Assert.True(ReservedBundleIndices.IsReserved(ReservedBundleIndices.First));
         Assert.False(ReservedBundleIndices.IsReserved(highestVanilla));
     }
+
+    /// <summary>Nexus, 2026-12-23: an extra bundle's index is far below the picture sheet.</summary>
+    [Fact]
+    public void An_extra_keeps_the_picture_it_had_at_its_own_index()
+    {
+        IReadOnlyList<IReadOnlyList<BundleSpec>> positions = Positions();
+        var planned = RoomBundleCountPlanner.Plan(Picks(positions), positions, 9, new Random(3), Counter(), out _);
+        var extras = planned.Where(b => ReservedBundleIndices.IsReserved(b.Index)).ToList();
+        Assert.Equal(3, extras.Count);
+        Assert.All(extras, e => Assert.Equal(
+            positions.SelectMany(p => p).Single(b => b.Name == e.Name).Index.ToString(), e.Picture));
+
+        BundleSpec sheet = B("Garden", 5) with { Picture = "LooseSprites\\BundleSprites:7" };
+        Assert.Equal(sheet with { Index = 9000 }, BundlePictures.MoveTo(sheet, 9000));
+    }
 }

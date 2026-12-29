@@ -78,4 +78,16 @@ public class BundleDataWriterTests
             new[] { new BundleSlotSpec("24", 1, 0) });
         Assert.Throws<System.ArgumentException>(() => BundleDataWriter.Value(spec));
     }
+
+    [Theory]
+    [InlineData("LooseSprites\\BundleSprites:10", "LooseSprites\\BundleSprites:10")]
+    [InlineData("LooseSprites/BundleSprites:10", "LooseSprites\\BundleSprites:10")]   // a slash would shift the display name
+    [InlineData("13", "13")]
+    public void The_picture_round_trips(string picture, string written)
+    {
+        var spec = SpringCrops() with { Picture = picture };
+        BundleSpec back = BundleParsing.ToSpec(BundleDataWriter.Key(spec), BundleDataWriter.Value(spec));
+        Assert.Equal(written, back.Picture);
+        Assert.Equal("Spring Crops", back.DisplayName);
+    }
 }

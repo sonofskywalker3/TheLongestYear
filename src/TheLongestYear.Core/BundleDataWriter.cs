@@ -6,8 +6,8 @@ namespace TheLongestYear.Core;
 /// <summary>Constructs vanilla BundleData dictionary entries from <see cref="BundleSpec"/>s —
 /// the write-side inverse of <see cref="BundleParsing"/>. Format (BundleParsing.cs doc):
 /// key = "Room/index"; value = name/reward/ingredients/color/numberOfSlots/sprite/displayName,
-/// ingredients = space-separated "id stack quality" triples. The sprite field is left empty
-/// (vanilla derives the sheet index from color/index when absent, matching remix output).</summary>
+/// ingredients = space-separated "id stack quality" triples. The sprite field carries
+/// <see cref="BundleSpec.Picture"/>; empty, the game takes the picture from the bundle's index.</summary>
 public static class BundleDataWriter
 {
     public static string Key(BundleSpec spec) => $"{spec.Room}/{spec.Index}";
@@ -24,7 +24,7 @@ public static class BundleDataWriter
         string displayName = Sanitize(spec.DisplayName);
         string ingredients = string.Join(" ",
             spec.Slots.Select(s => $"{s.ItemId} {s.Stack} {s.Quality}"));
-        return $"{name}/{spec.RewardField}/{ingredients}/{spec.Color}/{spec.NumberOfSlots}//{displayName}";
+        return $"{name}/{spec.RewardField}/{ingredients}/{spec.Color}/{spec.NumberOfSlots}/{BundlePictures.Clean(spec.Picture)}/{displayName}";
     }
 
     /// <summary>'/' is the BundleData field delimiter; a name containing it (possible for

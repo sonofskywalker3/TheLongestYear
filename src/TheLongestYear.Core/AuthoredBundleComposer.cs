@@ -79,7 +79,8 @@ public static class AuthoredBundleComposer
             RewardField: def.RewardField,
             Color: def.Color,
             NumberOfSlots: required,
-            Slots: slots);
+            Slots: slots,
+            Picture: def.Picture);
     }
 
     /// <summary>Every item one slot of a composed authored bundle could ask for instead, in a

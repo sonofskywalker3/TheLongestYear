@@ -2,6 +2,10 @@
 
 What changed in each release, newest first. Every small change, and everything before 1.0.27, is in the [full changelog](CHANGELOG.md).
 
+## 1.2.78
+
+**Fixed: some bundles had no picture, or the wrong one.** The extra bundles from the Hard and Extreme Bundles per room settings had a blank space where their picture should be, and many other bundles on TLY Custom boards showed a different bundle's picture. Now every bundle has its own, using the game's art. Boards you've already started get their pictures when you load your save, and nothing you've donated changes. Thanks to Zivse for asking about it.
+
 ## 1.2.77
 
 **Fixed: bundles could ask for crops nobody can grow, with Cornucopia - More Crops and Stardew Valley Expanded together.** With both installed, Cornucopia stops selling its own Cucumber, Butternut Squash and Sweet Potato seeds and its Pear, Persimmon and Nectarine saplings, because Stardew Valley Expanded has its own. Bundles could still ask for the Cornucopia ones. Now they only ask for the ones you can get. If your board already asks for one, it's swapped for something else when you load your save. Anything you've donated stays. This only happened with mod items allowed in bundles, which is off by default.

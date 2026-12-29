@@ -19,12 +19,13 @@ namespace TheLongestYear.DebugCommands
     ///   page &lt;bundle&gt; [ingredient]  opens one bundle's page through the room page's own click, and
     ///                    logs the hover text of that ingredient (the lowered-ask line)
     ///   missed           runs the CC's checkForMissedRewards (threw KeyNotFound on a stale lookup)
+    ///   pictures         the picture every bundle page draws, and whether it is on its sheet
     ///   close            closes the open menu without its exit action (no restore cutscene)
     ///   buy &lt;index|cheapest&gt;  pays a Vault bundle through the page's own purchase button</summary>
     internal static class BundleCountDebugCommand
     {
         public const string Usage =
-            "Debug: bundle-count dial. Usage: tly_bundlecount [set <easy|normal|hard|extreme> | open <area 0-5> | page <bundle index> [ingredient] | close | exit | missed | buy <vault index|cheapest> | bus | value <bundle name>]. No args lists bundles per room.";
+            "Debug: bundle-count dial. Usage: tly_bundlecount [set <easy|normal|hard|extreme> | open <area 0-5> | page <bundle index> [ingredient] | close | exit | missed | pictures | buy <vault index|cheapest> | bus | value <bundle name>]. No args lists bundles per room.";
 
         private const BindingFlags Instance = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
@@ -56,6 +57,9 @@ namespace TheLongestYear.DebugCommands
                     return;
                 case "missed":
                     Missed(monitor, cc);
+                    return;
+                case "pictures":
+                    Pictures(monitor, cc);
                     return;
                 case "buy":
                     Buy(monitor, cc, args.Length > 1 ? args[1] : "cheapest");
@@ -106,6 +110,37 @@ namespace TheLongestYear.DebugCommands
             if (hits.Count == 0) { monitor.Log($"tly_bundlecount value: no live bundle named '{name}'.", LogLevel.Warn); return; }
             foreach (var kv in hits)
                 monitor.Log($"tly_bundlecount value: {kv.Key} = {kv.Value}", LogLevel.Info);
+        }
+
+        /// <summary>Every bundle's picture as its page draws it (JunimoNoteMenu.draw), read off the
+        /// page's own Bundle objects, with an ERROR for one that falls outside its sheet or is empty there.</summary>
+        private static void Pictures(IMonitor monitor, CommunityCenter cc)
+        {
+            const int Size = 32, NoteTop = 180;
+            int bad = 0, total = 0;
+            for (int area = 0; area <= VaultArea + 1; area++)
+            {
+                var note = new JunimoNoteMenu(area, cc.bundlesDict());
+                foreach (Bundle b in note.bundles)
+                {
+                    total++;
+                    var sheet = b.bundleTextureOverride ?? note.noteTexture;
+                    int index = b.bundleTextureIndexOverride >= 0 ? b.bundleTextureIndexOverride : b.bundleIndex;
+                    var source = new Microsoft.Xna.Framework.Rectangle(index * Size % sheet.Width,
+                        (b.bundleTextureOverride == null ? NoteTop : 0) + Size * (index * Size / sheet.Width), Size, Size);
+                    bool drawn = sheet.Bounds.Contains(source);
+                    if (drawn)
+                    {
+                        var pixels = new Microsoft.Xna.Framework.Color[Size * Size];
+                        sheet.GetData(0, source, pixels, 0, pixels.Length);
+                        drawn = pixels.Any(p => p.A > 0);
+                    }
+                    if (!drawn) bad++;
+                    monitor.Log($"tly_bundlecount pictures: {b.bundleIndex}:{b.name} -> {sheet.Name}:{index} {(drawn ? "ok" : "NOTHING THERE")}",
+                        drawn ? LogLevel.Info : LogLevel.Error);
+                }
+            }
+            monitor.Log($"tly_bundlecount pictures: {total} bundle(s), {bad} with nothing to draw.", bad == 0 ? LogLevel.Info : LogLevel.Error);
         }
 
         private static void Open(IMonitor monitor, CommunityCenter cc, int area)

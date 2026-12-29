@@ -70,4 +70,14 @@ public class EngineManifestCheckTests
 
         Assert.True(EngineManifestCheck.Matches(generated, live));
     }
+
+    [Fact]
+    public void A_board_saved_without_pictures_still_matches()
+    {
+        var generated = new Dictionary<string, string> { ["Pantry/4"] = "Garden/reward/24 1 0/0/4/LooseSprites\\BundleSprites:7/Garden" };
+        var live = new Dictionary<string, string> { ["Pantry/4"] = "Garden/reward/24 1 0/0/4//Garden" };
+        Assert.True(EngineManifestCheck.Matches(generated, live));
+        Assert.True(EngineManifestCheck.MatchesIgnoringDisplayName(generated, live));
+        Assert.Null(EngineManifestCheck.FirstDifference(generated, live));
+    }
 }

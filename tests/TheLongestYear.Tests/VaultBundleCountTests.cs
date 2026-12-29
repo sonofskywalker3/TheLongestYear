@@ -119,6 +119,7 @@ public class VaultBundleCountTests
         Assert.Equal("62,500g", extra.DisplayName);
         Assert.Equal("Vault", extra.Room);
         Assert.Equal(9000, extra.Index);
+        Assert.Equal(BundlePictures.VaultExtraPicture, extra.Picture);
         Assert.Equal("BO 21 1", extra.RewardField);
         Assert.Single(extra.Slots);
         Assert.Equal("-1", extra.Slots[0].ItemId);

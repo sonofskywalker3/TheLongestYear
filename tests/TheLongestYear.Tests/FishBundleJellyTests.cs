@@ -90,7 +90,7 @@ public class FishBundleJellyTests
     public void Weathermans_never_asks_for_a_jelly()
     {
         ItemPools pools = JellyPools();
-        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6, AuthoredSlotSource.Fish, 5, 4, new List<string>());
+        var def = new AuthoredBundleDef("Weatherman's", "Fish Tank", "O 681 2", 6, "29", AuthoredSlotSource.Fish, 5, 4, new List<string>());
         for (int seed = 0; seed < 40; seed++)
         {
             BundleSpec? composed = AuthoredBundleComposer.Compose(def, 0, pools, new BundleGenerationTuning(), true, new Random(seed));
