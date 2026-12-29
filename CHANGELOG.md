@@ -3,6 +3,16 @@
 All notable changes to **The Longest Year** are documented here. This project
 aims to follow [Semantic Versioning](https://semver.org/).
 
+## 1.2.78 - 2026-12-29
+
+### Fixed
+
+- **Bundles with no picture, or another bundle's, on TLY Custom boards.** The board was written without the picture field, so the game took the picture from the bundle's index. The extra bundles of Bundles per room sit at 9000 and up, far below the sheet, and drew nothing; remixed bundles and the mod's own drew the standard bundle's picture for that spot. Each bundle now carries its picture, the mod's own 13 use the closest one in the game's art, and a saved board is filled in at load.
+
+### Tools
+
+- `tly_bundlecount pictures` lists the picture every bundle page draws and flags any that is off its sheet or empty.
+
 ## 1.2.77 - 2026-12-23
 
 ### Fixed

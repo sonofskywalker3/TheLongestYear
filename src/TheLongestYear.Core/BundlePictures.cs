@@ -14,10 +14,16 @@ public static class BundlePictures
     /// <summary>Index of the picture field in a Data/Bundles value.</summary>
     public const int PictureField = 5;
 
-    private const string VaultRoom = "Vault";
-
     /// <summary>The game's priciest Vault picture, which the extra Vault bundles are modelled on.</summary>
     public const string VaultExtraPicture = "26";
+
+    /// <summary>A standard picture of each room, for a saved extra bundle nothing names any more (another
+    /// mod's bundle with no picture, or from a mod since removed). Extras have none of their own.</summary>
+    private static readonly IReadOnlyDictionary<string, string> RoomPictures = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["Pantry"] = "0", ["Fish Tank"] = "6", ["Crafts Room"] = "13", ["Boiler Room"] = "20",
+        ["Vault"] = VaultExtraPicture, ["Bulletin Board"] = "31",
+    };
 
     /// <summary>The picture a spec shows: its own, or the one its index stands for.</summary>
     public static string PictureOf(BundleSpec spec)
@@ -39,7 +45,7 @@ public static class BundlePictures
             return null;
         ParsedBundle bundle = BundleParsing.Parse(key, value);
         string? picture = byName.TryGetValue(bundle.Name, out string? named) ? named
-            : bundle.Room == VaultRoom && ReservedBundleIndices.IsReserved(bundle.Index) ? VaultExtraPicture
+            : ReservedBundleIndices.IsReserved(bundle.Index) ? RoomPictures.GetValueOrDefault(bundle.Room)
             : null;
         if (string.IsNullOrWhiteSpace(picture) || picture == bundle.Index.ToString(CultureInfo.InvariantCulture))
             return null;
