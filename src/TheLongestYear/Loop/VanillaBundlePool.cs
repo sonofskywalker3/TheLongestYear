@@ -161,6 +161,27 @@ namespace TheLongestYear.Loop
         internal static IReadOnlyDictionary<string, string> LoadStandardBundleData()
             => Game1.content.Load<Dictionary<string, string>>(DataBundlesAssetName);
 
+        /// <summary>Bundle name to the picture the game's own data gives it, for filling in boards
+        /// saved without one (<see cref="BundlePictures.Fill"/>).</summary>
+        internal static IReadOnlyDictionary<string, string> PicturesByName()
+        {
+            var pictures = new Dictionary<string, string>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, string> entry in LoadStandardBundleData())
+            {
+                BundleSpec spec = SpecFromStandardEntry(entry.Key, entry.Value);
+                pictures[spec.Name] = BundlePictures.PictureOf(spec);
+            }
+            foreach (RandomBundleData area in Game1.content.Load<List<RandomBundleData>>(DataRandomBundlesAssetName))
+                foreach (BundleData bundle in (area?.BundleSets ?? Enumerable.Empty<BundleSetData>())
+                             .SelectMany(set => set?.Bundles ?? Enumerable.Empty<BundleData>())
+                             .Concat(area?.Bundles ?? Enumerable.Empty<BundleData>()))
+                    if (!string.IsNullOrEmpty(bundle?.Name) && !string.IsNullOrWhiteSpace(bundle.Sprite))
+                        pictures[bundle.Name] = bundle.Sprite;
+            foreach (AuthoredBundleDef def in AuthoredBundleCatalog.All)
+                pictures[def.Name] = def.Picture;
+            return pictures;
+        }
+
         /// <summary>The game's REMIXED board for a given seed, produced by the game's OWN
         /// generator (<c>BundleGenerator.Generate</c>) over <c>Data/RandomBundles</c>, seeded the
         /// way <c>Game1.GenerateBundles</c> seeds it (<c>CreateRandom(seed * 9.0)</c>).
@@ -266,7 +287,7 @@ namespace TheLongestYear.Loop
             string reward = ResolveReward(bundle.Reward);
 
             return new BundleSpec(room, index, bundle.Name, bundle.Name, reward, color, numberOfSlots, slots,
-                PickCount: bundle.Pick);
+                PickCount: bundle.Pick, Picture: bundle.Sprite ?? "");
         }
 
         private IReadOnlyList<BundleSlotSpec> ParseRandomItems(string itemsField, string room, string bundleName)

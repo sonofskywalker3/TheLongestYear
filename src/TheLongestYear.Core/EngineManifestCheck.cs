@@ -15,9 +15,20 @@ public static class EngineManifestCheck
     /// live board after the engine's write; nothing in classification reads it.</summary>
     public const int DisplayNameField = 6;
 
-    /// <summary>The fields the mod owns: everything before <see cref="DisplayNameField"/>.</summary>
+    /// <summary>The value with its picture left out: a board saved before 1.2.78 has none, and
+    /// nothing in classification reads it.</summary>
+    private static string WithoutPicture(string value)
+    {
+        string[] fields = value.Split('/');
+        if (fields.Length <= BundlePictures.PictureField) return value;
+        fields[BundlePictures.PictureField] = "";
+        return string.Join("/", fields);
+    }
+
+    /// <summary>The fields the mod owns: everything before <see cref="DisplayNameField"/>, less the picture.</summary>
     public static string Essential(string value)
     {
+        value = WithoutPicture(value);
         string[] fields = value.Split('/');
         if (fields.Length <= DisplayNameField) return value;
         return string.Join("/", fields, 0, DisplayNameField);
@@ -37,7 +48,7 @@ public static class EngineManifestCheck
     }
 
     /// <summary>True when every generated entry exists in <paramref name="live"/> with a
-    /// byte-identical value.</summary>
+    /// byte-identical value, the picture aside.</summary>
     public static bool Matches(
         System.Collections.Generic.IReadOnlyDictionary<string, string> generated,
         System.Collections.Generic.IReadOnlyDictionary<string, string> live)
@@ -45,7 +56,7 @@ public static class EngineManifestCheck
         foreach (var pair in generated)
         {
             if (!live.TryGetValue(pair.Key, out string? liveValue)) return false;
-            if (!string.Equals(liveValue, pair.Value, System.StringComparison.Ordinal)) return false;
+            if (!string.Equals(WithoutPicture(liveValue), WithoutPicture(pair.Value), System.StringComparison.Ordinal)) return false;
         }
         return true;
     }
@@ -62,8 +73,8 @@ public static class EngineManifestCheck
         {
             if (!live.TryGetValue(pair.Key, out string? liveValue))
                 return $"{pair.Key}: generated='{pair.Value}' live=(missing)";
-            string a = ignoreDisplayName ? Essential(pair.Value) : pair.Value;
-            string b = ignoreDisplayName ? Essential(liveValue) : liveValue;
+            string a = ignoreDisplayName ? Essential(pair.Value) : WithoutPicture(pair.Value);
+            string b = ignoreDisplayName ? Essential(liveValue) : WithoutPicture(liveValue);
             if (!string.Equals(a, b, System.StringComparison.Ordinal))
                 return $"{pair.Key}: generated='{pair.Value}' live='{liveValue}'";
         }

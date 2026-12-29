@@ -65,7 +65,8 @@ public static class BundleParsing
         foreach (BundleIngredient ing in parsed.Ingredients)
             slots.Add(new BundleSlotSpec(ing.ItemRef, ing.Stack, ing.Quality));
 
-        return new BundleSpec(parsed.Room, parsed.Index, parsed.Name, displayName, reward, color, parsed.NumberOfSlots, slots);
+        return new BundleSpec(parsed.Room, parsed.Index, parsed.Name, displayName, reward, color, parsed.NumberOfSlots, slots,
+            Picture: fields.Length > BundlePictures.PictureField ? fields[BundlePictures.PictureField] : "");
     }
 
     public static IReadOnlyList<BundleIngredient> ParseIngredients(string ingredientField)

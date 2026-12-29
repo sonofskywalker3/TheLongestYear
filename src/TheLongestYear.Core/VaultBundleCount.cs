@@ -93,9 +93,8 @@ public static class VaultBundleCount
         {
             int price = prices[n];
             string name = price.ToString("N0", CultureInfo.InvariantCulture) + "g";
-            extras.Add(priciest with
+            extras.Add(BundlePictures.MoveTo(priciest, nextIndex()) with
             {
-                Index = nextIndex(),
                 Name = name,
                 DisplayName = name,
                 Color = ExtraColors[n % ExtraColors.Length],

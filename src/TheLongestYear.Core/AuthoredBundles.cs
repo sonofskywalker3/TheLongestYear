@@ -20,6 +20,7 @@ public sealed record AuthoredBundleDef(
     string Room,
     string RewardField,
     int Color,
+    string Picture,
     AuthoredSlotSource Source,
     int SlotCount,
     int NumberOfSlots,
@@ -52,6 +53,7 @@ public static class AuthoredBundleCatalog
             Room: "Bulletin Board",
             RewardField: "O 749 15",
             Color: 2,
+            Picture: @"LooseSprites\BundleSprites:1",   // the treasure scroll
             Source: AuthoredSlotSource.Artifacts,
             SlotCount: 6,
             NumberOfSlots: 4,
@@ -62,6 +64,7 @@ public static class AuthoredBundleCatalog
             Room: "Boiler Room",
             RewardField: "BO 21 1",
             Color: 1,
+            Picture: "21",   // the crystals
             Source: AuthoredSlotSource.Minerals,   // rocks only: the geode pool also holds the artifacts and oddments geodes drop
             SlotCount: 6,
             NumberOfSlots: 4,
@@ -75,6 +78,7 @@ public static class AuthoredBundleCatalog
             Room: "Boiler Room",
             RewardField: "O 72 1",
             Color: 5,
+            Picture: @"LooseSprites\BundleSprites:1",   // the scroll of gems
             Source: AuthoredSlotSource.FixedList,
             SlotCount: 6,
             NumberOfSlots: 4,
@@ -85,6 +89,7 @@ public static class AuthoredBundleCatalog
             Room: "Boiler Room",
             RewardField: "BO 182 1",
             Color: 1,
+            Picture: "20",   // the pickaxe
             Source: AuthoredSlotSource.Minerals,
             SlotCount: 8,
             NumberOfSlots: 5,
@@ -95,6 +100,7 @@ public static class AuthoredBundleCatalog
             Room: "Bulletin Board",
             RewardField: "O PurpleBook 1",
             Color: 5,
+            Picture: "32",   // the researcher
             Source: AuthoredSlotSource.Books,
             SlotCount: 5,
             NumberOfSlots: 3,
@@ -105,6 +111,7 @@ public static class AuthoredBundleCatalog
             Room: "Crafts Room",
             RewardField: "BO 105 3",
             Color: 0,
+            Picture: "18",   // the tree no other bundle uses
             Source: AuthoredSlotSource.TapperGoods,
             SlotCount: 5,
             NumberOfSlots: 4,
@@ -115,6 +122,7 @@ public static class AuthoredBundleCatalog
             Room: "Crafts Room",
             RewardField: "O 251 2",
             Color: 0,
+            Picture: @"LooseSprites\BundleSprites:5",   // the forager
             Source: AuthoredSlotSource.Forage,
             SlotCount: 6,
             NumberOfSlots: 5,
@@ -127,6 +135,7 @@ public static class AuthoredBundleCatalog
             Room: "Pantry",
             RewardField: "BO 15 1",
             Color: 4,
+            Picture: "1",   // the summer fruit
             Source: AuthoredSlotSource.Saplings,
             SlotCount: 5,
             NumberOfSlots: 5,
@@ -137,6 +146,7 @@ public static class AuthoredBundleCatalog
             Room: "Pantry",
             RewardField: "BO 12 1",
             Color: 4,
+            Picture: @"LooseSprites\BundleSprites:15",   // the preserves jars
             Source: AuthoredSlotSource.ArtisanGoods,
             SlotCount: 6,
             NumberOfSlots: 4,
@@ -147,6 +157,7 @@ public static class AuthoredBundleCatalog
             Room: "Pantry",
             RewardField: "O 926 1",
             Color: 2,
+            Picture: @"LooseSprites\BundleSprites:6",   // the cook
             Source: AuthoredSlotSource.Cooking,
             SlotCount: 6,
             NumberOfSlots: 4,
@@ -157,6 +168,7 @@ public static class AuthoredBundleCatalog
             Room: "Fish Tank",
             RewardField: "O 681 2",
             Color: 6,
+            Picture: "29",   // the fall angler no other bundle uses
             Source: AuthoredSlotSource.Fish,
             SlotCount: 5,
             NumberOfSlots: 4,
@@ -167,6 +179,7 @@ public static class AuthoredBundleCatalog
             Room: "Boiler Room",
             RewardField: "O 879 5",
             Color: 4,
+            Picture: "22",   // the sword and shield
             Source: AuthoredSlotSource.FixedList,
             SlotCount: 4,
             NumberOfSlots: 3,
@@ -177,6 +190,7 @@ public static class AuthoredBundleCatalog
             Room: "Bulletin Board",
             RewardField: "BO 20 1",
             Color: 3,
+            Picture: @"LooseSprites\BundleSprites:14",   // the trash heap
             Source: AuthoredSlotSource.FixedList,
             SlotCount: 6,
             NumberOfSlots: 4,

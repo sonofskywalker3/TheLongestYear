@@ -116,7 +116,7 @@ public static class RoomBundleCountPlanner
             BundleSpec chosen = free[rng.Next(free.Count)];
             names.Add(chosen.Name);
             BundleThemes.MarkUsed(usedThemes, chosen.Name);
-            result.Add(chosen with { Index = nextReservedIndex() });
+            result.Add(BundlePictures.MoveTo(chosen, nextReservedIndex()));
         }
         return result;
     }
